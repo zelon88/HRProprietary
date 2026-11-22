@@ -58,17 +58,21 @@ WHAT IS HERE.
                                      made to happen where a check needs one.
   test_starter-cli.php               The Engine's acceptance test. It installs the Starter, the smallest application the Engine
                                      runs, & runs --config --repair, -v, -h, -fp & its command, its Environment Core gone as well.
+  test_identity-cli.php              How the kernel names the account running it, & what decides about root by that: the tree
+                                     check, root's home, the folders root holds, the sweep, the Dependency Core's scratch folder &
+                                     the loader -fp writes. A second PHP runs without posix & without /proc, & the tree's entry
+                                     point is run as root that way. No whoami, id or getent may run.
 
 The library, both runners, test_events-cli.php & test_kernel-cli.php were HRProtect's, from its v0.0.7. test_events_load-cli.php
 is HRProtect's suite of that name for the Engine's copy of its functions. The rest are the Engine's own, from v4.3.1.
 test_install-cli.php is from v4.3.2. So are test_schedule-cli.php, the Engine's half of HRProtect's suite of that name, &
 test_quarantine-cli.php, HRProtect's suite of that name with a section of the Engine's own. test_starter-cli.php is the
-Engine's own, from v4.3.2.
+Engine's own, from v4.3.2. test_identity-cli.php is the Engine's own, from v4.3.3.
 
 
 WHAT HAS BEEN RUN.
 
-Each has been run from the root of the Example, assembled from the v4.3.2 kit, inside contained.sh, with PHP 8.3.6.
+Each has been run from the root of the Example, assembled from the v4.3.3 kit, inside contained.sh, with PHP 8.3.6.
 
   test_events-cli.php                440 checks, every one passed.
   test_events_load-cli.php           27 checks, every one passed. Four planted faults in engine.php, each failed it.
@@ -81,6 +85,10 @@ Each has been run from the root of the Example, assembled from the v4.3.2 kit, i
                                      survived HRProtect's checks, & its section 21 holds what kills each.
   test_starter-cli.php               26 checks, every one passed, from the Starter's assembly inside contained-install.sh.
                                      Three planted faults, two in the Engine & one in the Starter, each failed it.
+  test_identity-cli.php              50 checks, every one passed, from the Example's assembly & from the Starter's. Twenty
+                                     planted faults in the kernel, engine.php & the Setup, Dependency & Environment Cores, each
+                                     failed it. Its Part 9, repeated by hand on v4.3.2, found root without posix running a tree
+                                     another account could change.
 
 Run anywhere but inside contained.sh, each stops before it runs anything, & says why.
 

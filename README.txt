@@ -29,8 +29,8 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 Every file here is from the HRConvert2 v4.3.0 release tree but those Documentation/ENGINE_CHANGELOG.txt
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
-  Resources/Kernel/              The kernel, v4.3.1. Copied into every application unchanged.
-  Resources/Engine/              The Engine, v4.3.1. engine.php, engineConfig.php, the Engine's half
+  Resources/Kernel/              The kernel, v4.3.3. Copied into every application unchanged.
+  Resources/Engine/              The Engine, v4.3.3. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
                                  Sandbox/, the passwd, group & machine-id a sandbox shows, & UI/, the
@@ -69,34 +69,44 @@ order to do it in.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --This Kit's Engine--
 
-THIS ENGINE IS CANON, v4.3.2, & IT RECONCILES BOTH APPLICATIONS' COPIES.
+THIS ENGINE IS CANON, v4.3.3, & IT RECONCILES BOTH APPLICATIONS' COPIES.
 Every application carries its own copy of the Engine, & each may change its copy & record the change
 in its own reconciliation file. The Engine's maintainer merges the copies into one Engine by hand.
 This one is the v4.2.4 kit's Engine with HRConvert2's changes to its v4.3.0, which
 ENGINE_RECONCILIATION_HRCONVERT2.txt records, & HRProtect's to its v0.0.7, which
 ENGINE_RECONCILIATION_HRPROTECT.txt records. ENGINE_CHANGELOG.txt says what v4.3.1 made of them.
 v4.3.2 changed the Setup Core's installer, let an application accept no pipeline, & added the Starter.
+v4.3.3 names the account running the kernel without posix or another program, & refuses one it cannot.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
-  The kernel                 v4.3.1     HRProtect's sanitizePath(), printableText() &
+  The kernel                 v4.3.3     HRProtect's sanitizePath(), printableText() &
                                         enterFolderWithoutFollowing(). An --app handler sets the exit
                                         status, & a file the kernel opens is never handed to a command.
-  The Engine                 v4.3.2     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
+                                        From v4.3.3 identifyRunningAccount() names the account running
+                                        it, by ID & without another program, & 28010 halts one it cannot.
+  The Engine                 v4.3.3     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
-  The Setup Core             v4.3.2     HRConvert2's repair of a displayed section, & HRProtect's
+                                        From v4.3.3 a sweep that cannot identify its account sweeps
+                                        nothing, & every curl it runs starts with -q.
+  The Setup Core             v4.3.3     HRConvert2's repair of a displayed section, & HRProtect's
                                         timers & the folders an application declares. From v4.3.2 -fp
                                         removes the installation it replaces only once the new one is
-                                        in place, & puts it back where the new one cannot be.
+                                        in place, & puts it back where the new one cannot be. From
+                                        v4.3.3 the loader it writes identifies root without posix, &
+                                        refuses an account it cannot identify.
   The Workflow Core          v4.3.1     HRProtect's printing of text nobody vetted.
   The Event Core             v4.3.1     HRProtect's, & the Engine's from here. It keeps the record of
                                         what an application did & found.
-  The Dependency Core        v4.2.5     A Fallback may fetch a release binary, & a program that cannot
-                                        say its version is given its own copy.
-  The Environment Core       v4.3.1     Pinned by the Engine, which does not start without it. Its copies
+  The Dependency Core        v4.3.3     A Fallback may fetch a release binary, & a program that cannot
+                                        say its version is given its own copy. From v4.3.3 it asks the
+                                        kernel who is running, & not id.
+  The Environment Core       v4.3.3     Pinned by the Engine, which does not start without it. Its copies
                                         of three kernel functions, which never loaded, are gone, & it
-                                        builds no protection page of its own.
+                                        builds no protection page of its own. From v4.3.3 it reads the
+                                        web server account's group without id, & its curl reads no
+                                        .curlrc.
   The Pipeline Core          v4.3.2     An application that accepts no pipeline converts nothing, & that
                                         is no failure.
   Every other Core           As the v4.2.4 kit's. Authentication v4.2.3, Email v4.2.0.
@@ -393,7 +403,10 @@ Resources/. Unpacking a kit cannot move a folder, so both are moved before this 
 Documentation/ENGINE_CHANGELOG.txt records every change v4.3.1 made, HRProtect's merge among them.
 v4.3.2 changed the Setup Core, the Pipeline Core & engine.php. An application already on v4.3.1 takes
 all three from here & pins each at v4.3.2, the Engine's by hand.
-An application adopts v4.3.2 by taking Resources/Kernel & Resources/Engine whole & pinning what they
+v4.3.3 changed the kernel, engine.php & the Setup, Dependency & Environment Cores. An application on
+v4.3.2 takes Resources/Kernel & Resources/Engine whole, & pins the kernel, the Engine & the Setup &
+Dependency Cores at v4.3.3, the kernel's & the Engine's by hand. -fp writes each loader again.
+An application adopts v4.3.3 by taking Resources/Kernel & Resources/Engine whole & pinning what they
 report. One that runs the scanners maps their five settings & pins them at v4.3.1, as the Example's
 contract does. Every application pins the Event Core at v4.3.1 & gives EventLoc the root-only role,
 as the Example does. The Engine's half of the template gained --Record Events--, so

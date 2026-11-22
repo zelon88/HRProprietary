@@ -5255,6 +5255,34 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-28010, <SESSION_IDENTIFIER>: The account running this process could not be identified, because posix_geteuid is unavailable & /proc/self/status could not be read. It may be root, so nothing was run. Enable the posix extension in PHP.
+
+FILE
+  Resources/Kernel/kernel.php
+
+FATAL
+  YES
+
+LOGGED
+  NO
+
+ERROR DESCRIPTION
+  Every decision the kernel makes about root rests on the ID of the account running the process, & this one
+  could not be read. posix_geteuid names it, & /proc/self/status does where PHP has no posix functions.
+  Neither answered, so the process may be root, & it stops before anything in the installation runs rather
+  than guess. A web request stops the same way.
+  Distribution PHP carries the posix extension. This is a server where an administrator disabled it, or put
+  posix_geteuid in disable_functions, & also kept PHP from reading /proc, as open_basedir can. Enable the
+  extension, or take posix_geteuid out of disable_functions.
+  Until v4.3.3 the kernel asked whoami instead, which is another program, found through PATH.
+  The loader in the hosted location refuses with this number & a shorter sentence on the command line, & a
+  browser is told only that the application is unavailable.
+  The message is not logged, because it is raised before a logfile exists, & it is printed instead.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
   ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-29000, <SESSION_IDENTIFIER>: Could not determine the latest release from the update source!
 
 FILE
@@ -10302,6 +10330,9 @@ WARNINGS ABOUT DATA LOCATIONS
       each location. The session's files are where it left them. Start the listener with  sudo php <entry point> -l .
     WARNING!!! The <LOCATION> location does not exist at <FOLDER>. Nothing to clean.
       A sweep was asked to clean a location that is not there yet, as before the first request made it.
+    WARNING!!! The <LOCATION> location at <FOLDER> was not swept, because the account sweeping could not be identified.
+      Only what the account sweeping owns is swept, & an account whose ID cannot be read cannot tell what it owns, so the
+      sweep leaves everything. The kernel halts such a process with 28010 as it starts, so a sweep should never see this.
     WARNING!!! Could not fully clean the temporary location. Some expired sessions may remain & will be retried next request. Serving this request anyway.
     WARNING!!! Could not fully clean the data location. Some expired sessions may remain & will be retried next request. Serving this request anyway.
       A web request sweeps expired sessions before it is served, & this sweep could not remove all of them. A session it missed is

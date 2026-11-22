@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v4.3.1.
+// / v4.3.3.
 // / The environment the Engine provides to every application built on it.
 // /
 // / The Engine owns these, & an application uses them without defining them.
@@ -31,7 +31,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, The
 // / -----------------------------------------------------------------------------------
 // / The version of this component. Read by the Engine without executing this file, from v4.3.1.
 // / The Engine pins it exactly, in getAcceptedEnvironmentCore().
-$EnvironmentCoreVersion = 'v4.3.1';
+$EnvironmentCoreVersion = 'v4.3.3';
 // / -----------------------------------------------------------------------------------
 
 
@@ -286,9 +286,10 @@ function fetchOwnResponseHeaders($requestURL, $timeoutSeconds) {
   $streamHeaders = array();
   $curlBinary = locateDependency('curl');
   if ($curlBinary !== '') {
+    // / -q reads no .curlrc & has to come first, so no configuration file changes this request.
     // / -s is quiet, -I is headers only, -L follows a redirect to where the file really is,
     // / & --max-time bounds a server that accepts the connection & then never answers.
-    $curlCommand = escapeshellarg($curlBinary).' -s -I -L --max-time '.(int)$timeoutSeconds.' '.escapeshellarg($requestURL).' 2>/dev/null';
+    $curlCommand = escapeshellarg($curlBinary).' -q -s -I -L --max-time '.(int)$timeoutSeconds.' '.escapeshellarg($requestURL).' 2>/dev/null';
     exec($curlCommand, $curlOutput, $curlExitCode);
     if ($curlExitCode === 0 && !empty($curlOutput)) {
       $RequestSucceeded = TRUE;
@@ -484,8 +485,9 @@ function resolveUpdateTarget($requestedVersion) {
   else if ($requestedVersion === 'latest') {
     $apiURL = 'https://api.github.com/repos/'.$UpdateSourceRepository.'/releases/latest';
     // / A user agent is mandatory. The GitHub API refuses a request without one.
+    // / -q reads no .curlrc & has to come first. Root runs this, & no configuration file changes what it fetches.
     // / -L follows the redirect chain, which is what a plain wget could not do.
-    $curlCommand = 'curl -L -s --max-time 30 --max-filesize 1048576'
+    $curlCommand = 'curl -q -L -s --max-time 30 --max-filesize 1048576'
       .' -H '.escapeshellarg('User-Agent: '.engineApplicationName().'-Updater')
       .' -H '.escapeshellarg('Accept: application/vnd.github+json')
       .' '.escapeshellarg($apiURL).' 2>/dev/null';
@@ -1598,10 +1600,10 @@ function installSandboxBinary($columnWidth) {
   global $RunningAsRoot, $RunningInContainer, $ApacheUser, $Lol, $EnableMemoryProtection;
   $SandboxBinaryIsReady = FALSE;
   $InstallStatus = 'none';
-  $InstallDetail = $binaryPath = $binaryFolder = $folderPath = $systemPath = $resolvedSource = $stagingPath = $resolvedFolder = $resolvedParent = $trustNotice = $policyStatus = $groupAnswer = $sourceHash = $webGroupName = $ownerNotice = $runAccount = '';
-  $accountRecord = $groupRecord = $commandOutput = array();
+  $InstallDetail = $binaryPath = $binaryFolder = $folderPath = $systemPath = $resolvedSource = $stagingPath = $resolvedFolder = $resolvedParent = $trustNotice = $policyStatus = $sourceHash = $webGroupName = $ownerNotice = $runAccount = '';
+  $accountRecord = $groupRecord = FALSE;
+  $accountFields = $groupFields = array();
   $webGroupNumber = -1;
-  $commandExitCode = 1;
   $sourceIsTrusted = $folderIsTrusted = $parentIsTrusted = $copyExisted = $copyIsWritten = $modeWasSet = $ownerWasChanged = $copyIsRunnable = $policyIsValid = FALSE;
   $binaryPath = privateBwrapPath();
   $binaryFolder = dirname($binaryPath);
@@ -1613,21 +1615,20 @@ function installSandboxBinary($columnWidth) {
     $systemPath = locateDependency('bwrap');
     if ($systemPath !== '') list ($sourceIsTrusted, $resolvedSource, $trustNotice) = pathIsTrustedByRoot($systemPath);
     // / The web server's account is given the copy through its own group, which is the group it
-    // / runs conversions with. id is asked where PHP has no posix functions, as elsewhere.
+    // / runs conversions with. Where PHP has no posix functions, /etc/passwd & /etc/group are read instead,
+    // / as the kernel's findAccountDatabaseEntry reads them.
     if (function_exists('posix_getpwnam') && function_exists('posix_getgrgid')) {
       $accountRecord = @posix_getpwnam((string)$ApacheUser);
       if (is_array($accountRecord) && isset($accountRecord['gid'])) $groupRecord = @posix_getgrgid((int)$accountRecord['gid']); }
+    else {
+      $accountFields = findAccountDatabaseEntry('/etc/passwd', 0, (string)$ApacheUser);
+      if (isset($accountFields[3]) && preg_match('/^[0-9]+$/', (string)$accountFields[3]) === 1) $groupFields = findAccountDatabaseEntry('/etc/group', 2, (string)$accountFields[3]); }
     if (is_array($groupRecord) && isset($groupRecord['name'], $groupRecord['gid'])) {
       $webGroupName = (string)$groupRecord['name'];
       $webGroupNumber = (int)$groupRecord['gid']; }
-    else {
-      exec('id -gn '.escapeshellarg((string)$ApacheUser).' 2>/dev/null', $commandOutput, $commandExitCode);
-      $groupAnswer = trim(implode('', $commandOutput));
-      if ($commandExitCode === 0 && preg_match('/^[A-Za-z0-9_.-]+$/', $groupAnswer) === 1) $webGroupName = $groupAnswer;
-      $commandOutput = array();
-      exec('id -g '.escapeshellarg((string)$ApacheUser).' 2>/dev/null', $commandOutput, $commandExitCode);
-      $groupAnswer = trim(implode('', $commandOutput));
-      if ($commandExitCode === 0 && preg_match('/^[0-9]+$/', $groupAnswer) === 1) $webGroupNumber = (int)$groupAnswer; }
+    else if (isset($groupFields[0], $groupFields[2]) && preg_match('/^[A-Za-z0-9_.-]+$/', (string)$groupFields[0]) === 1 && preg_match('/^[0-9]+$/', (string)$groupFields[2]) === 1) {
+      $webGroupName = (string)$groupFields[0];
+      $webGroupNumber = (int)$groupFields[2]; }
     if ($systemPath === '' or $resolvedSource === $binaryPath) {
       $InstallStatus = 'FAILED';
       $InstallDetail = 'Bubblewrap is not installed, so there is nothing to copy.'; }
@@ -1686,7 +1687,7 @@ function installSandboxBinary($columnWidth) {
   if ($InstallStatus !== 'none') print('  '.str_pad('Bwrap copy', max(11, (int)$columnWidth)).$InstallStatus.', '.$InstallDetail.$Lol);
   if ($InstallStatus !== 'none' && !$SandboxBinaryIsReady) warningEntry(engineApplicationName().'\'s own bubblewrap: '.$InstallStatus.'. '.$InstallDetail);
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $binaryPath, $binaryFolder, $folderPath, $systemPath, $resolvedSource, $stagingPath, $resolvedFolder, $resolvedParent, $trustNotice, $policyStatus, $groupAnswer, $sourceHash, $webGroupName, $ownerNotice, $runAccount, $accountRecord, $groupRecord, $commandOutput, $webGroupNumber, $commandExitCode, $sourceIsTrusted, $folderIsTrusted, $parentIsTrusted, $copyExisted, $copyIsWritten, $modeWasSet, $ownerWasChanged, $copyIsRunnable, $policyIsValid, $columnWidth);
+  purgeSensitiveMemory($EnableMemoryProtection, $binaryPath, $binaryFolder, $folderPath, $systemPath, $resolvedSource, $stagingPath, $resolvedFolder, $resolvedParent, $trustNotice, $policyStatus, $sourceHash, $webGroupName, $ownerNotice, $runAccount, $accountRecord, $groupRecord, $accountFields, $groupFields, $webGroupNumber, $sourceIsTrusted, $folderIsTrusted, $parentIsTrusted, $copyExisted, $copyIsWritten, $modeWasSet, $ownerWasChanged, $copyIsRunnable, $policyIsValid, $columnWidth);
   return array($SandboxBinaryIsReady, $InstallStatus, $InstallDetail); }
 // / -----------------------------------------------------------------------------------
 
@@ -2462,18 +2463,20 @@ if (!function_exists('describeEnvironment')) {
     global $EnableMemoryProtection;
     $EnvironmentRecord = array();
     $architectureName = $machineString = '';
+    $accountId = -1;
     list ($architectureName, $machineString) = detectHostArchitecture();
+    list ($accountId) = identifyRunningAccount();
     $EnvironmentRecord = array(
       'Architecture'   => $architectureName,
       'Machine'        => $machineString,
       'Interface'      => PHP_SAPI,
       'IsCommandLine'  => (PHP_SAPI === 'cli'),
-      'IsRoot'         => (function_exists('posix_geteuid') && posix_geteuid() === 0),
+      'IsRoot'         => ($accountId === 0),
       'ProcessId'      => getmypid(),
       'PhpVersion'     => PHP_VERSION,
       'CgroupsUsable'  => cgroupDelegationIsAvailable());
     // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-    purgeSensitiveMemory($EnableMemoryProtection, $architectureName, $machineString);
+    purgeSensitiveMemory($EnableMemoryProtection, $architectureName, $machineString, $accountId);
     return $EnvironmentRecord; } }
 // / -----------------------------------------------------------------------------------
 ?>

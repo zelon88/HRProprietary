@@ -380,8 +380,8 @@ owns the file. It is written again as root's with its SAME key, so no session en
 run as root has found a place the secret is kept open to another account, only a copy root owns
 counts for the rest of it, because that account could have put a file the web server account owns
 there. Until v4.0.4 a copy at the top counted whoever owned it, & the web server account judged no
-copy. Without PHP's posix functions the web server account & its group are looked up with id &
-getent. When neither can be found, only a copy root owns counts, Secrets & the group of a copy
+copy. Without PHP's posix functions the web server account & its group are read from /etc/passwd &
+/etc/group. When neither can be found, only a copy root owns counts, Secrets & the group of a copy
 cannot be judged, & root says so. A copy another account could only read is still used, & is
 written again 0640 with its key. A list that lets another account read a copy, & nothing more,
 shows in no mode, & is not seen.

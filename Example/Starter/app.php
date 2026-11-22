@@ -63,9 +63,9 @@ function verifyInstallation() {
   // / Each Engine core, & this application's half of the dependency manifest, is an exact match.
   // / A component built for another release may not be called safely, so it is judged before it is loaded.
   // / php app.php --build --pins --write writes each of these from the file it names, so none is moved by hand.
-  $RequiredSetupCoreVersion = 'v4.3.2';
+  $RequiredSetupCoreVersion = 'v4.3.3';
   $RequiredSetupCoreVersion = ltrim($RequiredSetupCoreVersion, 'vV');
-  $RequiredDependencyCoreVersion = 'v4.2.5';
+  $RequiredDependencyCoreVersion = 'v4.3.3';
   $RequiredDependencyCoreVersion = ltrim($RequiredDependencyCoreVersion, 'vV');
   $RequiredDependsVersion = 'v4.3.2';
   $RequiredDependsVersion = ltrim($RequiredDependsVersion, 'vV');
@@ -82,7 +82,7 @@ function verifyInstallation() {
   // / The Engine is an exact match as well. It is bundled with this application rather than installed
   // / beside it, so the pin & the file it points at are replaced together. The build runs inside the
   // / Engine & cannot write this pin, so it is moved by hand, with the version engine.php declares.
-  $RequiredEngineVersion = 'v4.3.2';
+  $RequiredEngineVersion = 'v4.3.3';
   $RequiredEngineVersion = ltrim($RequiredEngineVersion, 'vV');
   // / The bootstrap script & the install secret, each an exact match. The secret's is the format
   // / of a file the kernel writes, so no shipped file declares it & it is moved by hand.
@@ -224,7 +224,7 @@ function applicationArgumentHandler($cliCommand, $appTarget, $appSecondTarget) {
 // / by hand, with the version each file declares.
 // / The name this application goes by until config.php names it. The kernel labels whatever it reports with it before config.php is read.
 $DefaultApplicationName = 'Starter';
-$RequiredKernelVersion = 'v4.3.1';
+$RequiredKernelVersion = 'v4.3.3';
 $KernelFile = dirname(__FILE__).DIRECTORY_SEPARATOR.'Resources'.DIRECTORY_SEPARATOR.'Kernel'.DIRECTORY_SEPARATOR.'kernel.php';
 $KernelVersionMatch = array();
 if (!is_readable($KernelFile)) {

@@ -41,7 +41,7 @@ $EventLoc = '';
 $kernelFile = $tree.'/Resources/Kernel/kernel.php';
 $coreFile = $tree.'/Resources/Engine/Cores/eventCore.php';
 if (!is_file($coreFile)) testStop($coreFile.' does not exist, so there is no Event Core to test.');
-liftFunctions($kernelFile, array('getChildFunction', 'purgeSensitiveMemory', 'pathIsTrustedByRoot', 'folderIsHeldForRoot', 'openFileWithoutFollowing', 'printableText'), array());
+liftFunctions($kernelFile, array('getChildFunction', 'purgeSensitiveMemory', 'pathIsTrustedByRoot', 'findAccountDatabaseEntry', 'identifyRunningAccount', 'folderIsHeldForRoot', 'openFileWithoutFollowing', 'printableText'), array());
 $coreCalls = forbiddenCallsIn(token_get_all((string)file_get_contents($coreFile)), array());
 if (count($coreCalls) > 0) testStop('The Event Core calls '.implode(', ', $coreCalls).', & this suite does not load a core that removes, renames or runs anything.');
 require $coreFile;

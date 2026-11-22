@@ -12,7 +12,7 @@
 // / on a server for users of any web browser without authentication.
 // /
 // / Fileinformation ...
-// / v4.3.2.
+// / v4.3.3.
 // / HRConvert2 Setup Core.
 // / A detachable installation & configuration component. convertCore.php runs without it.
 // / This file defines functions only. convertCore.php dispatches into them.
@@ -39,7 +39,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, A c
 
 // / -----------------------------------------------------------------------------------
 // / The component version. convertCore.php reads this without executing the file.
-$SetupCoreVersion = 'v4.3.2';
+$SetupCoreVersion = 'v4.3.3';
 // / -----------------------------------------------------------------------------------
 
 
@@ -2859,6 +2859,9 @@ function runReinstallExisting($targetVersion, $operatorConfirmed) {
 // / It does one thing, which is hand the request to the installed application.
 // / The path in it is written from the installation, never typed.
 // / Root refuses to go on when the entry point or its folder could have been changed by another account, because the entry point runs before anything can check its tree.
+// / Root is identified as the kernel identifies it, by ID, from posix_geteuid or /proc/self/status, because the kernel is not loaded yet.
+// / An account whose ID cannot be read may be root, so it is refused with 28010, & a browser is told only that the application is unavailable.
+// / The loader's two globals are unset before the entry point is required, so the application inherits neither.
 // / A missing application is refused with a plain message & exit status one.
 // / A browser is told only that the application is unavailable, because the path would tell a stranger where the data location is.
 function applicationLoaderContents($applicationEntry) {
@@ -2883,9 +2886,22 @@ function applicationLoaderContents($applicationEntry) {
     .'    http_response_code(503);'.PHP_EOL
     .'    print(\''.$applicationName.' is unavailable.\'); }'.PHP_EOL
     .'  exit(1); }'.PHP_EOL
-    .'if (function_exists(\'posix_geteuid\') && posix_geteuid() === 0 && (@fileowner('.$quotedEntry.') !== 0 or (@fileperms('.$quotedEntry.') & 0022) !== 0 or @fileowner('.$quotedFolder.') !== 0 or (@fileperms('.$quotedFolder.') & 0022) !== 0)) {'.PHP_EOL
+    .'// / The account is identified as the kernel identifies it, from posix_geteuid or /proc/self/status, & never by another program.'.PHP_EOL
+    .'// / An account that cannot be identified may be root, so it is refused.'.PHP_EOL
+    .'$LoaderAccountId = -1;'.PHP_EOL
+    .'$LoaderStatusMatch = array();'.PHP_EOL
+    .'if (function_exists(\'posix_geteuid\')) $LoaderAccountId = (int)posix_geteuid();'.PHP_EOL
+    .'else if (preg_match(\'/^Uid:\s+[0-9]+\s+([0-9]+)/m\', (string)@file_get_contents(\'/proc/self/status\'), $LoaderStatusMatch) === 1) $LoaderAccountId = (int)$LoaderStatusMatch[1];'.PHP_EOL
+    .'if ($LoaderAccountId === -1) {'.PHP_EOL
+    .'  if (PHP_SAPI === \'cli\') print(\'ERROR!!! '.$applicationName.'-28010, The account running this loader could not be identified, so \'.'.$quotedEntry.'.\' was not run. Enable the posix extension in PHP.\'.PHP_EOL);'.PHP_EOL
+    .'  else {'.PHP_EOL
+    .'    http_response_code(503);'.PHP_EOL
+    .'    print(\''.$applicationName.' is unavailable.\'); }'.PHP_EOL
+    .'  exit(1); }'.PHP_EOL
+    .'if ($LoaderAccountId === 0 && (@fileowner('.$quotedEntry.') !== 0 or (@fileperms('.$quotedEntry.') & 0022) !== 0 or @fileowner('.$quotedFolder.') !== 0 or (@fileperms('.$quotedFolder.') & 0022) !== 0)) {'.PHP_EOL
     .'  print(\'ERROR!!! '.$applicationName.'-28008, Root refused to run \'.'.$quotedEntry.'.\', because an account other than root could have changed it. Run  sudo php \'.'.$quotedEntry.'.\' -fp  to give it back to root.\'.PHP_EOL);'.PHP_EOL
     .'  exit(1); }'.PHP_EOL
+    .'unset($LoaderAccountId, $LoaderStatusMatch);'.PHP_EOL
     .'require '.$quotedEntry.';'.PHP_EOL;
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
   // / $LoaderContents is not purged, because it is the return value.

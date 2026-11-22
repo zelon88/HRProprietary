@@ -224,7 +224,7 @@ if (is_file($tree.'/Resources/Engine/engine.php')) {
 
 // A file the kernel opens is not handed to a command this process runs, from v4.2.5. Root holds its logfile & a lock this way.
 // The folder is one only root can change, which the kernel asks of a folder root opens a file in.
-liftFunctions($tree.'/Resources/Kernel/kernel.php', array_values(array_filter(array('pathIsTrustedByRoot', 'folderIsHeldForRoot', 'openFileWithoutFollowing'), function ($name) { return !function_exists($name); })), array());
+liftFunctions($tree.'/Resources/Kernel/kernel.php', array_values(array_filter(array('pathIsTrustedByRoot', 'findAccountDatabaseEntry', 'identifyRunningAccount', 'folderIsHeldForRoot', 'openFileWithoutFollowing'), function ($name) { return !function_exists($name); })), array());
 $heldFolder = makeFolder(scratchPath('held'), 0700);
 // ls is started without a shell, & lists what it was itself handed, which is what any command this process runs is handed.
 function handedToACommand($path) { list ($status, $said) = runCommand(array('ls', '-l', '/proc/self/fd')); return strpos($said, $path) !== FALSE; }

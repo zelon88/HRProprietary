@@ -10,7 +10,7 @@ APPLICATION INFORMATION ...
 The HRProprietary Engine provides a coherent application environment. It is bundled with an application rather than installed beside one.
 
 FILE INFORMATION ...
-v4.3.2.
+v4.3.3.
 This file contains a list of itemized changes made in each iteration of the Engine.
 
 HARDWARE REQUIREMENTS ...
@@ -23,6 +23,20 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 <3 Open-Source
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+
+--------------------
+COMMIT 11/21/2026
+v4.3.3 - The kernel names the account running it without another program, & refuses one it cannot name.
+
+-v4.3.3.
+-New identifyRunningAccount() reads the ID from posix_geteuid or /proc/self/status, & the name & home from posix_getpwuid or /etc/passwd. Root is ID 0.
+-Every decision about root reads it, so root's protections no longer depend on PHP's posix functions. whoami, id & getent run nowhere.
+-New findAccountDatabaseEntry() reads /etc/passwd & /etc/group where the web server account is looked up without posix.
+-An ID that cannot be read halts with new error 28010. The loader -fp writes refuses with it too, & -fp writes every loader again.
+-A sweep that cannot identify its account sweeps nothing.
+-Every curl the Engine runs starts with -q.
+-The kernel, engine.php & the Setup, Dependency & Environment Cores are v4.3.3, & every pin follows.
+-New test_identity-cli.php runs the kernel & the loader without posix, & without /proc.
 
 --------------------
 COMMIT 11/20/2026

@@ -13,7 +13,7 @@
 // / that carries it.
 // /
 // / File Information ...
-// / v4.3.2.
+// / v4.3.3.
 // / The Engine. It provides the environment an application runs in.
 // / The application pins it exactly via $RequiredEngineVersion.
 // / Error block 35000 through 35019 is reserved. 35000 is the direct load guard every component shares, the kernel's included.
@@ -44,7 +44,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, The
 
 // / -----------------------------------------------------------------------------------
 // / The version of this Engine. Read by the application WITHOUT executing this file.
-$EngineVersion = 'v4.3.2';
+$EngineVersion = 'v4.3.3';
 // / -----------------------------------------------------------------------------------
 
 
@@ -1142,7 +1142,7 @@ function getAcceptedEnvironmentCore() {
   global $EnableMemoryProtection;
   $AcceptedEnvironmentCore = array();
   $AcceptedEnvironmentCore = array(
-    'environmentCore.php' => 'v4.3.1');
+    'environmentCore.php' => 'v4.3.3');
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
   // / $AcceptedEnvironmentCore is not purged, because it is the return value.
   purgeSensitiveMemory($EnableMemoryProtection);
@@ -1679,7 +1679,7 @@ function resolveDataLocation($dailyHash, $sessionHash, $primaryPath, $activePath
 // / read. The name must be one this function recognizes, & the path must be the one that
 // / name refers to. A caller that supplies a valid name with any other path is refused,
 // / which is what stops a mistake elsewhere in the core from sweeping the wrong tree.
-// / Only what the sweeping account owns is swept.
+// / Only what the sweeping account owns is swept, so an account identifyRunningAccount cannot identify sweeps nothing.
 // / The sweep runs as the web server account, which made every session & cannot remove what another account put there.
 // / Such a folder is left, is not a failure, & -fp names it.
 function cleanDataLocation($dataLoc, $locationName, $deleteThreshold, $protectedRootDirs, $authorizedPaths) {
@@ -1692,7 +1692,8 @@ function cleanDataLocation($dataLoc, $locationName, $deleteThreshold, $protected
   $dailyDirs = $sessionDirs = $entryStatus = array();
   $dailyDir = $sessionDir = $dailyPath = $sessionPath = '';
   $now = time();
-  $sweeperUid = function_exists('posix_geteuid') ? (int)posix_geteuid() : -1;
+  $sweeperUid = -1;
+  list ($sweeperUid) = identifyRunningAccount();
   // / Determine whether this clean operation is being requested on a valid target.
   // / The caller supplies the paths it may clean, & the target must be one of them, so an arbitrary path is refused.
   // / $locationName is only a label for the messages below.
@@ -1705,6 +1706,9 @@ function cleanDataLocation($dataLoc, $locationName, $deleteThreshold, $protected
     errorEntry('An invalid clean operation has been blocked!', 29, FALSE); }
   // / A location that does not exist is not an error. There is simply nothing to clean.
   else if (!file_exists($dataLoc)) warningEntry('The '.$locationName.' location does not exist at '.$dataLoc.'. Nothing to clean.');
+  else if ($sweeperUid < 0) {
+    $CleanedLocation = FALSE;
+    warningEntry('The '.$locationName.' location at '.$dataLoc.' was not swept, because the account sweeping could not be identified.'); }
   else {
     if ($Verbose) logEntry('The valid clean operation has been authorized.');
     $dailyDirs = array_diff(scandir($dataLoc), array('..', '.'));
@@ -1721,7 +1725,7 @@ function cleanDataLocation($dataLoc, $locationName, $deleteThreshold, $protected
       if (!is_dir($dailyPath)) continue;
       // / A day another account made is not this account's to sweep.
       $entryStatus = @lstat($dailyPath);
-      if ($sweeperUid >= 0 && (!is_array($entryStatus) or (int)$entryStatus['uid'] !== $sweeperUid)) {
+      if (!is_array($entryStatus) or (int)$entryStatus['uid'] !== $sweeperUid) {
         if ($Verbose) logEntry('The sweep left '.$dailyPath.', which the account sweeping does not own.');
         continue; }
       $sessionDirs = array_diff(scandir($dailyPath), array('..', '.'));
@@ -1732,7 +1736,7 @@ function cleanDataLocation($dataLoc, $locationName, $deleteThreshold, $protected
         if (!is_dir($sessionPath)) continue;
         // / So is a session another account made.
         $entryStatus = @lstat($sessionPath);
-        if ($sweeperUid >= 0 && (!is_array($entryStatus) or (int)$entryStatus['uid'] !== $sweeperUid)) {
+        if (!is_array($entryStatus) or (int)$entryStatus['uid'] !== $sweeperUid) {
           if ($Verbose) logEntry('The sweep left '.$sessionPath.', which the account sweeping does not own.');
           continue; }
         // / See if this individual session is due for deletion.
@@ -4705,11 +4709,12 @@ function downloadRemoteFileForInspection($StreamURL, $URLHost, $URLPort, $URLIP,
   else if ($Verbose) logEntry('Stream download refused: incomplete validation data for '.$StreamURL.'.');
   if ($pinIsComplete) {
     // / Build the command with every user influenced value escaped.
+    // / -q reads no .curlrc & has to come first, so no configuration file can follow a redirect or widen --proto.
     // / There is no -L flag, so redirects are never followed.
     // / The -r flag requests only the first chunk of the file.
     // / The --max-filesize flag enforces the same ceiling when a host ignores -r, by failing the fetch.
     // / A lifted ceiling passes neither flag.
-    $curlCommand = 'curl'
+    $curlCommand = 'curl -q'
       .' --resolve '.escapeshellarg($URLHost.':'.$URLPort.':'.$URLIP)
       .' --proto '.escapeshellarg('='.$protoString)
       .' --proto-redir '.escapeshellarg('='.$protoString)
@@ -5001,7 +5006,7 @@ function verifySystemdRun() {
   $ScopeMode = 'none';
   $ScopeBinary = $ScopeEnvironment = '';
   $locatedBinary = $probeCommand = $runtimeDirectory = '';
-  $probeOutput = $uidOutput = array();
+  $probeOutput = array();
   $probeExitCode = 1;
   $accountUid = 0;
   if ($probedMode !== NULL) {
@@ -5014,8 +5019,8 @@ function verifySystemdRun() {
     else {
       // / Build the environment a user manager needs. Without these systemd-run cannot find
       // / the bus for this account & falls straight through to the system bus.
-      exec('id -u '.escapeshellarg($ApacheUser).' 2>/dev/null', $uidOutput, $probeExitCode);
-      $accountUid = (int)trim(implode('', $uidOutput));
+      // / The account's number is the kernel's, read without another program.
+      list ($accountUid) = webServerAccountNumbers();
       if ($accountUid > 0) {
         $runtimeDirectory = '/run/user/'.$accountUid;
         $ScopeEnvironment = 'XDG_RUNTIME_DIR='.escapeshellarg($runtimeDirectory)
@@ -5051,7 +5056,7 @@ function verifySystemdRun() {
     $probedBinary = $ScopeBinary;
     $probedEnvironment = $ScopeEnvironment; }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $locatedBinary, $probeCommand, $runtimeDirectory, $probeOutput, $uidOutput, $probeExitCode, $accountUid);
+  purgeSensitiveMemory($EnableMemoryProtection, $locatedBinary, $probeCommand, $runtimeDirectory, $probeOutput, $probeExitCode, $accountUid);
   return array($ScopeMode, $ScopeBinary, $ScopeEnvironment); }
 // / -----------------------------------------------------------------------------------
 

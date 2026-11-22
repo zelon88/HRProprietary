@@ -14,7 +14,7 @@
 // / install secret & derives a visitor's session from it.
 // /
 // / File Information ...
-// / v4.3.1.
+// / v4.3.3.
 // / The kernel. An application's entry point requires it first & pins it exactly via $RequiredKernelVersion.
 // / Error 35000 is the direct load guard every component shares.
 // / It is a file of its own, so every application runs identical kernel code & compares it by version.
@@ -32,7 +32,7 @@
 // / What verifyInstallationState sets as the installation boots, so no application sets them, from v4.2.4.
 // /   $RunningFromCLI          Whether there is a terminal rather than a web client.
 // /   $RunningAsRoot           Whether this process is root. Only root prepares a root folder.
-// /   $CurrentUser             The account this process runs as.
+// /   $CurrentUser             The name of the account this process runs as. identifyRunningAccount reads it.
 // /   $ApacheUser              The web server account. It reads the install secret & changes none of it.
 // /   Every setting config.php holds, each named by one of the two configuration templates.
 // /                            $EnableMemoryProtection, whether variables are shredded at every return,
@@ -87,7 +87,7 @@ if (count(get_included_files()) < 2) die('ERROR!!! Kernel-35000, The kernel cann
 // / The version of this kernel.
 // / The application reads it with a pattern BEFORE requiring this file, so a mismatched
 // / kernel is never executed. It cannot use readComponentVersion for that, which is below.
-$KernelVersion = 'v4.3.1';
+$KernelVersion = 'v4.3.3';
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
@@ -1266,6 +1266,69 @@ function treeIsTrustedByRoot($treePath, $excludedPaths) {
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
+// / A function to find one entry of /etc/passwd or /etc/group without the posix functions or another program.
+// / Accepts the file, the number of the field to match & the value that field must hold, in that order.
+// / Returns the fields of the first entry that matches, or an empty array where none does or the file cannot be read.
+// / The first match is the one the C library's own lookups return as well.
+// / Only the file is read. An account another source holds, such as a directory service, is found by the posix functions alone.
+// / id & getent were asked until v4.3.3. Each answer was text another program printed, found through PATH, & neither is a
+// / declared dependency.
+function findAccountDatabaseEntry($databasePath, $fieldNumber, $fieldValue) {
+  // / Set variables.
+  global $EnableMemoryProtection;
+  $EntryFields = array();
+  $lineFields = array();
+  $databaseText = $databaseLine = '';
+  if ((string)$fieldValue !== '') $databaseText = @file_get_contents((string)$databasePath);
+  if (is_string($databaseText) && $databaseText !== '') foreach (explode("\n", $databaseText) as $databaseLine) {
+    $lineFields = explode(':', rtrim($databaseLine, "\r"));
+    if (count($EntryFields) === 0 && count($lineFields) > (int)$fieldNumber && $lineFields[(int)$fieldNumber] === (string)$fieldValue) $EntryFields = $lineFields; }
+  // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
+  // / $EntryFields is not purged, because it is the return value.
+  purgeSensitiveMemory($EnableMemoryProtection, $databaseText, $databaseLine, $lineFields, $databasePath, $fieldNumber, $fieldValue);
+  return $EntryFields; }
+// / -----------------------------------------------------------------------------------
+
+// / -----------------------------------------------------------------------------------
+// / A function to identify the account this process runs as, without another program.
+// / Accepts nothing. Returns the effective user ID, the account's name & its home folder, in that order.
+// / The ID is -1 where it cannot be read. The name & the home are empty where no account database names the ID.
+// /
+// / Every decision the kernel makes about root reads this, so no two parts of it can disagree about who is running.
+// / The ID is posix_geteuid's, or the effective field of the Uid line of /proc/self/status where PHP has no posix functions.
+// / Each is the operating system's own answer, so no PATH, no program & no environment variable can change it.
+// / The name & the home are posix_getpwuid's, or the entry of /etc/passwd where PHP has no posix functions.
+// / Root is the account whose ID is 0. A name is only text, so it decides nothing.
+// / whoami was asked until v4.3.3, & root was whichever account it printed as root. PHP 8 treats a disabled shell_exec as a
+// / function that does not exist, so a server that disabled it also halted at that line with no reason given.
+// / Nothing is kept between calls, because a child that has dropped to another account is no longer the account that started.
+function identifyRunningAccount() {
+  // / Set variables.
+  global $EnableMemoryProtection;
+  $AccountId = -1;
+  $AccountName = $AccountHome = '';
+  $processStatus = '';
+  $statusMatch = $passwordFields = array();
+  $accountRecord = FALSE;
+  if (function_exists('posix_geteuid')) $AccountId = (int)posix_geteuid();
+  else {
+    $processStatus = @file_get_contents('/proc/self/status');
+    if (is_string($processStatus) && preg_match('/^Uid:\s+[0-9]+\s+([0-9]+)/m', $processStatus, $statusMatch) === 1) $AccountId = (int)$statusMatch[1]; }
+  if ($AccountId >= 0 && function_exists('posix_getpwuid')) $accountRecord = @posix_getpwuid($AccountId);
+  else if ($AccountId >= 0) $passwordFields = findAccountDatabaseEntry('/etc/passwd', 2, (string)$AccountId);
+  if (is_array($accountRecord) && isset($accountRecord['name'], $accountRecord['dir'])) {
+    $AccountName = (string)$accountRecord['name'];
+    $AccountHome = (string)$accountRecord['dir']; }
+  else if (count($passwordFields) >= 6) {
+    $AccountName = (string)$passwordFields[0];
+    $AccountHome = (string)$passwordFields[5]; }
+  // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
+  // / $AccountId, $AccountName & $AccountHome are not purged, because they are the return values.
+  purgeSensitiveMemory($EnableMemoryProtection, $processStatus, $statusMatch, $passwordFields, $accountRecord);
+  return array($AccountId, $AccountName, $AccountHome); }
+// / -----------------------------------------------------------------------------------
+
+// / -----------------------------------------------------------------------------------
 // / A function to stop root running code another account could have changed.
 // / Accepts the tree & the file the application is started through, in that order. Returns whether root may trust the tree.
 // / Halts with error 28008 when root may not, unless the command is a repair.
@@ -1275,6 +1338,8 @@ function treeIsTrustedByRoot($treePath, $excludedPaths) {
 // / A command run as root reads the whole tree with treeIsTrustedByRoot before anything in it but the kernel has run.
 // / A tree that fails stops the command, names the first thing that failed & says how to give it back to root.
 // / Every user but root is unaffected, because nothing they run is root's to protect.
+// / Root is the account identifyRunningAccount gives the ID 0, with posix or without it. An account whose ID cannot be read
+// / halts with 28010 instead, because it may be root, & is refused before anything in the tree runs.
 // /
 // / The repair still runs on a tree that fails, & says so first.
 // / -fp & --setup are what give a tree to root, & a fresh clone or an older installation is not root's until one of them has run.
@@ -1292,10 +1357,13 @@ function verifyCodeIsTrustedByRoot($treePath, $entryPoint) {
   $cliArguments = array();
   $cliArgumentCount = 0;
   $repairRequested = $cliConfirmed = $cliVectorParsed = FALSE;
+  $accountId = -1;
   // / quickDie writes for a terminal only once it knows it has one, & verifyRunningContext, which
   // / decides that, has not run yet. It decides the same way again when it does.
   if (!isset($RunningFromCLI)) $RunningFromCLI = (PHP_SAPI === 'cli');
-  if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+  list ($accountId) = identifyRunningAccount();
+  if ($accountId === -1) quickDie('The account running this process could not be identified, because posix_geteuid is unavailable & /proc/self/status could not be read. It may be root, so nothing was run. Enable the posix extension in PHP.', 28010);
+  if ($accountId === 0) {
     list ($CodeIsTrusted, $trustNotice) = treeIsTrustedByRoot($treePath, array(rtrim((string)$treePath, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'DATA'));
     if (!$CodeIsTrusted) {
       list ($cliArguments, $cliArgumentCount, $cliCommand, $cliTarget, $cliSecondTarget, $cliConfirmed, $cliVectorParsed) = parseArgumentVector(isset($_SERVER['argv']) ? $_SERVER['argv'] : array());
@@ -1304,7 +1372,7 @@ function verifyCodeIsTrustedByRoot($treePath, $entryPoint) {
       warningEntry('Root is running code an account other than root could have changed, because '.$cliCommand.' is what gives the installation at '.$treePath.' back to root. '.$trustNotice);
       print(PHP_EOL.'WARNING. Root is running code another account could have changed.'.PHP_EOL.'  '.$trustNotice.PHP_EOL.'  '.$cliCommand.' gives the installation back to root.'.PHP_EOL); } }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $trustNotice, $cliCommand, $cliTarget, $cliSecondTarget, $cliArguments, $cliArgumentCount, $repairRequested, $cliConfirmed, $cliVectorParsed, $treePath, $entryPoint);
+  purgeSensitiveMemory($EnableMemoryProtection, $trustNotice, $cliCommand, $cliTarget, $cliSecondTarget, $cliArguments, $cliArgumentCount, $repairRequested, $cliConfirmed, $cliVectorParsed, $accountId, $treePath, $entryPoint);
   return $CodeIsTrusted; }
 // / -----------------------------------------------------------------------------------
 
@@ -1341,11 +1409,13 @@ function verifyContainerEnvironment() {
 
 // / -----------------------------------------------------------------------------------
 // / A function to find out who runs this process, how it was started & whether it runs in a container.
-// / Accepts nothing. Returns whether the account running this process was identified.
+// / Accepts nothing. Returns whether the account running this process has a name.
 // / Sets $RunningFromCLI, $CurrentUser, $RunningAsRoot, $ApacheUser, $PermissionLevels & $RunningInContainer.
 // / Every context is identified, a command line as well as a web request. A command line that skipped this
 // / left the user unknown, which made root unrecognizable & sent every command line user down the per user
-// / secret path, root included. Some systems do not have posix extensions, so whoami is asked instead.
+// / secret path, root included.
+// / identifyRunningAccount says who runs this process, without posix as well as with it. Root is the account whose ID is 0.
+// / An account whose ID cannot be read halts with 28010, because it may be root & every decision after this would guess.
 // / Root keeps its own home.
 // / Every tool a command runs reads its configuration from HOME, curl its .curlrc & pip its pip.conf among them.
 // / The configured home is the cache folder, which the web server account owns, so root never takes it.
@@ -1357,23 +1427,24 @@ function verifyRunningContext() {
   // / Set variables.
   global $RunningFromCLI, $CurrentUser, $RunningAsRoot, $ApacheUser, $PermissionLevels, $RunningInContainer, $EnableMemoryProtection;
   $AccountIsKnown = FALSE;
-  $rootRecord = array();
-  if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
-    if (function_exists('posix_getpwuid')) $rootRecord = @posix_getpwuid(0);
-    putenv('HOME='.((is_array($rootRecord) && isset($rootRecord['dir']) && (string)$rootRecord['dir'] !== '') ? (string)$rootRecord['dir'] : '/root')); }
+  $accountId = -1;
+  $accountHome = '';
   $RunningFromCLI = $RunningAsRoot = $RunningInContainer = FALSE;
   // / Detect if the application is being run from the command line.
   if (php_sapi_name() === 'cli') $RunningFromCLI = TRUE;
   // / Detect the account running the application. The application inherits its execution context.
-  $CurrentUser = trim((string)shell_exec('whoami'));
-  if ($CurrentUser === 'root') $RunningAsRoot = TRUE;
+  list ($accountId, $CurrentUser, $accountHome) = identifyRunningAccount();
+  if ($accountId === -1) quickDie('The account running this process could not be identified, because posix_geteuid is unavailable & /proc/self/status could not be read. It may be root, so nothing was run. Enable the posix extension in PHP.', 28010);
+  if ($accountId === 0) {
+    $RunningAsRoot = TRUE;
+    putenv('HOME='.($accountHome !== '' ? $accountHome : '/root')); }
   $AccountIsKnown = ($CurrentUser !== '');
   $ApacheUser = 'www-data';
   $PermissionLevels = 0700;
   // / Detect if the application is being run inside a container.
   $RunningInContainer = verifyContainerEnvironment();
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $rootRecord);
+  purgeSensitiveMemory($EnableMemoryProtection, $accountId, $accountHome);
   return $AccountIsKnown; }
 // / -----------------------------------------------------------------------------------
 
@@ -1581,6 +1652,8 @@ function writeMissingConfiguration($applicationRoot, $configPath) {
 // / each other in different places. It hangs off the root, not off Sessions, & is never inside the web root.
 // / See Documentation/ABOUT_MANAGED_LOCATIONS.txt.
 // / Every account but root runs its tools with its home in the cache folder, set now that config.php has been read.
+// / Root keeps the home verifyRunningContext gave it, & identifyRunningAccount says which account is root, with posix or
+// / without it. An account whose ID cannot be read keeps the home it started with, because it may be root.
 // / A $HomeLoc that still names the data location, as an older config.php does, is the data location root now owns, so the
 // / cache folder is used instead & a warning says so. A $HomeLoc an operator pointed somewhere of their own is kept.
 function establishDataLocations() {
@@ -1588,6 +1661,7 @@ function establishDataLocations() {
   global $ConvertLoc, $HomeLoc, $DataRootLoc, $SessionLoc, $CacheLoc, $EngineDir, $SecretLoc, $WorkflowLoc, $AccountLoc, $UserLoc, $WorkflowStageLoc, $EventLoc, $ManagerSocketDir, $EnableMemoryProtection;
   $LocationsAreDerived = FALSE;
   $homeTarget = '';
+  $accountId = -1;
   $DataRootLoc = rtrim((string)$ConvertLoc, DIRECTORY_SEPARATOR);
   $ManagerSocketDir = $DataRootLoc.DIRECTORY_SEPARATOR.'Sockets';
   $SessionLoc = $DataRootLoc.DIRECTORY_SEPARATOR.'Sessions';
@@ -1599,7 +1673,8 @@ function establishDataLocations() {
   $UserLoc = $DataRootLoc.DIRECTORY_SEPARATOR.'Users';
   $WorkflowStageLoc = $DataRootLoc.DIRECTORY_SEPARATOR.'Staged';
   $EventLoc = $DataRootLoc.DIRECTORY_SEPARATOR.'Events';
-  if (!(function_exists('posix_geteuid') && posix_geteuid() === 0)) {
+  list ($accountId) = identifyRunningAccount();
+  if ($accountId > 0) {
     $homeTarget = (isset($HomeLoc) && is_string($HomeLoc) && trim($HomeLoc) !== '') ? rtrim((string)$HomeLoc, DIRECTORY_SEPARATOR) : '';
     if ($homeTarget === '' or $homeTarget === rtrim((string)$ConvertLoc, DIRECTORY_SEPARATOR)) {
       if ($homeTarget !== '') warningEntry('The configured home directory is the data location, which root owns & the web server account cannot write. The cache folder '.$CacheLoc.' is used instead.');
@@ -1607,7 +1682,7 @@ function establishDataLocations() {
     putenv('HOME='.$homeTarget); }
   $LocationsAreDerived = ($DataRootLoc !== '');
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $homeTarget);
+  purgeSensitiveMemory($EnableMemoryProtection, $homeTarget, $accountId);
   return $LocationsAreDerived; }
 // / -----------------------------------------------------------------------------------
 
@@ -2037,14 +2112,16 @@ function admitWebRequest($entryPointName) {
 // / Only root is judged, because another account reaches nothing through a link it could not reach without one.
 function folderIsHeldForRoot($folderPath) {
   // / Set variables.
-  global $RunningAsRoot, $EnableMemoryProtection;
+  global $EnableMemoryProtection;
   $FolderIsHeld = FALSE;
   $HoldNotice = '';
   $callerIsRoot = $parentIsTrusted = FALSE;
   $parentPath = $resolvedParent = $trustNotice = '';
   $folderStatus = array();
+  $accountId = -1;
   // / A process that cannot tell who it is is judged as root, because that is the safe guess.
-  $callerIsRoot = function_exists('posix_geteuid') ? (posix_geteuid() === 0) : (!isset($RunningAsRoot) or $RunningAsRoot !== FALSE);
+  list ($accountId) = identifyRunningAccount();
+  $callerIsRoot = ($accountId <= 0);
   $folderPath = rtrim((string)$folderPath, DIRECTORY_SEPARATOR);
   if ($folderPath === '') $folderPath = DIRECTORY_SEPARATOR;
   if (!$callerIsRoot) $FolderIsHeld = TRUE;
@@ -2062,7 +2139,7 @@ function folderIsHeldForRoot($folderPath) {
     else if (((int)$folderStatus['mode'] & 0170000) !== 0040000) $HoldNotice = $folderPath.' is not a folder.';
     else $FolderIsHeld = TRUE; }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $callerIsRoot, $parentIsTrusted, $parentPath, $resolvedParent, $trustNotice, $folderStatus, $folderPath);
+  purgeSensitiveMemory($EnableMemoryProtection, $callerIsRoot, $parentIsTrusted, $parentPath, $resolvedParent, $trustNotice, $folderStatus, $accountId, $folderPath);
   return array($FolderIsHeld, $HoldNotice); }
 // / -----------------------------------------------------------------------------------
 
@@ -2696,8 +2773,8 @@ function olderInstallSecretFile($secretFile) {
 // / A function to find the number of the web server account & of the group named after it.
 // / Accepts nothing. Returns the account's number & the group's number, in that order, each -1
 // / when it cannot be found.
-// / The group is the one root gives the install secret & Secrets. Some systems do not have the
-// / posix functions, so id & getent are asked instead, as elsewhere in this application. The
+// / The group is the one root gives the install secret & Secrets. Where PHP has no posix functions,
+// / /etc/passwd & /etc/group are read instead, as identifyRunningAccount reads them. The
 // / answer is kept for the rest of the process, because neither changes while it runs.
 function webServerAccountNumbers() {
   // / Set variables.
@@ -2705,27 +2782,22 @@ function webServerAccountNumbers() {
   // / The answer is kept for the life of the process. It holds two numbers & nothing secret.
   static $knownNumbers = NULL;
   $WebAccountNumber = $WebGroupNumber = -1;
-  $accountRecord = $groupRecord = $commandOutput = $groupFields = array();
-  $commandStatus = 1;
-  $commandAnswer = '';
+  $accountRecord = $groupRecord = FALSE;
+  $accountFields = $groupFields = array();
   if (is_array($knownNumbers)) list ($WebAccountNumber, $WebGroupNumber) = $knownNumbers;
   else if (trim((string)$ApacheUser) !== '') {
     if (function_exists('posix_getpwnam')) $accountRecord = @posix_getpwnam((string)$ApacheUser);
-    else exec('id -u '.escapeshellarg((string)$ApacheUser).' 2>/dev/null', $commandOutput, $commandStatus);
-    $commandAnswer = trim(implode('', $commandOutput));
+    else $accountFields = findAccountDatabaseEntry('/etc/passwd', 0, (string)$ApacheUser);
     if (is_array($accountRecord) && isset($accountRecord['uid'])) $WebAccountNumber = (int)$accountRecord['uid'];
-    else if ($commandStatus === 0 && preg_match('/^[0-9]+$/', $commandAnswer) === 1) $WebAccountNumber = (int)$commandAnswer;
-    $commandOutput = array();
-    $commandStatus = 1;
+    else if (isset($accountFields[2]) && preg_match('/^[0-9]+$/', (string)$accountFields[2]) === 1) $WebAccountNumber = (int)$accountFields[2];
     if (function_exists('posix_getgrnam')) $groupRecord = @posix_getgrnam((string)$ApacheUser);
-    else exec('getent group '.escapeshellarg((string)$ApacheUser).' 2>/dev/null', $commandOutput, $commandStatus);
-    $groupFields = explode(':', trim(implode('', $commandOutput)));
+    else $groupFields = findAccountDatabaseEntry('/etc/group', 0, (string)$ApacheUser);
     if (is_array($groupRecord) && isset($groupRecord['gid'])) $WebGroupNumber = (int)$groupRecord['gid'];
-    else if ($commandStatus === 0 && isset($groupFields[2]) && preg_match('/^[0-9]+$/', $groupFields[2]) === 1) $WebGroupNumber = (int)$groupFields[2];
+    else if (isset($groupFields[2]) && preg_match('/^[0-9]+$/', (string)$groupFields[2]) === 1) $WebGroupNumber = (int)$groupFields[2];
     $knownNumbers = array($WebAccountNumber, $WebGroupNumber); }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
   // / $WebAccountNumber & $WebGroupNumber are not purged, because they are the return values.
-  purgeSensitiveMemory($EnableMemoryProtection, $accountRecord, $groupRecord, $commandOutput, $groupFields, $commandStatus, $commandAnswer);
+  purgeSensitiveMemory($EnableMemoryProtection, $accountRecord, $groupRecord, $accountFields, $groupFields);
   return array($WebAccountNumber, $WebGroupNumber); }
 // / -----------------------------------------------------------------------------------
 

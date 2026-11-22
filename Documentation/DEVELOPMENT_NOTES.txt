@@ -1034,6 +1034,21 @@ so --update=NOW & --update NOW differed. Another lowercased the command & compar
 flag exactly, so --clean now -Y asked a question already answered. The list of targets that are
 case sensitive missed a pipeline name & the values of --app, & running the commands found both.
 
+ROOT IS THE ACCOUNT WHOSE ID IS 0, & THE KERNEL ASKS NO PROGRAM WHO IS RUNNING. v4.3.3.
+identifyRunningAccount() reads the ID from posix_geteuid, or from /proc/self/status where PHP has no posix
+functions, & the name & home from posix_getpwuid, or from /etc/passwd. Until v4.3.3 verifyRunningContext
+asked whoami & took root to be whichever account it printed as root, while verifyCodeIsTrustedByRoot,
+establishDataLocations & the loader -fp writes asked posix alone. Without posix, root was root to the first
+& not to the rest, so it ran without the tree check & with the web server account's cache folder as HOME.
+Every decision about root reads the one function now. One that cannot read an ID halts with 28010, because
+the process may be root & each decision after it would be a guess. folderIsHeldForRoot already judged such
+a process as root. A process that took root's protections & none of its privileges was considered & refused,
+because every path written for an account that is not root would then have to be safe for root as well.
+The Dependency Core's scratch folder, the sweep & the environment record read the same function, &
+findAccountDatabaseEntry() reads /etc/passwd & /etc/group where the web server account is looked up without
+posix, so whoami, id & getent run nowhere in the Engine. Every curl the Engine runs starts with -q, so no
+.curlrc changes a request.
+
 ROOT JUDGES EVERY FOLDER ABOVE A NAME, NOT ONLY THE NAME.
 Renaming a folder within its parent needs no write permission on the folder itself, which was
 measured. Nothing checked the folder above a name until v4.0.1.

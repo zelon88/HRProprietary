@@ -72,9 +72,9 @@ function namesIn($folderPath) {
   return $folderNames; }
 
 // The rows -v prints for each tier & each of the Engine's cores, as the Starter pins them.
-$tierRows = array("Starter 4.3.2\n", "  Kernel     4.3.1, requires 4.3.1\n", "  Engine     4.3.2, requires 4.3.2\n",
-  "             & its Environment Core 4.3.1, requires 4.3.1\n", "  Config     4.3.2, requires 4.3.2 or later\n");
-$coreRows = array("  Setup Core                  OK, 4.3.2\n", "  Dependency Core             OK, 4.2.5\n", "  Pipeline Core               OK, 4.3.2\n",
+$tierRows = array("Starter 4.3.2\n", "  Kernel     4.3.3, requires 4.3.3\n", "  Engine     4.3.3, requires 4.3.3\n",
+  "             & its Environment Core 4.3.3, requires 4.3.3\n", "  Config     4.3.2, requires 4.3.2 or later\n");
+$coreRows = array("  Setup Core                  OK, 4.3.3\n", "  Dependency Core             OK, 4.3.3\n", "  Pipeline Core               OK, 4.3.2\n",
   "  Workflow Core               OK, 4.3.1\n", "  Authentication Core         OK, 4.2.3\n", "  Email Core                  OK, 4.2.0\n", "  Event Core                  OK, 4.3.1\n");
 $noPipelines = "  Pipelines                   NONE, this application accepts none\n";
 
@@ -162,7 +162,7 @@ check('the loader hands the Starter\'s own command to the installed copy', $stat
 moveFile(mustBeInstallFolder($installed.'/'.$environmentCore), mustBeScratch(scratchPath('starter/environmentCore-installed.php')));
 list ($status, $said) = starter($installed, array('-v'));
 check('without its Environment Core the Engine loads & does not start, & -v says so & counts it as failed', $status === 0
-  && strpos($said, "  Engine     4.3.2, requires 4.3.2, & did not start\n") !== FALSE && strpos($said, 'The Engine loaded & did not start, so nothing else can be reported. Its log says why.') !== FALSE
+  && strpos($said, "  Engine     4.3.3, requires 4.3.3, & did not start\n") !== FALSE && strpos($said, 'The Engine loaded & did not start, so nothing else can be reported. Its log says why.') !== FALSE
   && strpos($said, '1 check(s) failed.') !== FALSE && !phpComplained($said), $said);
 list ($status, $said) = starter($installed, array('-h'));
 check('-h still answers, without the Engine\'s commands', $status === 0 && strpos($said, 'The Engine could not be loaded, so none of its commands are listed.') !== FALSE
@@ -175,16 +175,16 @@ moveFile(scratchPath('starter/environmentCore-installed.php'), mustBeInstallFold
 
 // Part 9. An Environment Core of another version is judged before it is loaded, & stops the Engine as a missing one does.
 $coreText = (string)file_get_contents($installed.'/'.$environmentCore);
-if (substr_count($coreText, "\$EnvironmentCoreVersion = 'v4.3.1';") !== 1) testStop('The installed Environment Core does not declare v4.3.1 once.');
-rewriteInstalled($installed.'/'.$environmentCore, str_replace("\$EnvironmentCoreVersion = 'v4.3.1';", "\$EnvironmentCoreVersion = 'v4.3.0';", $coreText));
+if (substr_count($coreText, "\$EnvironmentCoreVersion = 'v4.3.3';") !== 1) testStop('The installed Environment Core does not declare v4.3.3 once.');
+rewriteInstalled($installed.'/'.$environmentCore, str_replace("\$EnvironmentCoreVersion = 'v4.3.3';", "\$EnvironmentCoreVersion = 'v4.3.0';", $coreText));
 list ($status, $said) = starter($installed, array('-v'));
-check('an Environment Core of another version stops the Engine starting, & -v says so', $status === 0 && strpos($said, "  Engine     4.3.2, requires 4.3.2, & did not start\n") !== FALSE
+check('an Environment Core of another version stops the Engine starting, & -v says so', $status === 0 && strpos($said, "  Engine     4.3.3, requires 4.3.3, & did not start\n") !== FALSE
   && strpos($said, '1 check(s) failed.') !== FALSE && !phpComplained($said), $said);
 list ($status, $said) = starter($installed, array('--setup'));
 check('--setup is refused with status 1', $status === 1 && strpos($said, 'This command needs the Engine, which could not be loaded.') !== FALSE && !phpComplained($said), $said);
 rewriteInstalled($installed.'/'.$environmentCore, $coreText);
 list ($status, $said) = starter($installed, array('-v'));
-check('with its Environment Core as it shipped, the installed copy starts the Engine again', $status === 0 && strpos($said, "  Engine     4.3.2, requires 4.3.2\n") !== FALSE
+check('with its Environment Core as it shipped, the installed copy starts the Engine again', $status === 0 && strpos($said, "  Engine     4.3.3, requires 4.3.3\n") !== FALSE
   && strpos($said, 'did not start') === FALSE && strpos($said, $noPipelines) !== FALSE, $said);
 
 finish('test_starter');
