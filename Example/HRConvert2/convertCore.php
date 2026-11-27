@@ -53,7 +53,7 @@ function verifyInstallation() {
   // / This is only raised when a release adds or removes a config setting.
   // / A release that changes no settings leaves this alone, so existing config files keep working.
   // / Any config.php version that is greater (newer) than the version listed below is considered acceptable.
-  $RequiredConfigVersion = 'v4.2.8';
+  $RequiredConfigVersion = 'v5.0.0';
   $RequiredConfigVersion = ltrim($RequiredConfigVersion, 'vV');
   // / Define the GUI version that this convertCore.php can accept.
   // / Note that this check looks for the component version to be identical to what is listed below.
@@ -73,23 +73,23 @@ function verifyInstallation() {
   // / This is an exact match. A component built for another core may not be called safely.
   // / Raise this when the Setup Core itself changes.
   // / The configuration model is the Engine's engineConfigModel() & applicationConfigModel() in this file, & their defaults are the two templates, so a new setting raises nothing here.
-  $RequiredSetupCoreVersion = 'v4.3.3';
+  $RequiredSetupCoreVersion = 'v5.0.0';
   $RequiredSetupCoreVersion = ltrim($RequiredSetupCoreVersion, 'vV');
   // / The Dependency Core component version this core requires.
   // / This is an EXACT match. A component built for another core may not be called safely.
-  $RequiredDependencyCoreVersion = 'v4.3.4';
+  $RequiredDependencyCoreVersion = 'v5.0.0';
   $RequiredDependencyCoreVersion = ltrim($RequiredDependencyCoreVersion, 'vV');
   // / The dependency manifest version this core requires.
   // / Raise this whenever a dependency is added, removed, or its minimum version moves.
   // / A manifest from another release may name a package that no longer exists.
-  $RequiredDependsVersion = 'v4.3.4';
+  $RequiredDependsVersion = 'v5.0.0';
   $RequiredDependsVersion = ltrim($RequiredDependsVersion, 'vV');
   // / The Pipeline Core component version this core requires.
   // / This is an exact match, because a component built for another core may declare an entry point whose arguments have moved, or capabilities this core cannot honour.
   // / Raise this when the Pipeline Core itself changes & for nothing else.
   // / It is an Engine core, at Resources/Engine/Cores/pipelineCore.php.
   // / The pipelines this application accepts are listed in its contract, in app-engine-config.php, so adding a pipeline or moving one to a new version raises nothing here.
-  $RequiredPipelineCoreVersion = 'v4.3.2';
+  $RequiredPipelineCoreVersion = 'v5.0.0';
   $RequiredPipelineCoreVersion = ltrim($RequiredPipelineCoreVersion, 'vV');
   // / The Workflow Core component version this core requires.
   // / This is an exact match, because a component built for another core may call an operation with arguments that have moved.
@@ -99,9 +99,9 @@ function verifyInstallation() {
   // / The Authentication Core & Email Core component versions this core requires.
   // / Each is an exact match, for the reason every Engine core's is. The Engine loads them where accounts are on.
   // / They are Engine cores, at Resources/Engine/Cores/authenticationCore.php & Resources/Engine/Cores/emailCore.php.
-  $RequiredAuthenticationCoreVersion = 'v4.2.3';
+  $RequiredAuthenticationCoreVersion = 'v5.0.0';
   $RequiredAuthenticationCoreVersion = ltrim($RequiredAuthenticationCoreVersion, 'vV');
-  $RequiredEmailCoreVersion = 'v4.2.0';
+  $RequiredEmailCoreVersion = 'v5.0.0';
   $RequiredEmailCoreVersion = ltrim($RequiredEmailCoreVersion, 'vV');
   // / The Event Core component version this core requires, from v4.3.1.
   // / This is an exact match, for the reason every Engine core's is. The Engine loads it where a command keeps or reads an event.
@@ -115,7 +115,7 @@ function verifyInstallation() {
   // / An administrator who edits the Engine by hand loses the edit at the next update. That
   // / is the same bargain every bundled component makes.
   // / --build cannot write this pin, because it runs inside the Engine. Move it by hand.
-  $RequiredEngineVersion = 'v4.3.4';
+  $RequiredEngineVersion = 'v5.0.0';
   $RequiredEngineVersion = ltrim($RequiredEngineVersion, 'vV');
   // / The bootstrap script version this core expects, as an exact match.
   // / The Engine compares the script against this, & -fp disables it as root when it differs.
@@ -1845,6 +1845,10 @@ function invokeSplitOperation($selectedFiles, $operationOptions) {
 // /                   keyed by the host path & naming the file within the read only resource
 // /                   the call carries. The host file is never touched. A host path that is
 // /                   not a plain file here, or that is reached through a link, is skipped.
+// /   AddressSpaceLimit  TRUE where the Engine holds each process of the tool to an address space of the
+// /                   memory its type is allowed, with prlimit, from v5.0.0, wherever a scope can be made &
+// /                   wherever it cannot. Only a tool measured under it says TRUE, because one that reserves
+// /                   far more address space than it uses, as a JVM does, would be stopped by it.
 // /   RequireSandbox  TRUE where the tool reads a file an upload names, or runs code one carries, &
 // /                   nothing passed with its command stops it. The Engine never runs such a tool
 // /                   without a sandbox, whatever --Require Sandbox-- & --Require Sandbox On Docker--

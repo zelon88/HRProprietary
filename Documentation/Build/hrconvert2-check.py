@@ -12,7 +12,7 @@
 # / on a server for users of any web browser without authentication.
 # /
 # / File Information ...
-# / v4.2.4.
+# / v5.0.0.
 # / This file checks the source for faults a human reading it will not reliably see.
 # /
 # / Run it from the installation root, beside the application's entry point, convertCore.php for HRConvert2.
@@ -36,7 +36,7 @@
 # /   python3 Documentation/Build/hrconvert2-check.py --only pins
 # /
 # / ScanCore is checked with everything else, because it is HRProprietary software & has no
-# / tooling of its own yet. --no-scancore leaves Resources/ScanCore out of every check.
+# / tooling of its own yet. --no-scancore leaves Resources/Pipelines/ScanCore/ScanCore out of every check.
 # /   python3 Documentation/Build/hrconvert2-check.py --no-scancore
 # /
 # / Run --list for every check. Each one is described above the function that performs it,
@@ -86,11 +86,11 @@ import sys
 
 # / The bundled ScanCore program, relative to the installation root. It runs as a process of
 # / its own & is a different program from the ScanCore pipeline, which is application code.
-SCANCORE_FOLDER = os.path.join('Resources', 'ScanCore') + os.sep
+SCANCORE_FOLDER = os.path.join('Resources', 'Pipelines', 'ScanCore', 'ScanCore') + os.sep
 # / Whether ScanCore is checked. It is unless --no-scancore says otherwise. Set by main.
 INCLUDE_SCANCORE = True
 # / A finding whose message names a file in the bundled ScanCore program.
-SCANCORE_MESSAGE = re.compile(r'Resources[/\\]ScanCore[/\\]|\bScanCore(?:_Config)?\.php\b')
+SCANCORE_MESSAGE = re.compile(r'Resources[/\\]Pipelines[/\\]ScanCore[/\\]ScanCore[/\\]|\bScanCore(?:_Config)?\.php\b')
 # / The application's entry point & the function that models its half of config.php, read from its contract by main.
 # / They begin as the Engine's defaults for an application that declares neither, app.php & no model.
 ENTRY_POINT = 'app.php'
@@ -1457,7 +1457,8 @@ def check_argument_counts(files, report):
 # / not reported.
 # / ScanCore is a program of its own & defines its own sanitize(), which returns one value.
 # / Functions are therefore matched within one program, ScanCore or everything else.
-# / Only Resources/ScanCore is ScanCore. The ScanCore pipeline is application code & loads
+# / Only Resources/Pipelines/ScanCore/ScanCore is ScanCore, from v5.0.0, & Resources/ScanCore was
+# / until then. The ScanCore pipeline's own files are application code & load
 # / into this application's process. An earlier test matched any folder named ScanCore &
 # / counted the pipeline as part of the scanner.
 def program_of(path):
@@ -1819,7 +1820,7 @@ def main():
     if not quiet:
         print('Checking ' + str(len(files)) + ' PHP files under ' + root + '.')
         if not INCLUDE_SCANCORE:
-            print('Resources/ScanCore is left out, because --no-scancore was given.')
+            print('Resources/Pipelines/ScanCore/ScanCore is left out, because --no-scancore was given.')
         print()
     total = 0
     for name, description, runner in checks:
@@ -1845,7 +1846,7 @@ def main():
             # / lost among the ones ScanCore is carrying.
             in_scancore = len([message for kind, message in findings if SCANCORE_MESSAGE.search(message)])
             if in_scancore:
-                print(str(in_scancore) + ' of them are in Resources/ScanCore & ' + str(len(findings) - in_scancore)
+                print(str(in_scancore) + ' of them are in Resources/Pipelines/ScanCore/ScanCore & ' + str(len(findings) - in_scancore)
                       + ' are in the application. --no-scancore leaves ScanCore out.')
     if fail_on:
         blocking = [kind for kind, message in findings if kind in fail_on]

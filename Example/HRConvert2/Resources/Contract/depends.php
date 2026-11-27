@@ -12,7 +12,7 @@
 // / on a server for users of any web browser without authentication.
 // /
 // / File information ...
-// / v4.3.4.
+// / v5.0.0.
 // / HRConvert2 Dependency Manifest, the application's half.
 // / This file is data. It defines nothing & does nothing.
 // / The Engine's verifyDependsManifest() reads it. Nothing else may.
@@ -125,7 +125,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-2: Thi
 
 // / -----------------------------------------------------------------------------------
 // / The component version. convertCore.php reads this without executing the file.
-$DependsVersion = 'v4.3.4';
+$DependsVersion = 'v5.0.0';
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
@@ -633,7 +633,7 @@ $DependsManifest = array(
 
   // / ---- Optional scanning. ----
   // / ScanCore is a standalone virus scanner this project writes & distributes.
-  // / It ships inside the application & is a microservice rather than a package.
+  // / It ships inside the application, in the ScanCore pipeline's folder from v5.0.0, & is a microservice rather than a package.
   // / Presence is proved by asking it to report its own version, because a bundled file
   // / being on disk says nothing about whether it runs.
   // / ScanCore reports its own version with -version, & that is what is asked for here.
@@ -654,9 +654,9 @@ $DependsManifest = array(
     'Required' => FALSE, 'Subsystem' => 'Virus Scanning', 'Requires' => array(),
     'License' => 'GPL-2.0', 'Source' => 'https://git-scm.com', 'Purpose' => 'Clones ScanCore\'s update repository, where ScanCore\'s UpdateMethod is git.'),
   array('Name' => 'ScanCore', 'Binary' => '', 'Type' => 'bundled', 'Package' => '',
-    'MinimumVersion' => '1.9', 'VersionCommand' => 'php '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Resources'.DIRECTORY_SEPARATOR.'ScanCore'.DIRECTORY_SEPARATOR.'ScanCore.php').' -version', 'VersionPattern' => '/ScanCore v([0-9]+\\.[0-9]+)/',
+    'MinimumVersion' => '1.9', 'VersionCommand' => 'php '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Resources'.DIRECTORY_SEPARATOR.'Pipelines'.DIRECTORY_SEPARATOR.'ScanCore'.DIRECTORY_SEPARATOR.'ScanCore'.DIRECTORY_SEPARATOR.'ScanCore.php').' -version', 'VersionPattern' => '/ScanCore v([0-9]+\\.[0-9]+)/',
     'Required' => FALSE, 'Subsystem' => 'Virus Scanning', 'Requires' => array('PHP'),
-    'License' => 'GPL-3.0', 'Source' => 'Bundled at Resources/ScanCore', 'Purpose' => 'Scans every uploaded file. Written & distributed by this project.'),
+    'License' => 'GPL-3.0', 'Source' => 'Bundled at Resources/Pipelines/ScanCore/ScanCore', 'Purpose' => 'Scans every uploaded file. Written & distributed by this project.'),
   array('Name' => 'ClamAV', 'Binary' => 'clamscan', 'Type' => 'apt', 'Package' => 'clamav clamav-daemon',
     'MinimumVersion' => '0.103', 'VersionCommand' => 'clamscan --version', 'VersionPattern' => '/ClamAV (\d+\.\d+)/',
     'Required' => FALSE, 'Subsystem' => 'Virus Scanning', 'Requires' => array(),

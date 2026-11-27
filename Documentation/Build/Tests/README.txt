@@ -71,18 +71,34 @@ WHAT IS HERE.
   test_contract-cli.php              Strict contract mode: the six values, what sets one in a contract's text, & an Engine that
                                      does not start without one. Each code checker's check named strict, run as a program from
                                      folders the suite writes, must name exactly what the Engine names.
+  test_pages-cli.php                 The Page Core, from v5.0.0, against interfaces it writes: names, the contract's pages &
+                                     assets, the interface, language & color ladders, inheritance from the base, exact versions,
+                                     building a page, the interfaces a page offers, the provenance log, component markers & what
+                                     -v reports.
+  test_storage-cli.php               The Storage Core, from v5.0.0, against libraries it makes:
+                                     names, folders, ranges, the libraries an administrator lists & every one refused, spaces &
+                                     who may write them, links that lead out of a space, nothing replaced, copies, the quota &
+                                     the reserve, the trash & a tampered record, who added what to a shared library & who
+                                     may delete it forever, sweeps, removals, a request's fields & -v.
+  test_limits-cli.php                The limits a command runs under, from v5.0.0: a command a user scope holds, run for real
+                                     through a stand-in systemd-run, & the time limit, whether sandboxCommand() built a
+                                     sandbox & what sandboxWasBuilt() keeps, the LibreOffice module's command with & without
+                                     one, the OCR page split refused, Identify's watchdog leaving nothing running, & the three
+                                     sweeps --File Deletion Age Threshold-- decides, which sweep nothing at 0.
 
 The library, both runners, test_events-cli.php & test_kernel-cli.php were HRProtect's, from its v0.0.7. test_events_load-cli.php
 is HRProtect's suite of that name for the Engine's copy of its functions. The rest are the Engine's own, from v4.3.1.
 test_install-cli.php is from v4.3.2. So are test_schedule-cli.php, the Engine's half of HRProtect's suite of that name, &
 test_quarantine-cli.php, HRProtect's suite of that name with a section of the Engine's own. test_starter-cli.php is the
 Engine's own, from v4.3.2. test_identity-cli.php is the Engine's own, from v4.3.3. test_depends-cli.php &
-test_contract-cli.php are the Engine's own, from v4.3.4.
+test_contract-cli.php are the Engine's own, from v4.3.4. test_pages-cli.php & test_storage-cli.php are the Engine's own, from
+v5.0.0, HRCloud3's suites for the Page & Storage Cores, & no example of the kit carries either core yet. test_limits-cli.php is
+the Engine's own, from v5.0.0.
 
 
 WHAT HAS BEEN RUN.
 
-Each has been run from the root of the Example, assembled from the v4.3.4 kit, inside contained.sh, with PHP 8.3.6.
+Each has been run from the root of the Example, assembled from the v5.0.0 kit, inside contained.sh, with PHP 8.3.6.
 
   test_events-cli.php                440 checks, every one passed.
   test_events_load-cli.php           27 checks, every one passed. Four planted faults in engine.php, each failed it.
@@ -100,12 +116,22 @@ Each has been run from the root of the Example, assembled from the v4.3.4 kit, i
                                      planted faults in the kernel, engine.php & the Setup, Dependency & Environment Cores, each
                                      failed it. Its Part 9, repeated by hand on v4.3.2, found root without posix running a tree
                                      another account could change.
-  test_depends-cli.php               46 checks, every one passed, from the Example's assembly, & 44 from the Starter's, which
+  test_depends-cli.php               47 checks, every one passed, from the Example's assembly, & 44 from the Starter's, which
                                      ships no ScanCore. Twenty six planted faults in the Dependency Core, both halves of the
                                      manifest, six pipelines & engine.php, each failed it. Its first run found the Document
-                                     pipeline running xpstopdf, which nothing declared.
+                                     pipeline running xpstopdf, which nothing declared. From v5.0.0 two more, the ScanCore
+                                     pipeline & the manifest each looking where ScanCore was, each failed it, & its first run
+                                     at v5.0.0 found Identify starting its command with exec, which the Shell's entry did not
+                                     name among its builtins.
   test_contract-cli.php              34 checks, every one passed, from the Example's assembly & from the Starter's. Nineteen
                                      planted faults, ten in engine.php & nine in the two code checkers, each failed it.
+  test_pages-cli.php                 54 checks, every one passed, from the Example's assembly & from the Starter's.
+  test_storage-cli.php               72 checks, every one passed, from the Example's assembly & from the Starter's. One
+                                     planted fault, the trash lifetime's warning naming HRCloud3's label again, failed it.
+  test_limits-cli.php                31 checks, every one passed, from the Example's assembly & from the Starter's. Fifteen
+                                     planted faults in engine.php, the Resource Manager, the LibreOffice module & the OCR &
+                                     Identify pipelines, each failed it. The first, a user scope's variables written after
+                                     timeout, is the fault HRConvert2's copy carries, & it failed with 127.
 
 Run anywhere but inside contained.sh, each stops before it runs anything, & says why.
 

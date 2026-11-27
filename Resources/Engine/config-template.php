@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v4.3.1.
+// / v5.0.0.
 // / THIS IS THE ENGINE'S HALF OF THE CONFIGURATION TEMPLATE, & everything below the marker is a
 // / real config.php fragment at the Engine's default values. Not a description of one.
 // / Every setting the kernel or the Engine reads is here, with its documentation, & nowhere else.
@@ -376,6 +376,8 @@ $RequireEmailConfirmation = TRUE;
 // /   refused. Set it to 0 for no limit.
 // /   The listener keeps the quota, as it keeps the storage reserve, so it is kept only where
 // /   --Enable Resource Awareness-- is TRUE & the listener runs.
+// /   An application that offers libraries keeps it for every write to a user's own library
+// /   itself, listener or not, & counts their trash, because a trash still fills the disk.
 // /   Requires --Enable Authentication--.
 // /   Valid options are integers 0 and larger.
 // /   Default is 1024.
@@ -466,6 +468,32 @@ $EmailRecoverySubject = '';
 // /   Requires --Enable Authentication--.
 // /   Default is empty.
 $EmailRecoveryBody = '';
+// /  --Email Address Subject--
+// /   The subject of the email that confirms the new address a signed in user gave their
+// /   account. It is sent to the new address. Leave it empty for the one this release ships.
+// /   It may name the same five.
+// /   Requires --Enable Authentication--.
+// /   Default is empty.
+$EmailAddressSubject = '';
+// /  --Email Address Body--
+// /   The text of that email. Leave it empty for the one this release ships. It may name
+// /   the same five, & should name {CODE}.
+// /   Requires --Enable Authentication--.
+// /   Default is empty.
+$EmailAddressBody = '';
+// /  --Email Notice Subject--
+// /   The subject of the email that tells the owner of an account it was changed, sent when
+// /   a signed in user changes their password, & to the old address when they change their
+// /   address. Leave it empty for the one this release ships. It may name the same five.
+// /   Requires --Enable Authentication--.
+// /   Default is empty.
+$EmailNoticeSubject = '';
+// /  --Email Notice Body--
+// /   The text of that email. Leave it empty for the one this release ships. It may name
+// /   the same five & {CHANGE}, the sentence that says what was changed, & should name {CHANGE}.
+// /   Requires --Enable Authentication--.
+// /   Default is empty.
+$EmailNoticeBody = '';
 // / ------------------------------
 
 // / ------------------------------
@@ -762,6 +790,9 @@ $RetryCount = 5;
 // /   allowing the web server user to manage transient units, then restart the web server.
 // /   A conversion that reaches its memory ceiling is killed by the kernel & is reported as
 // /   a failed conversion rather than as a memory error. Keep the ceilings generous.
+// /   Where no scope can be made, a conversion is given a lower scheduling priority instead, &
+// /   each of its processes a data limit of its memory figure, through prlimit, which needs no
+// /   permission. A process that reaches it is refused the memory & the conversion fails.
 // /   Valid options are TRUE or FALSE.
 // /   Default is TRUE.
 $EnablePerConversionLimits = TRUE;
@@ -813,6 +844,45 @@ $DefaultPerConversionResources = '50,512';
 // /   Same 'processor,memory' format.
 // /   Default is '10,128'.
 $MinimumPerConversionResources = '10,128';
+// /  --Maximum Per Conversion Runtime--
+// /   The most seconds one conversion command of each type may run before it is stopped.
+// /   A converter can loop for ever over a crafted file, so this bounds what one upload can cost.
+// /   It applies whether or not --Enable Per Conversion Limits-- is TRUE, & it is never scaled by load.
+// /   It bounds each command, so a conversion of several steps may take several times as long.
+// /   A command it stops is not attempted again, & whatever it had written is removed.
+// /   Set a type to 0 to give it no time limit.
+// /   With resource awareness on, the listener also reaps a worker that outlives --Default Expected
+// /   Runtime-- plus --Worker Stale Grace Period--. A command that worker started still ends here.
+// /   A type that is not listed falls back to --Default Per Conversion Runtime--.
+// /   An entry that cannot be read is reported & falls back to the default.
+// /   Valid keys are Document, Image, Video, Archive, Model, Scad, Drawing, SVG, OCR, Ebook, Scan,
+// /   LaTeX, Markup, Graph, Trace, Data & Email, the types the sandbox profiles name.
+// /   Video covers Audio, Subtitle & Stream, which FFMPEG converts under the same profile.
+// /   Valid options are whole numbers of seconds, 0 & larger.
+$MaximumPerConversionRuntime = array(
+  'Document' => 600,
+  'Image'    => 600,
+  'Video'    => 7200,
+  'Archive'  => 3600,
+  'Model'    => 300,
+  'Scad'     => 180,
+  'Drawing'  => 300,
+  'SVG'      => 300,
+  'OCR'      => 1800,
+  'Ebook'    => 900,
+  'Scan'     => 3600,
+  'LaTeX'    => 120,
+  'Markup'   => 120,
+  'Graph'    => 120,
+  'Trace'    => 300,
+  'Data'     => 300,
+  'Email'    => 120);
+// /  --Default Per Conversion Runtime--
+// /   The time limit used for any conversion type not named above, in seconds.
+// /   Set to 0 to give such a type no time limit.
+// /   Valid options are whole numbers of seconds, 0 & larger.
+// /   Default is 600.
+$DefaultPerConversionRuntime = 600;
 // /  --Enable Resource Awareness--
 // /   Allows the application to check a resource budget before starting a conversion.
 // /   Requires the coreManager.php component & a running listener.
@@ -908,6 +978,8 @@ $LowStorageWarning = 10;
 // /   before the reserve was reached may still finish.
 // /   It keeps a disk from filling to nothing, which would stop the logs & the operating system as well.
 // /   Requires a running listener. See --Enable Resource Awareness--.
+// /   An application that offers libraries keeps it for every write to one itself, on the disk the
+// /   library is on, listener or not.
 // /   Set to 0 to refuse nothing.
 // /   Valid options are integers 0 and larger.
 // /   Default is 1024.

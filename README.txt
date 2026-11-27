@@ -30,7 +30,7 @@ Every file here is from the HRConvert2 v4.3.0 release tree but those Documentati
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
   Resources/Kernel/              The kernel, v4.3.3. Copied into every application unchanged.
-  Resources/Engine/              The Engine, v4.3.4. engine.php, engineConfig.php, the Engine's half
+  Resources/Engine/              The Engine, v5.0.0. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
                                  Sandbox/, the passwd, group & machine-id a sandbox shows, & UI/, the
@@ -39,9 +39,9 @@ names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an appli
   Resources/Pipelines/           Every pipeline HRConvert2 v4.3.0 ships, ClamAV & ScanCore as HRProtect
                                  mended them, HRProtect's Quarantine, & the shared modules they load.
                                  Copied into an application's Resources/Pipelines a folder at a time.
+                                 The ScanCore pipeline's folder holds ScanCore/, the ScanCore program it
+                                 runs, v1.9, from v5.0.0, which was Resources/ScanCore until then.
                                  See --The Pipeline Library--.
-  Resources/ScanCore/            The ScanCore program the ScanCore pipeline runs, v1.9. Copied into an
-                                 application's Resources/ScanCore with that pipeline, as it is here.
   Example/HRConvert2/            HRConvert2's entry point, version file, contract & bootstrap script,
                                  & the build scripts its manifest names. The worked example. Read it,
                                  & copy none of it whole. Its pins & its contract follow this kit.
@@ -69,7 +69,7 @@ order to do it in.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --This Kit's Engine--
 
-THIS ENGINE IS CANON, v4.3.4, & IT RECONCILES BOTH APPLICATIONS' COPIES.
+THIS ENGINE IS CANON, v5.0.0, & IT RECONCILES EVERY APPLICATION'S COPY.
 Every application carries its own copy of the Engine, & each may change its copy & record the change
 in its own reconciliation file. The Engine's maintainer merges the copies into one Engine by hand.
 This one is the v4.2.4 kit's Engine with HRConvert2's changes to its v4.3.0, which
@@ -79,6 +79,10 @@ v4.3.2 changed the Setup Core's installer, let an application accept no pipeline
 v4.3.3 names the account running the kernel without posix or another program, & refuses one it cannot.
 v4.3.4 declares every program the Engine runs, the operating system's included, as Type system, &
 strict contract mode stops an Engine whose contract leaves out a value the Engine cannot default.
+v5.0.0 takes HRConvert2's changes to its v4.3.5 & HRCloud3's to its v1.0.0, which
+ENGINE_RECONCILIATION_HRCONVERT2.txt & ENGINE_RECONCILIATION_HRCLOUD3.txt record. Every command has a
+time limit, the Page & Storage Cores are the Engine's, & a user changes their own password & address.
+The library keeps its own timeouts & retry rule until it is reconciled with HRConvert2's pipelines.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
@@ -87,45 +91,73 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         status, & a file the kernel opens is never handed to a command.
                                         From v4.3.3 identifyRunningAccount() names the account running
                                         it, by ID & without another program, & 28010 halts one it cannot.
-  The Engine                 v4.3.4     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
+  The Engine                 v5.0.0     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
                                         From v4.3.3 a sweep that cannot identify its account sweeps
                                         nothing, & every curl it runs starts with -q. From v4.3.4 strict
                                         contract mode stops it starting, with 31027, where the contract
                                         leaves out one of the six values that mode requires.
-  The Setup Core             v4.3.3     HRConvert2's repair of a displayed section, & HRProtect's
+                                        From v5.0.0 a profile may hold its tool's address space, one
+                                        mapping to root names one account, every command has a time
+                                        limit, & a conversion no scope can hold has a data limit, as
+                                        HRConvert2 made them. It loads the Page & Storage Cores an
+                                        application pins, sweeps nothing where --File Deletion Age
+                                        Threshold-- is 0, & sandboxWasBuilt() says whether
+                                        sandboxCommand() built a sandbox.
+  The Setup Core             v5.0.0     HRConvert2's repair of a displayed section, & HRProtect's
                                         timers & the folders an application declares. From v4.3.2 -fp
                                         removes the installation it replaces only once the new one is
                                         in place, & puts it back where the new one cannot be. From
                                         v4.3.3 the loader it writes identifies root without posix, &
-                                        refuses an account it cannot identify.
+                                        refuses an account it cannot identify. From v5.0.0 a repair
+                                        adds a section a release adds, as HRCloud3 found it must.
   The Workflow Core          v4.3.1     HRProtect's printing of text nobody vetted.
   The Event Core             v4.3.1     HRProtect's, & the Engine's from here. It keeps the record of
                                         what an application did & found.
-  The Dependency Core        v4.3.4     A Fallback may fetch a release binary, & a program that cannot
+  The Dependency Core        v5.0.0     A Fallback may fetch a release binary, & a program that cannot
                                         say its version is given its own copy. From v4.3.3 it asks the
                                         kernel who is running, & not id. From v4.3.4 it knows Type
                                         system & Programs, & its report counts a problem as its verdict
                                         does.
+                                        From v5.0.0 a Fallback may be used always, as HRConvert2 made
+                                        it.
   The Environment Core       v4.3.3     Pinned by the Engine, which does not start without it. Its copies
                                         of three kernel functions, which never loaded, are gone, & it
                                         builds no protection page of its own. From v4.3.3 it reads the
                                         web server account's group without id, & its curl reads no
                                         .curlrc.
-  The Pipeline Core          v4.3.2     An application that accepts no pipeline converts nothing, & that
-                                        is no failure.
-  Every other Core           As the v4.2.4 kit's. Authentication v4.2.3, Email v4.2.0.
-  Every manager              As the v4.2.4 kit's.
-  engineConfig.php           v4.3.4. --Engine Strict Contract-- is read, & names the six values it
+  The Pipeline Core          v5.0.0     An application that accepts no pipeline converts nothing, & that
+                                        is no failure. From v5.0.0 a pipeline may ask a converter again
+                                        only where KILL or TERM stopped it & keep nothing a command left
+                                        when it was interrupted, as HRConvert2's pipelines do. The
+                                        library's do not ask yet.
+  The Authentication Core    v5.0.0     From v5.0.0 a user changes their own password & address, & an
+                                        application names the file lifetimes it offers.
+  The Email Core             v5.0.0     From v5.0.0 it sends an address change & a notice.
+  The Page Core              v5.0.0     HRCloud3's. It draws every page from an interface's components.
+                                        No example pins it yet.
+  The Storage Core           v5.0.0     HRCloud3's. It keeps each user's files in libraries, each with
+                                        a trash. No example pins it yet.
+  The Authentication Manager v5.0.0     From v5.0.0 an account an administrator removes takes its
+                                        libraries with it.
+  The Resource Manager       v5.0.0     From v5.0.0 its scheduled sweep keeps files forever where --File
+                                        Deletion Age Threshold-- is 0.
+  Every other manager        As the v4.2.4 kit's.
+  engineConfig.php           v5.0.0. --Engine Strict Contract-- is read, & names the six values it
                              requires. v4.3.1 added $EngineTimerProvider & $EngineProtectionLogo, &
-                             removed five gates nothing read.
-  The Engine's settings      config-template.php v4.3.1. --Record Events-- moved into it from
+                             removed five gates nothing read. v5.0.0 added $EngineEnableStorage,
+                             $EngineFileLifetimes, the five values the Page Core reads, & the texts
+                             of the address & notice emails.
+  The Engine's settings      config-template.php v5.0.0. --Record Events-- moved into it from
                              HRProtect's half. v4.2.7 changed only the comments on --Require Sandbox--
-                             & --Require Sandbox On Docker--.
-  The Engine's manifest      v4.3.4. Every program the Engine runs, the shell, coreutils, findutils,
+                             & --Require Sandbox On Docker--. From v5.0.0 it holds --Maximum Per
+                             Conversion Runtime--, --Default Per Conversion Runtime-- & four email
+                             settings, & an application takes them with --config --repair.
+  The Engine's manifest      v5.0.0. Every program the Engine runs, the shell, coreutils, findutils,
                              util-linux, procps, e2fsprogs, systemd, the package managers & tar
-                             among them. Git is the application's, where ScanCore is.
+                             among them. Git is the application's, where ScanCore is. From v5.0.0
+                             it declares Prlimit, which is not required.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -254,7 +286,7 @@ declares its version, its kind, its entry point, its subsystem, its shared modul
 block of error numbers that belongs to it. Documentation/ABOUT_PIPELINE_COMPONENTS.txt says what each
 declaration means.
 
-ClamAV is v4.3.1 & ScanCore v4.3.4, as HRProtect mended them. ClamAV returns a verdict for every path, &
+ClamAV is v4.3.1 & ScanCore v5.0.0, as HRProtect mended them. ClamAV returns a verdict for every path, &
 both read what they need through applicationSetting(), so an application maps ScannerScratchFolder,
 ScanCoreMemoryLimit, ScanCoreChunkSize, ScanCoreVerbose & ScanCoreDebug in $EngineSettingNames, as
 the Example's contract does. Quarantine is HRProtect's, v4.3.1. It is handed its folder, names no
@@ -265,13 +297,19 @@ v4.3.0 ships on it & was tested on it, but for those three, which HRProtect v0.0
 Thirteen are v4.3.4 because each now declares every dependency that runs on its behalf, which is
 all that changed in them: Data, Document, Email, Graph, LaTeX, Markup, Metadata, Model, OCR, Scad,
 ScanCore, Stream & SVG. Each folder's DEPENDENCY_APPROVALS.txt & README.md were written again from it.
+ScanCore is v5.0.0 because the ScanCore program moved into its folder, & it runs the copy beside it.
+Identify, OCR & Stream are v5.0.0, & so is the shared LibreOffice module. Identify's shell gives way to
+the command it runs, so killing it stops the sandbox now that timeout is bubblewrap's parent. OCR refuses
+a page split where a sandbox is required & none can be built, as its other commands are refused. Stream's
+comments name timeout. The LibreOffice module asks sandboxWasBuilt() whether it was sandboxed, & limits
+the command it builds again where it was not.
 
 An application adopts a pipeline in seven steps.
 
   1. Copy its folder into the application's Resources/Pipelines, with Resources/Pipelines/index.html,
      every module its $PipelineSharedModules names from Resources/Pipelines/Shared, &
      Shared/index.html. Scan runs the scanner pipelines, so it is adopted with ClamAV, ScanCore or
-     both. ScanCore is adopted with Resources/ScanCore/, copied as it is.
+     both. ScanCore's folder carries the ScanCore program in ScanCore/, from v5.0.0, so it comes with it.
   2. Pin it. The folder's name & its $PipelineVersion go in $EngineAcceptedPipelines, & each shared
      module & its $SharedModuleVersion in $EngineAcceptedSharedModules. A folder the contract does not
      name is never loaded.
@@ -379,8 +417,8 @@ Each reads the entry point & the application's model from the contract, $EngineE
 $EngineConfigModelProvider, so a new application runs them unchanged. The documentation checker holds
 the kit's documents to the Example's code, so it is run from the Example's assembly. The other three
 pass from the Starter's as well.
---no-scancore leaves out a bundled ScanCore, which a new application has only where it adopts the
-ScanCore pipeline.
+--no-scancore leaves out the bundled ScanCore program, Resources/Pipelines/ScanCore/ScanCore, which a
+new application has only where it adopts the ScanCore pipeline.
 Documentation/ABOUT_QUALITY_CONTROL.txt says what each check is for & which fault it was written after.
 The Engine's tests are in Documentation/Build/Tests, & its README.txt says how to run them.
 Two tools ship beside the checkers from v4.3.2. hrconvert2-approvals.py writes the approval record &
@@ -434,7 +472,26 @@ $RequiredConfigVersion is raised & php <entry point> --config --repair adds it t
 HRProtect, whose Event Core it was, removes its own copy of the core & of claimPrivateFolder(),
 eventCoreStanding(), loadEventCore() & noteEvent(), & --Record Events-- from its half of the
 template, because each is the Engine's now. A function defined twice stops PHP, & a setting in both
-halves is one the checkers report. The rest of what follows is HRConvert2's.
+halves is one the checkers report.
+v5.0.0 changed engine.php, engineConfig.php, the Engine's halves of the template & the manifest, the
+Setup, Dependency, Pipeline, Authentication & Email Cores & the Authentication & Resource Managers, &
+added the Page & Storage Cores. An application on v4.3.4 takes Resources/Engine whole, pins the Engine,
+the Setup, Dependency, Pipeline, Authentication & Email Cores & its configuration at v5.0.0, the
+Engine's by hand, & runs php <entry point> --config --repair, which adds --Maximum Per Conversion
+Runtime--, --Default Per Conversion Runtime-- & four email settings. Identify, OCR, Stream & the
+shared LibreOffice module are v5.0.0, & an application that adopted one takes its folder & raises its
+pin. One that adopts the Page or the Storage Core follows ABOUT_PAGES.txt or ABOUT_STORAGE.txt.
+The ScanCore program moved from Resources/ScanCore into the ScanCore pipeline's folder. A drop-in cannot
+move a folder, so it is moved first, & an application that ships ScanCore takes the pipeline's folder,
+raises its pin & its manifest's, & names Resources/ScanCore in $EngineRetiredPaths, as the Example does.
+
+  git mv Resources/ScanCore Resources/Pipelines/ScanCore/ScanCore
+
+2c576bb still holds a top level Pipelines/ that v4.3.1 moved into Resources/, & nothing reads it.
+
+  git rm -r Pipelines
+
+The rest of what follows is HRConvert2's.
 
   Resources/Engine/              engine.php, config-template.php, the Setup & Dependency Cores, & the
                                  new Sandbox/. ENGINE_RECONCILIATION_HRCONVERT2.txt records each, with

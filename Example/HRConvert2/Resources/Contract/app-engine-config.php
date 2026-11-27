@@ -114,9 +114,9 @@ $EngineSessionFolders = array('ScadTemp');
 // / Accepting a pipeline, or moving one to a new version, is one line here, & no Engine version moves for it.
 // / The order is the order pipelines are enumerated & listed in.
 $EngineAcceptedPipelines = array(
-  'Stream' => 'v4.3.4',
+  'Stream' => 'v5.0.0',
   'Scad' => 'v4.3.4',
-  'OCR' => 'v4.3.4',
+  'OCR' => 'v5.0.0',
   'Document' => 'v4.3.4',
   'Subtitle' => 'v4.3.0',
   'SVG' => 'v4.3.4',
@@ -137,7 +137,7 @@ $EngineAcceptedPipelines = array(
   // / A sixth from v4.2.6. Graph draws a graph written in Graphviz's DOT language as a picture.
   'Graph' => 'v4.3.4',
   // / The second operation pipeline. It reads every file & changes none.
-  'Identify' => 'v4.3.0',
+  'Identify' => 'v5.0.0',
   // / The third & fourth, from v4.1.6. The Archiver puts a selection of files into archives, & Scan scans the files a user asks it to.
   // / Each was code in convertCore.php until then.
   'Archiver' => 'v4.2.1',
@@ -151,7 +151,7 @@ $EngineAcceptedPipelines = array(
   'ClamAV' => 'v4.3.1',
   // / The first pipeline of kind file. Operations that do not care what is in a file.
   'Files' => 'v4.1.8',
-  'ScanCore' => 'v4.3.4');
+  'ScanCore' => 'v5.0.0');
 
 // / The shared modules a pipeline may load & the exact version each must report.
 // / libreOffice.php serves the Document & OCR pipelines alike, so neither of them owns it.
@@ -160,7 +160,7 @@ $EngineAcceptedPipelines = array(
 // / ffmpegDemuxers.php names the demuxers FFMPEG & FFprobe may read with, & serves the Video, Audio, Subtitle, Stream & Identify pipelines alike, from v4.3.0.
 // / imageMagickDecoders.php names the decoder ImageMagick reads an image with, & serves the Image & OCR pipelines alike, from v4.3.0.
 $EngineAcceptedSharedModules = array(
-  'libreOffice.php' => 'v4.3.0',
+  'libreOffice.php' => 'v5.0.0',
   'archiveExtraction.php' => 'v4.1.7',
   'workFolder.php' => 'v4.2.5',
   'ffmpegDemuxers.php' => 'v4.3.0',
@@ -246,8 +246,9 @@ $EngineApplicationLayout = array('convertCore.php', 'index.html', 'README.md', '
 // / So an installation an earlier release left one in is one root may run again.
 // / Each must stay inside the installation, & one that names . or .. is refused.
 // / Documentation/Build/ffmpeg-build is FFmpeg's whole build tree, links & files with more than one name included, which root refuses an installation for.
+// / Resources/ScanCore is where ScanCore was until v5.0.0, when it moved into the ScanCore pipeline's folder.
 // / See Documentation/ABOUT_MANAGED_LOCATIONS.txt.
-$EngineRetiredPaths = array('Documentation/Build/ffmpeg-build');
+$EngineRetiredPaths = array('Documentation/Build/ffmpeg-build', 'Resources/ScanCore');
 
 // / The folders of the application whose static files a browser fetches, & the types those are.
 // / The hosted location holds a copy of each beside the loader, written by -fp as root. Nothing

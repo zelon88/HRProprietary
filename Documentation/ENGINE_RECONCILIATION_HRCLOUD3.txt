@@ -1,0 +1,303 @@
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+COPYRIGHT INFORMATION ...
+HRCloud3, Copyright on 11/26/2026 by Justin Grimes, www.github.com/zelon88
+
+LICENSE INFORMATION ...
+This project is protected by the GNU GPLv3 Open-Source license.
+https://www.gnu.org/licenses/gpl-3.0.html
+
+APPLICATION INFORMATION ...
+HRCloud3 is a home-hosted cloud storage platform built on the HRProprietary Engine.
+
+FILE INFORMATION ...
+v1.0.0.
+This plain text file records every difference between the HRProprietary Engine this application carries & the Engine as it is distributed, with the reason for each, so that each can be taken upstream or dropped deliberately.
+
+HARDWARE REQUIREMENTS ...
+This application requires at least a Raspberry Pi Model B+ or greater.
+This application will run on just about any x86 or x64 computer.
+
+DEPENDENCY REQUIREMENTS ...
+This file describes the Engine the application carries, which is the HRProprietary Engine v4.3.4, by what it changed in the Engine v4.3.4 its starter kit distributes. Run  php cloudCore.php -v  to see what this installation has.
+
+<3 Open-Source
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--About This File--
+
+HRCloud3 carries its own copy of the HRProprietary Engine, as every application built on the
+Engine does. The Engine is maintained for every application, so a change made to this copy
+is a proposal to the Engine & not a private convenience.
+
+This file is the record of those proposals. Every change to a file the Engine distributes is
+entered here in the build that makes it, with what changed, why, what it does to the
+reference application & how to see that it works. Nothing is changed in the Engine that is
+not entered here.
+
+A change is written so that it could be applied to the Engine as it stands. It names no
+application, asks nothing of one that the contract does not already ask, & leaves the
+reference application behaving as it did.
+
+A versioned Engine file this application changes is stamped with the version it was taken at &
+ur, for un-reconciled, as v4.3.4ur. A file it carries unchanged keeps the kit's stamp. The
+HRProprietary conversation merges every application's copy into canon, & only canon is stamped
+plainly.
+
+The baseline is the HRProprietary repository at 2c576bb, the v4.3.4 starter kit. Its kernel is
+v4.3.3, its Engine v4.3.4, with the Setup Core at v4.3.3, the Dependency Core at v4.3.4, the
+Pipeline Core at v4.3.2, the Workflow & Event Cores at v4.3.1, the Environment Core at v4.3.3,
+the Authentication Core at v4.2.3 & the Email Core at v4.2.0.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--What This Application Took From The Kit--
+
+HRCloud3 v0.9.8 took, unchanged:
+  Resources/Kernel/                 The kernel.
+  Resources/Engine/                 engine.php, engineConfig.php, config-template.php, depends.php, every Core,
+                                    every Manager, Sandbox/ & UI/.
+  Documentation/                    Every document, the checkers & the tests, but Logos/, which an application
+                                    does not copy.
+  LICENSE                           The GNU GPLv3.
+
+  Resources/Pipelines/              Every pipeline the kit carries, & its shared modules.
+  Resources/ScanCore/               ScanCore v1.9.
+
+HRCloud3 v0.9.8 accepts no pipeline. Its contract's allowlist is empty, so no pipeline is ever read,
+required or enumerated. They are carried as the kit's assembled Starter carries them, because the message
+checker attributes each block of ERROR_DESCRIPTIONS.txt to the files it names, & the pipelines' blocks are
+reported stale in a tree that does not hold them. The build that first accepts a pipeline names it.
+
+Its entry point, cloudCore.php, its versionInfo.php & its three contract files began as the kit's
+Example/Starter, & are HRCloud3's own.
+
+To these documents HRCloud3 added CHANGELOG.txt, this file, test_hrcloud3-cli.php in Build/Tests,
+& its own entries in ERROR_DESCRIPTIONS.txt: its errors 2 & 35000, beside the Starter's, & a block of
+its own, WARNINGS ABOUT HRCLOUD3. The seven entries for the kernel's errors 3 to 9 name cloudCore.php
+beside convertCore.php & app.php, because the kernel raises each from whichever entry point boots it.
+Build/Tests/README.txt gains a section naming test_hrcloud3-cli.php. Nothing of the Engine's was removed
+from any document.
+
+HRCloud3 v0.9.9 added UI/, its interfaces, & CREATING_INTERFACES.txt, which are its own. What it added to
+& changed in the Engine & the Engine's documents is entered below.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--Changes To The Engine--
+
+v0.9.8 changed nothing. v0.9.9 & v1.0.0 change what follows. Every other file of the Engine's is the kit's, byte
+for byte, & keeps the kit's stamp, so comparing the tree against the kit shows exactly these.
+
+THE STORAGE CORE. NEW IN v1.0.0. Resources/Engine/Cores/storageCore.php, v4.3.4ur.
+  What. A Core that keeps what signed in users store in libraries an administrator lists, & the only part of
+  the Engine that reaches them. A library is personal, a space per account named for its random identifier,
+  or shared, one tree that admins, everyone or nobody writes. Each space has its tree, a trash & an incoming
+  folder. A shared library keeps its trash, its incoming folder & Authors in a folder of its own at its top,
+  which no request may name in any case, named '.'.engineApplicationSlug(), so the core names no application
+  & HRCloud3's is .hrcloud3. Authors records which account added each file & folder of a shared library, by
+  inode, with its kind, size & time, & a trash record names the one account that added what was deleted, so
+  an admin who may write it, or that account alone, deletes it forever. Names are kept exactly as written,
+  checked whole with sanitizePath(), & every folder is walked a name at a time with lstat, so a link is never
+  followed, listed or acted on. Nothing is ever replaced: a file is put in place with link(), & a folder with
+  rename() where the name is free. Delete moves to the trash with a record, & restore, purge & empty follow.
+  Downloads stream with one Range, nosniff & a sandbox policy, with output compression turned off. The quota
+  & the storage reserve are held for every write here, listener or not. A sweep empties each trash after
+  --Trash Lifetime-- days & takes unfinished uploads. A page asks with StorageAction & is answered one line
+  of JSON under Storage. -v reports every library.
+  Why. Step 3 of HRCloud3's rebuild, which Justin scoped on 11/27/2026: personal & shared libraries, a trash,
+  the Engine plus a bare Files page. One place for every file, so encryption at rest is added in one place.
+  Justin chose the application's name for the shared folder, & admins or authors for deleting forever, as a
+  shape to mold as sharing & social features are built. Ownership of a shared file starts from Authors.
+  Errors. 52000 to 52019 are proposed for it, after the Page Core's 51000 block. 52000 is raised.
+  The reference application. HRConvert2 does not turn $EngineEnableStorage on & pins no Storage Core, so
+  nothing changes for it. Its session sweep never reaches Libraries, which is not a session area.
+  Seen working. test_storage-cli.php, new, 72 checks. test_hrcloud3-cli.php Part 9 asks every action of the
+  loader through php-cgi, & a browser drives the Files page, a library everyone writes included. Each of 34
+  faults planted in the core failed test_storage-cli.php, 12 of them in who added what. Of 15 planted for
+  test_hrcloud3-cli.php, in the core, its hooks, the Page Core & the contract, 14 failed it. The one left
+  removes the line that turns output compression off, which changes nothing a request can see, because the
+  compressing buffer is let go as well.
+
+engine.php, v4.3.4ur, in v1.0.0.
+  storageIsOffered(), storageIsOn(), loadStorageCore(), establishStorageLocation(), answerStorageWhenAsked(),
+  sweepStorageWhenDue() & removeAccountLibraries(). $LibraryLoc is named in startEngineSteps() before the
+  request is answered, as Libraries in the data location. answerEngineRequest() answers StorageAction once
+  the request is known to be signed in or not, even where a visitor must sign in first, & sweeps libraries
+  as it sweeps accounts. -v reports the Storage Core, each library, & Libraries as switched off where accounts
+  are. listEnginePins() names StorageCoreVersion. getAcceptedManagers() pins authenticationManager.php
+  v4.2.3ur. The configuration model makes --Storage Reserve-- depend on nothing where libraries are offered.
+  Libraries is made by -fp through the contract's managed locations, as an application's own folder below
+  the data location, so the kernel & setupCore.php's list of the Engine's own folders are unchanged.
+
+setupCore.php, v4.3.3ur, in v1.0.0.
+  runConfigUtility(). FIXED AT ONCE, AS A FAULT THAT STOPS EVERY UPGRADE THAT ADDS A SECTION. --config
+  --repair skipped every section a config.php lacked, though appendConfigAssignment() gives a missing section
+  its header, so a release that added a section left every older config.php refused with missing settings
+  until it was edited by hand. A repair now adds the section & its settings. HRCloud3 v1.0.0 is the first
+  release to add a section, so canon never met it.
+  findEngineConfigContradictions() no longer calls --User Storage Quota-- inert where the listener is off &
+  the application offers libraries, because the Storage Core keeps it there.
+  The reference application. Every HRConvert2 release that adds a setting adds it to a section config.php has,
+  so its repairs are unchanged.
+
+authenticationCore.php, v4.2.3ur, in v1.0.0.
+  accountFileLifetimes() offers only the lifetimes the contract names in $EngineFileLifetimes, & always 0,
+  where it names them. The sweep that removes a user's files reads the same list, so a lifetime an account
+  held that is no longer offered is never applied. HRCloud3 names array(0).
+
+authenticationManager.php, v4.2.3ur, in v1.0.0.
+  removeAccountByAdministrator() removes the account's space in every personal library through the Engine's
+  removeAccountLibraries(). Where libraries are not offered it does nothing.
+
+engineConfig.php, v4.3.4ur, & config-template.php, the Engine's half, v4.3.1ur, in v1.0.0.
+  $EngineEnableStorage, FALSE, & $EngineFileLifetimes, every lifetime, with their documentation. --User
+  Storage Quota-- & --Storage Reserve-- say that the Storage Core keeps each for a library, listener or not.
+
+THE PAGE CORE. NEW. Resources/Engine/Cores/pageCore.php, v4.3.4ur.
+  What. A Core that builds a page for a browser from the components of an interface, & holds no markup. The
+  contract names the interface folder, the base interface, each page with its components, each asset & a
+  page data provider. The administrator's choices are read through $EngineSettingNames. One level of
+  inheritance: a file an interface lacks is taken from the base. The interface, the language & the color
+  are each a ladder, & an interface must match $RequiredInterfaceVersion exactly. With $Verbose, every
+  page is logged with each file it was built from, its layer, its header stamp & a fingerprint, & a
+  setting marks each component in the page. -v reports every interface & language pack offered.
+  Why. Proposals 3 & 4 of the sign in note below, which Justin approved on 11/26/2026. The web specific
+  name is because the Engine keeps interfaceCore & interfaceManager for the Wayland compositor. Proposed for
+  canon: displayCore & displayManager for the compositor, which is a display server, so interface keeps
+  one meaning on every surface. The provenance log is Justin's ask, so a fault in a page built across
+  nested folders is found by elimination.
+  Errors. 51000 to 51019 are proposed for it. Canon numbers reach the 49000 block, & HRProtect proposes
+  50000 to 50019. 51000 to 51003 are raised.
+  The reference application. HRConvert2 pins no Page Core, so nothing changes for it. It could adopt it by
+  mapping SupportedInterfaces & the rest to its own settings & declaring its pages.
+  Seen working. test_pages-cli.php, new, 54 checks. test_hrcloud3-cli.php Part 8 drives it through php-cgi.
+  In v1.0.0, pageChoices() lists only the interfaces that can be used, judged as a request for one would be &
+  without a word, because -v says why one cannot. Justin's call, so a user is never offered an interface that
+  would fall back.
+
+engine.php, v4.3.4ur.
+  loadPageCore() loads the Page Core the application pins, & warns where one asks for a page & pins none.
+  -v reports the Page Core where it is pinned, & the Page Core's two sections. listEnginePins() names
+  PageCoreVersion. The configuration model gains the four email settings below.
+  verifyRequiredDirs() keeps the DATA protection file current only where the contract gives some location
+  the served role. FIXED AT ONCE, AS A FAULT ON EVERY PAGE. An application that draws pages & serves no
+  location was warned on every request that no served location is set, a warning nobody can act on.
+  HRCloud3 is the first application on the Engine to draw pages & serve nothing. The Starter refuses every
+  web request, & HRConvert2 serves DATA, so canon never met it. A contract that gives the role & has its
+  location refused is still warned.
+  The reference application. HRConvert2 gives ConvertTemp the served role, so it is unchanged.
+
+engineConfig.php, v4.3.4ur, & config-template.php, the Engine's half, v4.3.1ur.
+  The default texts of two new emails, & four settings for an administrator to replace them: --Email
+  Address Subject-- & --Email Address Body-- for the code that confirms a new address, & --Email Notice
+  Subject-- & --Email Notice Body-- for the notice that an account was changed, which may name {CHANGE}.
+  engineConfig.php also gives the five page values of the contract their defaults.
+
+emailCore.php, v4.2.0ur.
+  emailSettings() knows the address & notice purposes, layered as the others are.
+
+authenticationCore.php, v4.2.3ur.
+  What. A signed in user changes their own password or address, with the password they have now. Actions
+  password, address & address-confirm. A new address is confirmed with a code sent to it, & the account
+  keeps its address until then. A changed password ends every sign in. A notice goes to the account's
+  address after either. Wrong passwords count as failed sign ins, & every code sent counts as a resend.
+  How. New keepAccountCode() & spendAccountCode(), which remember a value with a code, & which
+  issueAccountCode() & checkAccountCode() now wrap with their signatures unchanged. New sendAccountNotice(),
+  changeAccountPassword(), requestAddressChange() & confirmAddressChange(). $EnginePageState gains Address.
+  Why. ABOUT_AUTHENTICATION.txt listed it as Not Yet, & encryption at the user level needs it, because a
+  password change must rewrap the user's key.
+  The reference application. Its interfaces offer none of the three actions, so nothing changes for it until
+  one does.
+  Seen working. test_hrcloud3-cli.php Part 8, & a browser driving HRCloud3's settings page.
+
+DOCUMENTS & TESTS.
+  New ABOUT_PAGES.txt, v4.3.4ur, & Build/Tests/test_pages-cli.php.
+  ABOUT_AUTHENTICATION.txt v4.2.0ur, ABOUT_COMPONENTS.txt v3.8.8ur, ABOUT_ENGINE_CONTRACT.txt v3.8.9ur &
+  ERROR_DESCRIPTIONS.txt v3.9.7ur describe the changes above. ERROR_DESCRIPTIONS.txt gains 51000 to 51003
+  & their reservation, WARNINGS ABOUT PAGES, five account warnings & the new purposes of 43100.
+  In v1.0.0, new ABOUT_STORAGE.txt, v4.3.4ur, & Build/Tests/test_storage-cli.php. ABOUT_MANAGED_LOCATIONS.txt
+  names Libraries, & the four documents above describe the Storage Core. ERROR_DESCRIPTIONS.txt gains 52000,
+  its reservation & WARNINGS ABOUT LIBRARIES.
+
+STILL TO PROPOSE. Each is entered here in the build that makes it.
+  Encryption at rest, inside the Storage Core, which every file passes through, with a key each user holds.
+  A file shared by a link, or with one other user.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--What The Engine Assumes About An Application--
+
+Entered as each is met.
+
+THE SIGN IN PAGES ARE AN INTERFACE'S, & EVERY INTERFACE OF EVERY APPLICATION CARRIES ITS OWN COPY.
+Met planning the interface, after v0.9.8.
+FOR THE HRPROPRIETARY CONVERSATION TO LOOK INTO, WITH THE ENGINE THIS APPLICATION HANDS BACK.
+The Engine names a page, & the application's interface draws it, from engineGui.php, with $EnginePageState. That
+separation is right & is to be kept. The Engine draws no page, & an interface is a folder an administrator can replace.
+What no application can get from the kit is the interface half of accounts. It exists only in HRConvert2's interfaces.
+  engineGui.php                 The sign in, register, confirm, recover & reset sections, drawn from $EnginePageState.
+  HRC2-SignIn.js                The page's half of signing in. HRC2SignIn holds the key, trades it on the timer, keeps it
+                                in the tab & stamps every request the page sends. HRC2SignInPage switches the sections.
+  HRC2-SignInTimer.js           The worker the trade runs on.
+  $GuiAuthText1 to 53           The strings, in every language pack.
+HRConvert2 carries two copies, one in each interface, identical but for a comment in engineGui.php. HRCloud3 will
+carry a third, & every application that offers accounts another.
+HRC2SignIn is the client of the Authentication Core's protocol. It decides which key a tab may take up, when a key is
+traded, & which requests carry one. A fault in it is a fault in signing in, & a copy in each interface of each
+application is a copy that can drift from the Core it talks to. Its endpoint & its window.name prefix are written into
+it, as convertCore.php & HRC2-SIGNIN:, so a copy must be edited before another application can use it.
+Proposed, each keeping the Engine free of markup & strings:
+  1. The protocol half becomes the Engine's. A script holding HRC2SignIn's behaviour & nothing an interface shows, with
+     the endpoint & prefix handed in by the page, & the timer worker beside it. Each interface keeps engineGui.php, the
+     section switching, its stylesheet & its strings, so its look & its language stay its own.
+  2. The kit carries a reference interface, as it carries the Starter, holding header.php, footer.php, engineGui.php &
+     an English pack with the $GuiAuthText strings, for an application to copy & restyle.
+  3. The interface loader becomes Engine mechanism. HRConvert2's verifyGui(), verifyLanguage() & verifyColors(), & the
+     half of buildGUI() that loads a language pack over its baseline, are no more HRConvert2's than the sign in is.
+     The contract would name the files an interface must carry & the pages it draws, & the Engine would choose the
+     interface, check its version exactly, fall back to the default & load the language ladder. The Engine would still
+     hold no markup.
+  4. An interface may inherit from a base. HRConvert2's Default & Original share every script & every language pack
+     byte for byte, & differ in their style file, their stylesheet & 162 changed lines across six markup files. A
+     base interface holding what they share, & an interface holding only what it changes, would keep each a folder
+     that can replace anything, with nothing carried twice. A file an interface lacks would be taken from the base,
+     as a string a pack lacks is taken from the baseline pack today.
+Until one of these is canon, HRCloud3's interfaces carry their own copy of the interface half, taken from HRConvert2
+v4.3.4's Default interface with only its names changed, & say so in each file it took.
+Where it stands at v0.9.9. Proposals 3 & 4 are in this copy as the Page Core, above. HRC3-SignIn.js has the shape
+proposal 1 asks for, its endpoint & prefix handed in by the page, & is still carried by the interface. Proposals
+1 & 2 are left to the HRProprietary conversation.
+
+AN APPLICATION THAT DRAWS PAGES MAY SERVE NO LOCATION. Met in v0.9.9.
+The warning on every page is fixed in engine.php, above. Two quieter assumptions remain, in files left plain.
+-fp prints DATA Directory unchecked with a warning, & -v prints Live exposure UNVERIFIED, for an application
+whose contract gives no location the served role, where Not served would be true. And every web request
+makes the hosted DATA folder & its session folders, $ConvertTemp, which such an application never writes.
+Proposed: say Not served, & make the hosted DATA folder only for an application that serves it.
+
+THE FILE LIFETIME SWEEP REACHES EVERY PLAIN FILE AT THE TOP OF A USER'S FOLDER. Met in v0.9.9.
+The Engine lets a signed in user choose how long their files are kept, & the Authentication Manager removes
+any plain file at the top of their folder older than that. That fits a converter's output & not a cloud's
+library. HRCloud3's settings page does not offer it, so every account keeps the default, which keeps every
+file. The build that adds libraries keeps them out of the sweep's reach, or proposes a sweep scoped to the
+folders an application names.
+Where it stands at v1.0.0. A library is never in Users, so the sweep never reaches one, & a library's trash
+has a lifetime of its own. HRCloud3's contract names $EngineFileLifetimes = array(0), so the Engine offers its
+users no other lifetime, & the sweep applies none.
+
+A RELEASE THAT ADDS A SECTION TO config.php. Met in v1.0.0.
+Fixed in setupCore.php, above. HRCloud3's --Libraries-- & --Trash Lifetime-- are a section of their own.
+
+--File Deletion Age Threshold-- SAYS 0 KEEPS FILES FOREVER, & THE SESSION SWEEP READS 0 AS EXPIRE EVERYTHING. Met in v1.0.0.
+The Engine's half of the template says 0 keeps files forever, & cleanDataLocation() says a threshold of zero
+expires everything, because every session is older than nothing, & does so. test_hrcloud3-cli.php sets it to 0
+to make every session expire, & checks that no library is reached. Left plain, because it is not this build's,
+& reported to the HRProprietary conversation: one of the two is wrong.
+
+THE DOCUMENTATION CHECKER KNOWS ONLY THE EXAMPLE'S CODE. Met in v0.9.8.
+hrconvert2-doccheck.py reports 38 names in ERROR_DESCRIPTIONS.txt, labels & functions only HRConvert2's
+code has, as it does from the kit's assembled Starter. The message checker already attributes each block
+to the files it names & sets aside what another application raises. The documentation checker could learn
+the same rule. Left to the HRProprietary conversation, which owns both checkers, & unchanged here.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------

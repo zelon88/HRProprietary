@@ -58,31 +58,31 @@ function verifyInstallation() {
   $EngineApplicationVersion = $StarterVersion;
   // / The oldest config.php this file accepts. A newer one carrying every setting it needs is fine.
   // / Raise it only when this application adds or removes a setting of its own, with $ConfigVersion in its half of the template.
-  $RequiredConfigVersion = 'v4.3.2';
+  $RequiredConfigVersion = 'v5.0.0';
   $RequiredConfigVersion = ltrim($RequiredConfigVersion, 'vV');
   // / Each Engine core, & this application's half of the dependency manifest, is an exact match.
   // / A component built for another release may not be called safely, so it is judged before it is loaded.
   // / php app.php --build --pins --write writes each of these from the file it names, so none is moved by hand.
-  $RequiredSetupCoreVersion = 'v4.3.3';
+  $RequiredSetupCoreVersion = 'v5.0.0';
   $RequiredSetupCoreVersion = ltrim($RequiredSetupCoreVersion, 'vV');
-  $RequiredDependencyCoreVersion = 'v4.3.4';
+  $RequiredDependencyCoreVersion = 'v5.0.0';
   $RequiredDependencyCoreVersion = ltrim($RequiredDependencyCoreVersion, 'vV');
   $RequiredDependsVersion = 'v4.3.4';
   $RequiredDependsVersion = ltrim($RequiredDependsVersion, 'vV');
-  $RequiredPipelineCoreVersion = 'v4.3.2';
+  $RequiredPipelineCoreVersion = 'v5.0.0';
   $RequiredPipelineCoreVersion = ltrim($RequiredPipelineCoreVersion, 'vV');
   $RequiredWorkflowCoreVersion = 'v4.3.1';
   $RequiredWorkflowCoreVersion = ltrim($RequiredWorkflowCoreVersion, 'vV');
-  $RequiredAuthenticationCoreVersion = 'v4.2.3';
+  $RequiredAuthenticationCoreVersion = 'v5.0.0';
   $RequiredAuthenticationCoreVersion = ltrim($RequiredAuthenticationCoreVersion, 'vV');
-  $RequiredEmailCoreVersion = 'v4.2.0';
+  $RequiredEmailCoreVersion = 'v5.0.0';
   $RequiredEmailCoreVersion = ltrim($RequiredEmailCoreVersion, 'vV');
   $RequiredEventCoreVersion = 'v4.3.1';
   $RequiredEventCoreVersion = ltrim($RequiredEventCoreVersion, 'vV');
   // / The Engine is an exact match as well. It is bundled with this application rather than installed
   // / beside it, so the pin & the file it points at are replaced together. The build runs inside the
   // / Engine & cannot write this pin, so it is moved by hand, with the version engine.php declares.
-  $RequiredEngineVersion = 'v4.3.4';
+  $RequiredEngineVersion = 'v5.0.0';
   $RequiredEngineVersion = ltrim($RequiredEngineVersion, 'vV');
   // / The bootstrap script & the install secret, each an exact match. The secret's is the format
   // / of a file the kernel writes, so no shipped file declares it & it is moved by hand.

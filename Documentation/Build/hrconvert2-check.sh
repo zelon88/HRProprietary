@@ -12,7 +12,7 @@
 # / on a server for users of any web browser without authentication.
 # /
 # / File Information ...
-# / v4.2.4.
+# / v5.0.0.
 # / This file is a SECOND OPINION on the source & is not the authoritative one.
 # / hrconvert2-check.py is authoritative. This exists so two implementations written in
 # / two languages can be asked the same question, & so a disagreement between them is a
@@ -26,7 +26,7 @@
 # /   bash Documentation/Build/hrconvert2-check.sh --quiet
 # /   bash Documentation/Build/hrconvert2-check.sh --no-scancore
 # / ScanCore is checked with everything else, as the Python checks it. --no-scancore leaves
-# / Resources/ScanCore out of every check.
+# / Resources/Pipelines/ScanCore/ScanCore out of every check. It was Resources/ScanCore until v5.0.0.
 # /
 # / It exits zero when every check passes, one when any of them does not & two when it was
 # / asked something it could not answer, exactly as the Python does.
@@ -148,10 +148,10 @@ php_files() {
 }
 
 # / Passes a list of paths through, less the bundled ScanCore program when --no-scancore
-# / was given. Only Resources/ScanCore is ScanCore. The ScanCore pipeline is application code.
+# / was given. Only Resources/Pipelines/ScanCore/ScanCore is ScanCore. The ScanCore pipeline's own files are application code.
 scancore_filter() {
   if [ "$SKIP_SCANCORE" -eq 1 ]; then
-    grep -v '^\./Resources/ScanCore/' || true
+    grep -v '^\./Resources/Pipelines/ScanCore/ScanCore/' || true
   else
     cat
   fi
@@ -204,7 +204,7 @@ check_duplicate() {
   while IFS= read -r file; do
     awk -v name="$file" '/^function /{ split($0, a, "("); sub(/^function /, "", a[1]); print a[1] "|" name "|" NR }' "$(blanked_of "$file")"
   done < <(php_files) | awk -F'|' '
-    { program = (index($2, "./Resources/ScanCore/") == 1) ? "scancore" : "application"
+    { program = (index($2, "./Resources/Pipelines/ScanCore/ScanCore/") == 1) ? "scancore" : "application"
       key = program SUBSEP $1
       if (key in seen) printf "DUPLICATE|%s() is defined in %s and again in %s:%s\n", $1, seen[key], $2, $3
       else seen[key] = $2 }' | while IFS='|' read -r kind message; do report "$kind" "$message"; done
@@ -378,7 +378,7 @@ check_guard() {
     # / run anywhere except a command line. The literal is blanked, so the comparison is found
     # / in the blanked copy & the word cli is read from the same line of the original.
     case "$file" in
-      ./Resources/ScanCore/*)
+      ./Resources/Pipelines/ScanCore/ScanCore/*)
         refusing=0
         while IFS= read -r number; do
           if sed -n "${number}p" "$file" | grep -q "'cli'"; then refusing=1; fi
@@ -775,7 +775,7 @@ prepare
 
 if [ "$QUIET" -eq 0 ]; then
   printf 'Checking %s PHP files under %s.\n' "$(php_files | wc -l | tr -d ' ')" "$(pwd)"
-  if [ "$SKIP_SCANCORE" -eq 1 ]; then printf 'Resources/ScanCore is left out, because --no-scancore was given.\n'; fi
+  if [ "$SKIP_SCANCORE" -eq 1 ]; then printf 'Resources/Pipelines/ScanCore/ScanCore is left out, because --no-scancore was given.\n'; fi
   printf '\n'
 fi
 
@@ -789,7 +789,7 @@ SCANCOREFILE="$WORKDIR/scancore"
 : > "$SCANCOREFILE"
 report() {
   printf '%s\n' "$1" >> "$COUNTFILE"
-  if printf '%s' "$2" | grep -qE 'Resources/ScanCore/|\bScanCore(_Config)?\.php\b'; then printf '%s\n' "$1" >> "$SCANCOREFILE"; fi
+  if printf '%s' "$2" | grep -qE 'Resources/Pipelines/ScanCore/ScanCore/|\bScanCore(_Config)?\.php\b'; then printf '%s\n' "$1" >> "$SCANCOREFILE"; fi
   if [ "$QUIET" -eq 0 ]; then
     printf '  %-10s %s\n' "$1" "$2"
   fi
@@ -814,7 +814,7 @@ if [ "$QUIET" -eq 0 ]; then
     printf 'says which patterns it reports that are not.\n'
     INSCANCORE=$(wc -l < "$SCANCOREFILE" | tr -d ' ')
     if [ "$INSCANCORE" -gt 0 ]; then
-      printf '%s of them are in Resources/ScanCore & %s are in the application. --no-scancore leaves ScanCore out.\n' "$INSCANCORE" "$((FINDINGS - INSCANCORE))"
+      printf '%s of them are in Resources/Pipelines/ScanCore/ScanCore & %s are in the application. --no-scancore leaves ScanCore out.\n' "$INSCANCORE" "$((FINDINGS - INSCANCORE))"
     fi
   fi
 fi
