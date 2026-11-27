@@ -263,7 +263,9 @@ Read these before writing code. They are preconditions, not steps.
   6i. It gives the same answer `--setup --check-depends` gives, including architecture
       rules, version windows & the licence gates.
   6j. Name every tool your pipeline needs in `$PipelineDependencies`, so
-      `--pipeline --check-depends` can report one the manifest does not have.
+      `--pipeline --check-depends` can report one the manifest does not have. From v4.3.4
+      that is everything that runs on its behalf, `timeout` & `pgrep` included, which are
+      Coreutils & Procps, & what a shared module or an Engine function it calls runs for it.
   6k. A pipeline that carries its own version check, or calls one living in the application,
       is not portable. It fails the first time it is copied into a different application.
   6l. A pipeline needing several tools asks for each by name & decides for itself which it

@@ -8,7 +8,7 @@ so it cannot drift from either. Do not edit it by hand.
 
 ## What it declares
 
-- **Version** v4.2.1
+- **Version** v4.3.4
 - **Kind** conversion
 - **Family** Model
 - **Entry point** convertModels
@@ -26,10 +26,13 @@ so it cannot drift from either. Do not edit it by hand.
 
 - **Assimp** (optional, 5.0 or newer, BSD-3-Clause). Converts between 3D model formats.
 - **Bubblewrap** (required, 0.4 or newer, LGPL-2.0). Isolates every conversion from the host & the network.
+- **Grep** (optional, GPL-3.0). Picks the versions a version source offers out of what it prints, for Python 3.14 & pip 3.14.
 - **MeshLab** (optional, 2020.09 or newer, GPL-3.0). Mesh processing. Only needed when PyMeshLab is disabled.
 - **NumPy 3.14** (optional, BSD-3-Clause). Imported by PyMeshLab. On arm pip often has no wheel & compiles it, which takes a long time on a small board.
 - **PyMeshLab** (optional, GPL-3.0). Repairs & simplifies meshes. Replaces MeshLab. Ships with HRConvert2.
+- **Python 3** (optional, PSF-2.0). Starts MAT2, & is asked for an installed PyMeshLab before Python 3.14 is.
 - **Python 3.14** (optional, 3.14 or newer, PSF-2.0). Loads the bundled PyMeshLab, which is the only mesh route MeshLab has not removed.
+- **Xvfb** (optional, MIT). Gives MeshLab the display it needs to start, inside the sandbox & without a network.
 - **pip 3.14** (optional, 21.0 or newer, MIT). Installs the python packages this application needs. Bundled with CPython through ensurepip.
 
 ## Approval

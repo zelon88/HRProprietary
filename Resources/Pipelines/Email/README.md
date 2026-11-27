@@ -8,7 +8,7 @@ so it cannot drift from either. Do not edit it by hand.
 
 ## What it declares
 
-- **Version** v4.2.5
+- **Version** v4.3.4
 - **Kind** conversion
 - **Family** Email
 - **Entry point** convertEmails
@@ -25,6 +25,8 @@ so it cannot drift from either. Do not edit it by hand.
 ## Dependencies
 
 - **Bubblewrap** (required, 0.4 or newer, LGPL-2.0). Isolates every conversion from the host & the network.
+- **Coreutils** (required, GPL-3.0). Removes & copies files, sets their owner & mode, bounds how long & how hard a command runs, & names the machine.
+- **Perl** (optional, GPL-1.0-or-later). Answers for the version of msgconvert, & runs it.
 - **msgconvert** (optional, 0.921 or newer, GPL-1.0-or-later). Converts Outlook messages to EML & mbox.
 
 ## Approval

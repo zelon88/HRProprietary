@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v4.2.5.
+// / v4.3.4.
 // / This file declares what the Markup conversion pipeline is & what it can do.
 // / It is read by pipelineCore.php on every request & it must stay cheap.
 // / It assigns variables & does nothing else, with no functions, no logic & no output.
@@ -33,7 +33,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-34000,
 // / The version of this pipeline folder. Read without executing this file, then matched
 // / exactly against the pin in getAcceptedPipelines(). This version covers the whole
 // / folder, so pipeline.php beside it ships & moves with this file.
-$PipelineVersion = 'v4.2.5';
+$PipelineVersion = 'v4.3.4';
 
 // / What this pipeline is dispatched as. A conversion pipeline takes one file & returns
 // / the six value contract.
@@ -89,7 +89,8 @@ $PipelineExclude = array('md>md', 'markdown>markdown', 'rst>rst', 'adoc>adoc', '
 
 // / What this pipeline shells out to. Names must match the manifest exactly.
 // / XeLaTeX is asked only for a PDF, so a server without it converts everything but a PDF.
-$PipelineDependencies = array('Pandoc', 'XeLaTeX', 'Bubblewrap');
+// / Coreutils is named from v4.3.4, because every command this pipeline runs is bounded by its timeout.
+$PipelineDependencies = array('Pandoc', 'XeLaTeX', 'Coreutils', 'Bubblewrap');
 
 // / The tools this pipeline cannot run without, by their names in depends.php.
 // / A pipeline is offered only where one tool of each entry is installed.

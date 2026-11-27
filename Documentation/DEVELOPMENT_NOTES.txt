@@ -471,6 +471,31 @@ supported distribution carries, & 0.49.0 needs 2.35, which all of them but Debia
 THE DATA SUBSYSTEM IS NAMED STRUCTURED DATA. v4.2.5.
 --subsystem matches any subsystem whose name holds what was typed, so --subsystem=Data would have
 installed, & removed, Metadata's MAT2 as well.
+
+EVERY PROGRAM THE APPLICATION RUNS IS A DECLARED DEPENDENCY, THE OPERATING SYSTEM'S INCLUDED. v4.3.4.
+A program nobody declared is one nobody approved, & the Engine ran more than thirty, from rm & find to
+systemctl & apt-get, while its half of the manifest named nine dependencies. Each is declared now, &
+the operating system's are Type system, which is reported like any entry & never installed, upgraded
+or removed. --uninstall-depends could otherwise ask the package manager to remove coreutils or python3,
+& --install-depends to install systemd into a container. Installing nothing for a missing one was
+weighed against installing it, & installing was refused, because the host's own package manager keeps
+those packages & a missing one is a host this application was not written for. procps is the
+exception, because a slim container lacks it & nothing else on a host depends on it being absent.
+An entry declares the other programs it runs from one dependency as Programs, so coreutils is one
+entry rather than twelve, & a host missing timeout is told so rather than failing a conversion. An
+item may be a group any one of which will do, as a pipeline's required dependencies are, because the
+Engine runs apachectl or apache2ctl, whichever is there. A missing optional system entry is no problem,
+because a host using apt has no dnf, & listing it as one would make every report on every host wrong.
+Pip, the program pip3, is not declared, because the Engine runs it only for an entry of Type pip & no
+entry is one. Tar moved to the Engine's half, whose update unpacks with it, & Git to the application's,
+because only ScanCore runs it. A pipeline declares what runs on its behalf, so the Curl that fetches a
+stream & the ps that watches its worker are the Stream pipeline's, & ScanCore's git, curl & php are the
+ScanCore pipeline's, while ScanCore's own source is unchanged. test_depends-cli.php holds each pipeline's
+declaration to what its code is seen to run, & its first run found the Document pipeline running xpstopdf,
+which nothing declared. It is GXPS Utils, manual until it is approved, as Xvfb is, because installing
+either is a decision the approval makes. The report under -v & --check-depends
+counts a problem with the same function the verdict does, because the two had drifted & a required
+program with an unreadable version was called missing beneath a verdict calling the host ready.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -2048,6 +2073,23 @@ carried went with it. Until v4.0.6 a request found no MeshLab while -v run from 
 because meshlabserver aborts without a display, & every Model request warned. An earlier release
 routed Model conversions on the input extension alone, sent an obj to off conversion to Assimp, &
 retried a command that could never succeed until it timed out.
+
+STRICT CONTRACT MODE READS THE CONTRACT'S TEXT, & REQUIRES SIX VALUES. v4.3.4.
+--Engine Strict Contract-- was documented & nothing read it until v4.3.4. engineConfig.php gives most
+contract values a default before it loads the contract, so isset() finds every one set & cannot tell
+a value the contract gave from one it forgot. The contract's text is read instead, without executing
+it, as every version is read, & a value is set where a line begins by assigning it, unindented. An
+assignment inside a condition is reported, because the default still applies whenever the condition
+does not hold. Only a value whose default is wrong for every real application is required, so strict
+mode never asks for one an application may rightly leave out. Those are the name, the entry point, the
+managed locations, the layout, the pin sources & the setting defaults, & two applications left on the
+default name share their units, sandbox profiles & startup key on one host. The list is a function's
+rather than a setting's, so no contract can shorten it, & both checkers read it from engine.php, so
+neither can drift from the Engine. The checkers report the same six on every build whatever the
+setting says, because a released application ships it FALSE & a value left out is still a mistake.
+A value left out stops the Engine starting rather than ending the command, so -v & -h still answer &
+say where to look. ERROR 31027 names every value at once, because a developer told one at a time
+starts the application six times.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------

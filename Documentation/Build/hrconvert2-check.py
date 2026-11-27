@@ -43,7 +43,8 @@
 # / & each description says what it CANNOT see as well as what it can.
 # /
 # / Why this exists.
-# / Every check below was written after a fault reached a running installation.
+# / Every check below but two was written after a fault reached a running installation, &
+# / ABOUT_QUALITY_CONTROL.txt names the two.
 # / A convention nobody can verify is only taste. Every one of these is a convention this
 # / project already had, turned into something a machine decides rather than something a
 # / reader is trusted to notice.
@@ -1704,6 +1705,39 @@ def check_static_purge(files, report):
                         faults += 1
     return faults
 
+
+# / -----------------------------------------------------------------------------------
+# / CHECK TWENTY SIX. The contract sets every value strict contract mode requires, from v4.3.4.
+# / --Engine Strict Contract-- refuses to start an Engine whose contract leaves one out, & this holds every build to
+# / the same values whatever that setting says, because a released application ships it FALSE. The Engine defaults
+# / each of them, & two applications left on the default name collide on one host, because every unit & sandbox
+# / profile is named from it.
+# / The names are read from strictContractNames() in Resources/Engine/engine.php, the one line it lists them on, so the
+# / Engine, this check & its Bash twin cannot disagree about them. A value is set where a line of the contract begins by
+# / assigning it, unindented, as the Engine reads it. A comment, a comparison & an assignment that is indented or inside
+# / a condition do not set one.
+# / It cannot see a value a later line takes away, or one set to something the Engine refuses. The Engine cannot either.
+def check_strict_contract(root, report):
+    engine = os.path.join(root, 'Resources', 'Engine', 'engine.php')
+    contract = os.path.join(root, 'Resources', 'Contract', 'app-engine-config.php')
+    if not os.path.exists(engine):
+        return 0
+    listed = re.search(r'^[ \t]*\$StrictContractNames\s*=\s*array\(([^)]*)\);', open(engine, encoding='utf-8', errors='replace').read(), re.M)
+    names = re.findall(r"'(\w+)'", listed.group(1)) if listed else []
+    if not names:
+        report('STRICT', 'Resources/Engine/engine.php lists no name in strictContractNames(), so no contract was held to the values strict contract mode requires')
+        return 1
+    if not os.path.exists(contract):
+        report('STRICT', 'Resources/Contract/app-engine-config.php is missing, so it sets none of the values strict contract mode requires')
+        return 1
+    text = open(contract, encoding='utf-8', errors='replace').read()
+    faults = 0
+    for name in names:
+        if not re.search(r'^\$' + name + r'[ \t]*=(?!=)', text, re.M):
+            report('STRICT', 'Resources/Contract/app-engine-config.php does not set $' + name + ', which strict contract mode requires & the Engine otherwise defaults')
+            faults += 1
+    return faults
+
 # / -----------------------------------------------------------------------------------
 # / The main logic. Every check runs & the total decides the exit code.
 # / Nothing stops early, because an operator wants every fault in one pass rather than the
@@ -1745,6 +1779,7 @@ def main():
         ('undefined', 'every variable a function reads exists', lambda: check_undefined_reads(files, report)),
         ('duplicate', 'no function is defined twice', lambda: check_duplicate_functions(files, report)),
         ('pins', 'every version pin matches the file it points at', lambda: check_version_pins(root, report)),
+        ('strict', 'the contract sets every value strict contract mode requires', lambda: check_strict_contract(root, report)),
         ('errno', 'every error number raised is documented', lambda: check_error_numbers(root, files, report)),
         ('guard', 'every component refuses to load directly', lambda: check_component_guard(root, report)),
         ('contract', 'the Engine never calls application code', lambda: check_engine_independence(root, report)),

@@ -8,7 +8,7 @@ so it cannot drift from either. Do not edit it by hand.
 
 ## What it declares
 
-- **Version** v4.2.5
+- **Version** v4.3.4
 - **Kind** conversion
 - **Family** Markup
 - **Entry point** convertMarkup
@@ -25,6 +25,7 @@ so it cannot drift from either. Do not edit it by hand.
 ## Dependencies
 
 - **Bubblewrap** (required, 0.4 or newer, LGPL-2.0). Isolates every conversion from the host & the network.
+- **Coreutils** (required, GPL-3.0). Removes & copies files, sets their owner & mode, bounds how long & how hard a command runs, & names the machine.
 - **Pandoc** (optional, 3.10 or newer, GPL-2.0). Converts between markup & document formats.
 - **XeLaTeX** (optional, 2022 or newer, LPPL-1.3c). Typesets LaTeX documents, & the PDFs Pandoc writes, into PDF.
 

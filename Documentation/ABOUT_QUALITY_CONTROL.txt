@@ -89,6 +89,7 @@ one, believe the Python until proven otherwise.
   undefined   Every variable a function reads exists. PYTHON ONLY.
   duplicate   No function is defined twice.
   pins        Every version pin matches the file it points at.
+  strict      The contract sets every value strict contract mode requires.
   errno       Every error number raised is documented in ERROR_DESCRIPTIONS.txt.
   guard       Every component under Resources refuses to be loaded directly.
   contract    The Engine never calls application code.
@@ -118,7 +119,7 @@ heading is a status sentence with nothing checking it, so there is no number.
 Each one is described at length above the function that performs it, & each description
 says what it CANNOT see as well as what it can. Read those before chasing a finding.
 
-EVERY CHECK BUT ONE WAS WRITTEN AFTER A FAULT REACHED A RUNNING INSTALLATION.
+EVERY CHECK BUT TWO WAS WRITTEN AFTER A FAULT REACHED A RUNNING INSTALLATION.
 None of them are hypothetical. Until v4.0.0 none of them were caught by reading the code.
 Two were, frame & globals, by a manual pass that read every line, & static was found by
 another at v4.2.4. Each exists so that the next fault of its kind does not wait for a pass.
@@ -183,6 +184,11 @@ another at v4.2.4. Each exists so that the next fault of its kind does not wait 
               any file on the host over, & that was proven before it was fixed.
   static      verifySystemdRun purged the three statics holding its probe, so a probe its
               comments said ran once per request ran before every conversion.
+  strict      The second written first. --Engine Strict Contract-- was documented & nothing
+              read it until v4.3.4, & the Engine defaults every value a contract leaves out.
+              An application whose contract forgot its name would have run as Application,
+              & every unit & sandbox profile is named from that. A released application
+              ships the setting FALSE, so the check holds every build to the six values.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -12,12 +12,12 @@
 // / on a server for users of any web browser without authentication.
 // /
 // / File information ...
-// / v4.2.4.
+// / v4.3.4.
 // / HRConvert2 Dependency Manifest, the application's half.
 // / This file is data. It defines nothing & does nothing.
 // / The Engine's verifyDependsManifest() reads it. Nothing else may.
-// / The manifest has two halves, as config.php does. What the Engine needs whatever application bundles it, PHP, its
-// / extensions, the web server, Curl, Git, Bubblewrap & AppArmor's tools, is the Engine's half, Resources/Engine/depends.php,
+// / The manifest has two halves, as config.php does. What the Engine needs whatever application bundles it, the parts of the
+// / operating system it runs, PHP, its extensions, the web server, Curl, Tar, Bubblewrap & AppArmor's tools, is the Engine's half, Resources/Engine/depends.php,
 // / & this half is what HRConvert2 needs. The two are read as one list, the Engine's first, so a name here may be
 // / Required of one there, as PHP Zip requires PHP. A name is in one half only, from v4.2.4.
 // /
@@ -31,7 +31,7 @@
 // / Each entry carries the following.
 // /   Name             Human readable name, used in every report.
 // /   Binary           The executable that proves it is installed. Empty for a library.
-// /   Type             apt, source, pip or manual.
+// /   Type             apt, php-extension, source, pip, manual, bundled or system.
 // /   Package          The package name for Type. Several may be space separated.
 // /   MinimumVersion   The oldest version this release accepts. Empty means any.
 // /   VersionCommand   A command that prints a version. Empty when there is nothing to ask.
@@ -45,6 +45,13 @@
 // /   BuildCommand     For a source Type. The shell command that builds & installs it.
 // /   Fallback         For an apt Type, optional. How this application builds its OWN copy
 // /                    where the package manager's is missing or outside the window.
+// /   Programs         Optional, from v4.3.4. The other programs HRConvert2 runs from the same dependency.
+// /                    Each is a name, or an array of names any one of which will do. An entry is
+// /                    present only where its Binary & all of these are.
+// /
+// / A system Type is part of the operating system, from v4.3.4. It is checked & reported like any other entry,
+// / & it is never installed, updated or removed, because the host's own package manager keeps it.
+// / Every program HRConvert2 runs is declared, from v4.3.4, the operating system's included.
 // /
 // / A Fallback holds a BuildCommand, & may hold the Version it builds, the Sha256 of what that
 // / command downloads, & the Source & License of what it builds. It is honoured only where Binary
@@ -118,14 +125,14 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-2: Thi
 
 // / -----------------------------------------------------------------------------------
 // / The component version. convertCore.php reads this without executing the file.
-$DependsVersion = 'v4.2.4';
+$DependsVersion = 'v4.3.4';
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
 $DependsManifest = array(
 
-  // / ---- Core. What the Engine needs, PHP, its extensions, the web server, Curl, Git & the sandbox, is the Engine's half,
-  // / Resources/Engine/depends.php, read before this one, so it is installed first. ----
+  // / ---- Core. What the Engine needs, the operating system's parts, PHP, its extensions, the web server, Curl, Tar & the sandbox,
+  // / is the Engine's half, Resources/Engine/depends.php, read before this one, so it is installed first. ----
   // / A PHP extension is not proved by the PHP binary being present. It is asked for by name, from PHP itself, & is
   // / its own entry for that reason. php-zip is this application's, & the Engine's PHP entry does not install it.
   // / php-zip is Required because it backs a security filter rather than a feature.
@@ -159,10 +166,7 @@ $DependsManifest = array(
     'MinimumVersion' => '3.0', 'VersionCommand' => 'zip -v', 'VersionPattern' => '/Zip (\d+\.\d+)/',
     'Required' => TRUE, 'Subsystem' => 'Archives', 'Requires' => array(),
     'License' => 'Info-ZIP', 'Source' => 'http://infozip.sourceforge.net', 'Purpose' => 'Creates zip archives.'),
-  array('Name' => 'Tar', 'Binary' => 'tar', 'Type' => 'apt', 'Package' => 'tar',
-    'MinimumVersion' => '1.30', 'VersionCommand' => 'tar --version', 'VersionPattern' => '/tar.*?(\d+\.\d+)/',
-    'Required' => TRUE, 'Subsystem' => 'Archives', 'Requires' => array(),
-    'License' => 'GPL-3.0', 'Source' => 'https://www.gnu.org/software/tar', 'Purpose' => 'Creates & extracts tar archives.'),
+  // / Tar is the Engine's from v4.3.4, because the Engine's update runs it, & the Archive & Archiver pipelines name it there.
   array('Name' => 'RAR', 'Binary' => 'rar', 'Type' => 'manual', 'Package' => 'rar',
     'MinimumVersion' => '5.0', 'VersionCommand' => 'rar', 'VersionPattern' => '/RAR (\d+\.\d+)/',
     'Required' => FALSE, 'Subsystem' => 'Archives', 'Requires' => array(),
@@ -221,6 +225,12 @@ $DependsManifest = array(
     'MinimumVersion' => '7.0', 'VersionCommand' => 'soffice --version', 'VersionPattern' => '/LibreOffice (\d+\.\d+)/',
     'Required' => FALSE, 'Subsystem' => 'Documents', 'Requires' => array('Bubblewrap'),
     'License' => 'MPL-2.0', 'Source' => 'https://www.libreoffice.org', 'Purpose' => 'Converts documents, spreadsheets & presentations.'),
+  // / The Document pipeline converts an XPS or OXPS file with xpstopdf, which it runs by name, in Poppler's sandbox profile.
+  // / Nothing declared it until v4.3.4, when test_depends found it. It is manual until it is approved, as Xvfb is.
+  array('Name' => 'GXPS Utils', 'Binary' => 'xpstopdf', 'Type' => 'manual', 'Package' => 'libgxps-utils',
+    'MinimumVersion' => '', 'VersionCommand' => '', 'VersionPattern' => '',
+    'Required' => FALSE, 'Subsystem' => 'Documents', 'Requires' => array('Bubblewrap'),
+    'License' => 'LGPL-2.1', 'Source' => 'https://gitlab.gnome.org/GNOME/libgxps', 'Purpose' => 'Converts an XPS or OXPS document to PDF.'),
   array('Name' => 'Poppler Utils', 'Binary' => 'pdftotext', 'Type' => 'apt', 'Package' => 'poppler-utils',
     'MinimumVersion' => '20.09', 'VersionCommand' => 'pdftotext -v', 'VersionPattern' => '/pdftotext version (\d+\.\d+)/',
     'Required' => FALSE, 'Subsystem' => 'Documents & OCR', 'Requires' => array(),
@@ -258,17 +268,43 @@ $DependsManifest = array(
     'CapabilityPattern' => '/^\s*(?<name>[A-Za-z0-9][A-Za-z0-9-]*)\*?\s+(?<read>[r-])(?<write>[w-])[+-]\s/m',
     // / ImageMagick has no TIF. It reports TIFF & TIFF64. An installation permitting tif
     // / would lose it to a narrowing pass without this line.
-    'CapabilityAliases' => array('tiff' => 'tif', 'jpeg' => 'jpg', 'jpe' => 'jpg'),
+    // / Nor does it report DIB, which its BMP coder writes, from v4.2.8.
+    'CapabilityAliases' => array('tiff' => 'tif', 'jpeg' => 'jpg', 'jpe' => 'jpg', 'bmp' => 'dib'),
     'Required' => FALSE, 'Subsystem' => 'Images', 'Requires' => array('Bubblewrap'),
     'License' => 'ImageMagick', 'Source' => 'https://imagemagick.org', 'Purpose' => 'Converts raster images & splits pages for OCR.'),
   array('Name' => 'Inkscape', 'Binary' => 'inkscape', 'Type' => 'apt', 'Package' => 'inkscape',
     'MinimumVersion' => '1.2', 'VersionCommand' => 'inkscape --version', 'VersionPattern' => '/Inkscape (\d+\.\d+)/',
     'Required' => FALSE, 'Subsystem' => 'SVG', 'Requires' => array('Bubblewrap'),
     'License' => 'GPL-3.0', 'Source' => 'https://inkscape.org', 'Purpose' => 'Converts vector graphics.'),
+  // / Resvg renders SVG to PNG, & the SVG pipeline asks it before Inkscape, from v4.2.5. It is a Rust program written for that one job,
+  // / reads no script & fetches nothing, & starts in a fraction of the time Inkscape takes. Inkscape still renders everything Resvg
+  // / is not asked to, & renders in its place where it is missing or fails.
+  // / Debian 13 carries 0.45, Ubuntu 26.04 0.46 & Ubuntu 26.10 0.47, & each is used. Debian 12 & Ubuntu 24.04 carry none, & Debian 11 &
+  // / Ubuntu 22.04 carry 0.8, which predates the options the pipeline passes, so those hosts get this application's own copy.
+  // / The own copy is the release binary Resvg publishes, pinned by version & checksum, for x86-64 & ARM64. Resvg publishes no checksum,
+  // / so the checksum is the one this release took on 11/16/2026. 0.50.0 is not used, because its binary needs glibc 2.43, which no
+  // / supported distribution carries, & 0.49.0 needs 2.35. A 32 bit ARM host has no release binary, & renders SVG with Inkscape.
+  array('Name' => 'Resvg', 'Binary' => 'resvg', 'Type' => 'apt', 'Package' => 'resvg',
+    'MinimumVersion' => '0.45', 'VersionCommand' => 'resvg --version', 'VersionPattern' => '/^(\d+\.\d+\.\d+)\s*$/m',
+    'ArchitectureOverrides' => array(
+      'x86_64' => array('Fallback' => array('Method' => 'release', 'Version' => '0.49.0', 'Sha256' => '216637e75e909e53e3098b0875cd5f7da2fdc8b4359771b4a29b539afff9d3f5',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' resvg '.escapeshellarg('https://github.com/linebender/resvg/releases/download/v{version}/resvg-linux-x86_64.tar.gz').' '.escapeshellarg('resvg'),
+        'Source' => 'https://github.com/linebender/resvg', 'License' => 'Apache-2.0')),
+      'arm64' => array('Fallback' => array('Method' => 'release', 'Version' => '0.49.0', 'Sha256' => '00356cb6984836d7638fe10597a01ec4776b0c356e164538f165eca067f0d982',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' resvg '.escapeshellarg('https://github.com/linebender/resvg/releases/download/v{version}/resvg-linux-aarch64.tar.gz').' '.escapeshellarg('resvg'),
+        'Source' => 'https://github.com/linebender/resvg', 'License' => 'Apache-2.0'))),
+    'Required' => FALSE, 'Subsystem' => 'SVG', 'Requires' => array('Bubblewrap'),
+    'License' => 'Apache-2.0', 'Source' => 'https://github.com/linebender/resvg', 'Purpose' => 'Renders SVG to PNG before Inkscape is asked.'),
   array('Name' => 'Dia', 'Binary' => 'dia', 'Type' => 'apt', 'Package' => 'dia',
     'MinimumVersion' => '0.97', 'VersionCommand' => 'dia --version', 'VersionPattern' => '/Dia version (\d+\.\d+)/',
     'Required' => FALSE, 'Subsystem' => 'Drawings', 'Requires' => array('Bubblewrap'),
     'License' => 'GPL-2.0', 'Source' => 'https://wiki.gnome.org/Apps/Dia', 'Purpose' => 'Converts diagrams.'),
+  // / Potrace traces a bitmap into vector outlines for the Trace pipeline, from v4.2.5. It reads BMP & the PNM formats itself, &
+  // / ImageMagick reduces any other image to a grey bitmap first. Debian 12 & Ubuntu 24.04 both carry 1.16.
+  array('Name' => 'Potrace', 'Binary' => 'potrace', 'Type' => 'apt', 'Package' => 'potrace',
+    'MinimumVersion' => '1.16', 'VersionCommand' => 'potrace --version', 'VersionPattern' => '/potrace (\d+\.\d+)/',
+    'Required' => FALSE, 'Subsystem' => 'Tracing', 'Requires' => array('Bubblewrap'),
+    'License' => 'GPL-2.0', 'Source' => 'https://potrace.sourceforge.net', 'Purpose' => 'Traces bitmaps into SVG, DXF, PDF, EPS & PostScript outlines.'),
 
   // / ---- Models. ----
   array('Name' => 'OpenSCAD', 'Binary' => 'openscad', 'Type' => 'apt', 'Package' => 'openscad',
@@ -296,6 +332,12 @@ $DependsManifest = array(
       'stlb' => 'stl', 'plyb' => 'ply', 'fbxa' => 'fbx', 'objnomtl' => 'obj', 'stp' => 'step'),
     'Required' => FALSE, 'Subsystem' => '3D Models', 'Requires' => array('Bubblewrap'),
     'License' => 'BSD-3-Clause', 'Source' => 'https://github.com/assimp/assimp', 'Purpose' => 'Converts between 3D model formats.'),
+  // / grep picks the versions out of what the version sources of Python 3.14 & pip 3.14 print, from v4.3.4.
+  // / Without it a version source offers nothing, & the build command's own version is built.
+  array('Name' => 'Grep', 'Binary' => 'grep', 'Type' => 'system', 'Package' => 'grep',
+    'MinimumVersion' => '', 'VersionCommand' => 'grep --version', 'VersionPattern' => '/\(GNU grep\) (\d+\.\d+)/',
+    'Required' => FALSE, 'Subsystem' => '3D Models', 'Requires' => array(),
+    'License' => 'GPL-3.0', 'Source' => 'https://www.gnu.org/software/grep', 'Purpose' => 'Picks the versions a version source offers out of what it prints, for Python 3.14 & pip 3.14.'),
   // / PyMeshLab is BUNDLED at Resources/PyMeshLab & is imported by inserting that directory
   // / onto the python path, exactly as convertModels does. A bare import cannot see it, so
   // / probing for one reported a dependency that ships with the application as absent.
@@ -324,7 +366,8 @@ $DependsManifest = array(
     'MinimumVersion' => '3.14', 'MaximumVersion' => '3.15', 'VersionCommand' => 'python3.14 -V', 'VersionPattern' => '/Python (\d+\.\d+)/',
     // / The index lists every CPython release. The Engine filters it to the declared
     // / window & hands the highest back as DEPENDENCY_VERSION.
-    'VersionSource' => 'wget -qO- https://www.python.org/ftp/python/ 2>/dev/null | grep -oE [0-9]+[.][0-9]+[.][0-9]+/ | tr -d /',
+    // / The index is read with Curl, which the Engine's half declares, from v4.3.4. It was read with wget, which nothing declared.
+    'VersionSource' => 'curl -q -fsSL --proto =https --max-time 30 https://www.python.org/ftp/python/ 2>/dev/null | grep -oE [0-9]+[.][0-9]+[.][0-9]+/ | tr -d /',
     'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-python-build.sh'),
     'Required' => FALSE, 'Subsystem' => '3D Models', 'Requires' => array(),
     'License' => 'PSF-2.0', 'Source' => 'https://www.python.org', 'Purpose' => 'Loads the bundled PyMeshLab, which is the only mesh route MeshLab has not removed.'),
@@ -419,6 +462,12 @@ $DependsManifest = array(
     'MinimumVersion' => '2020.09', 'VersionCommand' => 'QT_QPA_PLATFORM=offscreen meshlabserver --version', 'VersionPattern' => '/(\d+\.\d+)/',
     'Required' => FALSE, 'Subsystem' => '3D Models', 'Requires' => array('Assimp'),
     'License' => 'GPL-3.0', 'Source' => 'https://www.meshlab.net', 'Purpose' => 'Mesh processing. Only needed when PyMeshLab is disabled.'),
+  // / meshlabserver needs an OpenGL context even to convert a format, so the Model pipeline runs it under xvfb-run, from v4.3.4 on the record.
+  // / It is manual until it is approved, because the package brings an X server & is not one to install without that decision.
+  array('Name' => 'Xvfb', 'Binary' => 'xvfb-run', 'Type' => 'manual', 'Package' => 'xvfb',
+    'MinimumVersion' => '', 'VersionCommand' => '', 'VersionPattern' => '',
+    'Required' => FALSE, 'Subsystem' => '3D Models', 'Requires' => array(),
+    'License' => 'MIT', 'Source' => 'https://gitlab.freedesktop.org/xorg/xserver', 'Purpose' => 'Gives MeshLab the display it needs to start, inside the sandbox & without a network.'),
 
   // / ---- Optical character recognition. ----
   array('Name' => 'Tesseract', 'Binary' => 'tesseract', 'Type' => 'apt', 'Package' => 'tesseract-ocr tesseract-ocr-eng',
@@ -466,6 +515,12 @@ $DependsManifest = array(
   // / It is a Python program, & its package's modules are built for the distribution's own Python 3 & no other.
   // / Interpreter has it started by that Python, which Debian & Ubuntu name in /usr/share/python3/debian_defaults,
   // / so a host that points python3 at another Python still runs it. Without the setting it failed to start there with 41000.
+  // / The distribution's own Python 3 starts MAT2 & is asked whether it can import PyMeshLab, from v4.3.4 on the record.
+  // / It is part of the operating system's tooling, & replacing or removing it breaks the package manager, so it is system.
+  array('Name' => 'Python 3', 'Binary' => 'python3', 'Type' => 'system', 'Package' => 'python3',
+    'MinimumVersion' => '', 'VersionCommand' => 'python3 --version', 'VersionPattern' => '/Python (\d+\.\d+)/',
+    'Required' => FALSE, 'Subsystem' => 'Metadata', 'Requires' => array(),
+    'License' => 'PSF-2.0', 'Source' => 'https://www.python.org', 'Purpose' => 'Starts MAT2, & is asked for an installed PyMeshLab before Python 3.14 is.'),
   array('Name' => 'MAT2', 'Binary' => 'mat2', 'Type' => 'apt', 'Package' => 'mat2', 'Interpreter' => 'python3',
     'MinimumVersion' => '0.13', 'VersionCommand' => 'mat2 --version', 'VersionPattern' => '/mat2 (\d+\.\d+)/',
     'Required' => FALSE, 'Subsystem' => 'Metadata', 'Requires' => array('Bubblewrap'),
@@ -476,6 +531,105 @@ $DependsManifest = array(
     'MinimumVersion' => '9.13', 'VersionCommand' => 'ebook-convert --version', 'VersionPattern' => '/calibre (\d+\.\d+)/',
     'Required' => FALSE, 'Subsystem' => 'Ebooks', 'Requires' => array('Bubblewrap'),
     'License' => 'GPL-3.0', 'Source' => 'https://calibre-ebook.com', 'Purpose' => 'Converts between ebook formats.'),
+
+  // / ---- Structured data. ----
+  // / Dasel converts JSON, YAML, TOML, XML & CSV into one another for the Data pipeline, from v4.2.5, & yq writes XML, which Dasel cannot.
+  // / Dasel 3 is required. Dasel 2, which every Debian & Ubuntu LTS release carries, wrote Go object dumps into XML & CSV & invalid TOML
+  // / & reported success, so 3.11 is the floor & 4.0 the first version refused. No LTS release carries Dasel 3, so the package manager is
+  // / not asked, & the own copy is the only copy. Name the package here once the LTS releases this application supports carry Dasel 3.
+  // / The own copy is the release binary Dasel publishes, pinned by version & checksum. Dasel publishes no checksum, so the checksum is
+  // / the one this release took on 11/16/2026.
+  array('Name' => 'Dasel', 'Binary' => 'dasel', 'Type' => 'apt', 'Package' => '',
+    'MinimumVersion' => '3.11', 'MaximumVersion' => '4.0', 'VersionCommand' => 'dasel version', 'VersionPattern' => '/^(\d+\.\d+\.\d+)\s*$/m',
+    'Architectures' => array('x86_64', 'arm64', 'arm'),
+    'ArchitectureOverrides' => array(
+      'x86_64' => array('Fallback' => array('Method' => 'release', 'Version' => '3.11.2', 'Sha256' => '5006ee3a4239ab6a3edb1bf5c932874d814f7c276117ca677352697a4f547799',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' dasel '.escapeshellarg('https://github.com/TomWright/dasel/releases/download/v{version}/dasel_linux_amd64'),
+        'Source' => 'https://github.com/TomWright/dasel', 'License' => 'MIT')),
+      'arm64' => array('Fallback' => array('Method' => 'release', 'Version' => '3.11.2', 'Sha256' => 'df33920a792cd8ee5573cec3632a710cd2178d7bc4fc3892c6be78f35e7cbcc6',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' dasel '.escapeshellarg('https://github.com/TomWright/dasel/releases/download/v{version}/dasel_linux_arm64'),
+        'Source' => 'https://github.com/TomWright/dasel', 'License' => 'MIT')),
+      'arm' => array('Fallback' => array('Method' => 'release', 'Version' => '3.11.2', 'Sha256' => '6b1057cbaf17602352d9d2b5a6c0d47189f4e3ef4cda630001db9d02209c7df5',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' dasel '.escapeshellarg('https://github.com/TomWright/dasel/releases/download/v{version}/dasel_linux_arm32'),
+        'Source' => 'https://github.com/TomWright/dasel', 'License' => 'MIT'))),
+    'Required' => FALSE, 'Subsystem' => 'Structured Data', 'Requires' => array('Bubblewrap'),
+    'License' => 'MIT', 'Source' => 'https://github.com/TomWright/dasel', 'Purpose' => 'Converts JSON, YAML, TOML, XML & CSV into one another.'),
+  // / yq writes the XML the Data pipeline makes, from v4.2.5. Dasel 3 cannot write a number as XML, & writes a document holding more
+  // / than one root for most others, so the pipeline has Dasel write JSON & yq turn that JSON into XML under one root, then reads it
+  // / back to prove it is XML. yq reads nothing a user uploaded.
+  // / This is Mike Farah's yq, a Go program. The package Debian & Ubuntu call yq is another program of the same name, a Python wrapper
+  // / around jq, so the package manager is never asked, & the own copy is the only copy. The version pattern names Mike Farah's, so
+  // / the other is never mistaken for it.
+  // / The own copy is the release binary yq publishes, pinned by version & by the checksum yq publishes beside it.
+  array('Name' => 'yq', 'Binary' => 'yq', 'Type' => 'apt', 'Package' => '',
+    'MinimumVersion' => '4.50', 'MaximumVersion' => '5.0', 'VersionCommand' => 'yq --version', 'VersionPattern' => '/mikefarah\/yq\/\) version v(\d+\.\d+\.\d+)/',
+    'Architectures' => array('x86_64', 'arm64', 'arm'),
+    'ArchitectureOverrides' => array(
+      'x86_64' => array('Fallback' => array('Method' => 'release', 'Version' => '4.50.1', 'Sha256' => 'c7a1278e6bbc4924f41b56db838086c39d13ee25dcb22089e7fbf16ac901f0d4',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' yq '.escapeshellarg('https://github.com/mikefarah/yq/releases/download/v{version}/yq_linux_amd64'),
+        'Source' => 'https://github.com/mikefarah/yq', 'License' => 'MIT')),
+      'arm64' => array('Fallback' => array('Method' => 'release', 'Version' => '4.50.1', 'Sha256' => 'cf0a663d8e4e00bb61507c5237b95b45a6aaa1fbedac77f4dc8abdadd5e2b745',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' yq '.escapeshellarg('https://github.com/mikefarah/yq/releases/download/v{version}/yq_linux_arm64'),
+        'Source' => 'https://github.com/mikefarah/yq', 'License' => 'MIT')),
+      'arm' => array('Fallback' => array('Method' => 'release', 'Version' => '4.50.1', 'Sha256' => 'b701dbf07d631cdc219880e89981d185b11c0f50fbe94f08e1cadd854fbcd7fe',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' yq '.escapeshellarg('https://github.com/mikefarah/yq/releases/download/v{version}/yq_linux_arm'),
+        'Source' => 'https://github.com/mikefarah/yq', 'License' => 'MIT'))),
+    'Required' => FALSE, 'Subsystem' => 'Structured Data', 'Requires' => array('Bubblewrap'),
+    'License' => 'MIT', 'Source' => 'https://github.com/mikefarah/yq', 'Purpose' => 'Writes the XML the Data pipeline makes, which Dasel cannot.'),
+
+  // / ---- Typesetting & markup. ----
+  // / XeLaTeX typesets a LaTeX document into a PDF for the LaTeX pipeline, & typesets the PDFs Pandoc writes, from v4.2.5.
+  // / A document fails on the first package it loads that is not installed, so the packages are the common academic set, about
+  // / 0.7 GB with what they depend on. latex-extra, science & pictures add siunitx, physics, TikZ, pgfplots & the algorithm packages
+  // / for about 0.1 GB of it. lmodern is the font Pandoc's template loads.
+  // / The version asked is the TeX Live release, & 2022 is the floor, which Debian 12 carries. Ubuntu 24.04 carries 2023.
+  array('Name' => 'XeLaTeX', 'Binary' => 'xelatex', 'Type' => 'apt', 'Package' => 'texlive-xetex texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended texlive-science texlive-pictures lmodern',
+    'MinimumVersion' => '2022', 'VersionCommand' => 'xelatex --version', 'VersionPattern' => '/TeX Live (\d{4})/',
+    'Required' => FALSE, 'Subsystem' => 'LaTeX', 'Requires' => array('Bubblewrap'),
+    'License' => 'LPPL-1.3c', 'Source' => 'https://tug.org/texlive', 'Purpose' => 'Typesets LaTeX documents, & the PDFs Pandoc writes, into PDF.'),
+  // / Pandoc converts between markup & document formats for the Markup pipeline, from v4.2.5, & always runs with --sandbox, which
+  // / its manual asks of anyone giving it untrusted input. Without it an RST or Org include, a LaTeX input & an image a document
+  // / names read any file the sandbox shows into what a user downloads.
+  // / The Pandoc Debian & Ubuntu package keeps its data files outside the program, & --sandbox then cannot write DOCX, PPTX or EPUB,
+  // / so the package manager is never asked, & the own copy is the only copy. It is the release binary Pandoc publishes, which
+  // / carries its data files inside it, pinned by version & checksum, for x86-64 & ARM64. Pandoc publishes no checksum, so the
+  // / checksum is the one this release took on 11/16/2026. 3.10 is the floor, so a package manager's 3.1 is never used, & a 32 bit
+  // / ARM host, which has no release binary, has no Markup conversions.
+  array('Name' => 'Pandoc', 'Binary' => 'pandoc', 'Type' => 'apt', 'Package' => '',
+    'MinimumVersion' => '3.10', 'VersionCommand' => 'pandoc --version', 'VersionPattern' => '/^pandoc (\d+(?:\.\d+)+)/m',
+    'Architectures' => array('x86_64', 'arm64'),
+    'ArchitectureOverrides' => array(
+      'x86_64' => array('Fallback' => array('Method' => 'release', 'Version' => '3.10.1', 'Sha256' => '72948bf5784f560d5ad1876709daca27e0667f262da727bb33f77b58e52df2f5',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' pandoc '.escapeshellarg('https://github.com/jgm/pandoc/releases/download/{version}/pandoc-{version}-linux-amd64.tar.gz').' '.escapeshellarg('pandoc-{version}/bin/pandoc'),
+        'Source' => 'https://github.com/jgm/pandoc', 'License' => 'GPL-2.0')),
+      'arm64' => array('Fallback' => array('Method' => 'release', 'Version' => '3.10.1', 'Sha256' => 'cd3963da375793a4804c65ae538b4f7b9c23f87cac7f6c74a1cf5e2fff7e8d59',
+        'BuildCommand' => 'bash '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Documentation'.DIRECTORY_SEPARATOR.'Build'.DIRECTORY_SEPARATOR.'hrconvert2-release-fetch.sh').' pandoc '.escapeshellarg('https://github.com/jgm/pandoc/releases/download/{version}/pandoc-{version}-linux-arm64.tar.gz').' '.escapeshellarg('pandoc-{version}/bin/pandoc'),
+        'Source' => 'https://github.com/jgm/pandoc', 'License' => 'GPL-2.0'))),
+    'Required' => FALSE, 'Subsystem' => 'Markup', 'Requires' => array('Bubblewrap'),
+    'License' => 'GPL-2.0', 'Source' => 'https://pandoc.org', 'Purpose' => 'Converts between markup & document formats.'),
+
+  // / ---- Email. ----
+  // / msgconvert turns an Outlook message into a standard email for the Email pipeline, from v4.2.5. It is a Perl program, & it
+  // / reports no version of its own, so the version asked is the version of the Perl module it is part of. Both come in one package,
+  // / so the version asked is the version that runs. Debian 12 & Ubuntu 24.04 both carry 0.921.
+  // / Perl answers for msgconvert's version, from v4.3.4 on the record, & runs msgconvert, which is a Perl program.
+  array('Name' => 'Perl', 'Binary' => 'perl', 'Type' => 'system', 'Package' => 'perl',
+    'MinimumVersion' => '', 'VersionCommand' => 'perl --version', 'VersionPattern' => '/\(v(\d+\.\d+)\.\d+\)/',
+    'Required' => FALSE, 'Subsystem' => 'Email', 'Requires' => array(),
+    'License' => 'GPL-1.0-or-later', 'Source' => 'https://www.perl.org', 'Purpose' => 'Answers for the version of msgconvert, & runs it.'),
+  array('Name' => 'msgconvert', 'Binary' => 'msgconvert', 'Type' => 'apt', 'Package' => 'libemail-outlook-message-perl',
+    'MinimumVersion' => '0.921', 'VersionCommand' => 'perl -MEmail::Outlook::Message -e '.escapeshellarg('print "Email::Outlook::Message $Email::Outlook::Message::VERSION\n";'), 'VersionPattern' => '/Email::Outlook::Message (\d+\.\d+)/',
+    'Required' => FALSE, 'Subsystem' => 'Email', 'Requires' => array('Bubblewrap'),
+    'License' => 'GPL-1.0-or-later', 'Source' => 'https://metacpan.org/pod/Email::Outlook::Message', 'Purpose' => 'Converts Outlook messages to EML & mbox.'),
+
+  // / ---- Graphs. ----
+  // / Graphviz draws a graph written in the DOT language for the Graph pipeline, from v4.2.6. dot is the program asked, & it lays a
+  // / graph out with whichever of Graphviz's layout engines the graph names. It says its version on its error stream, which the
+  // / version command reads. Debian 12 & Ubuntu 24.04 both carry 2.42.2, & Ubuntu's reports itself as 2.43.
+  array('Name' => 'Graphviz', 'Binary' => 'dot', 'Type' => 'apt', 'Package' => 'graphviz',
+    'MinimumVersion' => '2.42', 'VersionCommand' => 'dot -V', 'VersionPattern' => '/graphviz version (\d+\.\d+)/',
+    'Required' => FALSE, 'Subsystem' => 'Graphs', 'Requires' => array('Bubblewrap'),
+    'License' => 'EPL-1.0', 'Source' => 'https://graphviz.org', 'Purpose' => 'Draws graphs written in the DOT language as pictures & documents.'),
 
   // / ---- Optional scanning. ----
   // / ScanCore is a standalone virus scanner this project writes & distributes.
@@ -493,6 +647,12 @@ $DependsManifest = array(
   // / exists & asking the thing itself is the honest answer.
   // / The minimum is the release this one bundles & is tested with, so a copy an older ScanCore replaced is reported rather than trusted.
   // / v4.2.3 bundles ScanCore v1.9, which opens zip, gzip & tar containers, checks images & says when it could not read a file in full.
+  // / ScanCore clones its update repository with git where its UpdateMethod is git, which is its default.
+  // / Git was the Engine's until v4.3.4, when the Engine was found running no git, so it is ScanCore's here.
+  array('Name' => 'Git', 'Binary' => 'git', 'Type' => 'apt', 'Package' => 'git',
+    'MinimumVersion' => '2.0', 'VersionCommand' => 'git --version', 'VersionPattern' => '/git version (\d+\.\d+)/',
+    'Required' => FALSE, 'Subsystem' => 'Virus Scanning', 'Requires' => array(),
+    'License' => 'GPL-2.0', 'Source' => 'https://git-scm.com', 'Purpose' => 'Clones ScanCore\'s update repository, where ScanCore\'s UpdateMethod is git.'),
   array('Name' => 'ScanCore', 'Binary' => '', 'Type' => 'bundled', 'Package' => '',
     'MinimumVersion' => '1.9', 'VersionCommand' => 'php '.escapeshellarg($InstLoc.DIRECTORY_SEPARATOR.'Resources'.DIRECTORY_SEPARATOR.'ScanCore'.DIRECTORY_SEPARATOR.'ScanCore.php').' -version', 'VersionPattern' => '/ScanCore v([0-9]+\\.[0-9]+)/',
     'Required' => FALSE, 'Subsystem' => 'Virus Scanning', 'Requires' => array('PHP'),

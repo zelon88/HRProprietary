@@ -114,28 +114,28 @@ $EngineSessionFolders = array('ScadTemp');
 // / Accepting a pipeline, or moving one to a new version, is one line here, & no Engine version moves for it.
 // / The order is the order pipelines are enumerated & listed in.
 $EngineAcceptedPipelines = array(
-  'Stream' => 'v4.3.0',
-  'Scad' => 'v4.2.1',
-  'OCR' => 'v4.3.0',
-  'Document' => 'v4.3.0',
+  'Stream' => 'v4.3.4',
+  'Scad' => 'v4.3.4',
+  'OCR' => 'v4.3.4',
+  'Document' => 'v4.3.4',
   'Subtitle' => 'v4.3.0',
-  'SVG' => 'v4.2.8',
+  'SVG' => 'v4.3.4',
   'Drawing' => 'v4.2.8',
   'Image' => 'v4.3.0',
-  'Model' => 'v4.2.1',
+  'Model' => 'v4.3.4',
   'Video' => 'v4.3.0',
   'Ebook' => 'v4.2.8',
   'Audio' => 'v4.3.0',
   'Archive' => 'v4.2.8',
   // / Five conversion families, from v4.2.5. Data converts between structured data formats, LaTeX typesets a LaTeX document,
   // / Trace traces an image into vector outlines, Email converts an Outlook message & Markup converts between markup & document formats.
-  'Data' => 'v4.2.5',
-  'LaTeX' => 'v4.2.5',
+  'Data' => 'v4.3.4',
+  'LaTeX' => 'v4.3.4',
   'Trace' => 'v4.2.7',
-  'Email' => 'v4.2.5',
-  'Markup' => 'v4.2.5',
+  'Email' => 'v4.3.4',
+  'Markup' => 'v4.3.4',
   // / A sixth from v4.2.6. Graph draws a graph written in Graphviz's DOT language as a picture.
-  'Graph' => 'v4.2.6',
+  'Graph' => 'v4.3.4',
   // / The second operation pipeline. It reads every file & changes none.
   'Identify' => 'v4.3.0',
   // / The third & fourth, from v4.1.6. The Archiver puts a selection of files into archives, & Scan scans the files a user asks it to.
@@ -145,13 +145,13 @@ $EngineAcceptedPipelines = array(
   // / The fifth, from v4.1.7. The Extractor puts every file an archive holds into the session beside it.
   'Extractor' => 'v4.2.1',
   // / The sixth & seventh, from v4.1.8. The Metadata pipeline makes a copy of a file without its metadata, & the PDF pipeline merges PDFs & splits them into pages.
-  'Metadata' => 'v4.2.1',
+  'Metadata' => 'v4.3.4',
   'PDF' => 'v4.2.1',
   // / Scanner pipelines. They declare no formats & are chosen by name.
   'ClamAV' => 'v4.3.1',
   // / The first pipeline of kind file. Operations that do not care what is in a file.
   'Files' => 'v4.1.8',
-  'ScanCore' => 'v4.3.1');
+  'ScanCore' => 'v4.3.4');
 
 // / The shared modules a pipeline may load & the exact version each must report.
 // / libreOffice.php serves the Document & OCR pipelines alike, so neither of them owns it.

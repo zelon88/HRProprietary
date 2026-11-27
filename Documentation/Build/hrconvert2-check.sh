@@ -291,6 +291,30 @@ check_pins() {
 }
 
 # / -----------------------------------------------------------------------------------
+# / CHECK. The contract sets every value strict contract mode requires, from v4.3.4.
+# / The names are read from strictContractNames() in engine.php, the one line it lists them on, as the Python reads
+# / them & as the Engine uses them. A value is set where a line of the contract begins by assigning it, unindented. It runs on
+# / every build, whatever --Engine Strict Contract-- says, because a released application ships that FALSE.
+# / The python tool says what this cannot see. The two must agree.
+check_strict() {
+  [ -f Resources/Engine/engine.php ] || return 0
+  names=$(grep -E '^[[:blank:]]*\$StrictContractNames[[:blank:]]*=[[:blank:]]*array\(' Resources/Engine/engine.php | head -1 | grep -oE "'[A-Za-z0-9_]+'" | tr -d "'")
+  contract='Resources/Contract/app-engine-config.php'
+  if [ -z "$names" ]; then
+    report 'STRICT' "Resources/Engine/engine.php lists no name in strictContractNames(), so no contract was held to the values strict contract mode requires"
+  elif [ ! -f "$contract" ]; then
+    report 'STRICT' "$contract is missing, so it sets none of the values strict contract mode requires"
+  else
+    for name in $names; do
+      if ! grep -qE "^\\\$$name[[:blank:]]*=([^=]|\$)" "$contract"; then
+        report 'STRICT' "$contract does not set \$$name, which strict contract mode requires & the Engine otherwise defaults"
+      fi
+    done
+  fi
+}
+
+
+# / -----------------------------------------------------------------------------------
 # / CHECK. Every error number raised is documented.
 # / Only a real entry in the catalog counts. A number appearing anywhere else in that file
 # / is a permission, a year or a size rather than a documented error.
@@ -681,7 +705,7 @@ check_owner() {
 # / first one seven times.
 
 # / Every check, in the order they run, keyed by the name --only accepts.
-CHECK_NAMES='syntax balance order duplicate pins errno guard contract kernel config caps purge exit owner stray logo'
+CHECK_NAMES='syntax balance order duplicate pins strict errno guard contract kernel config caps purge exit owner stray logo'
 
 describe() {
   case "$1" in
@@ -690,6 +714,7 @@ describe() {
     order)     printf 'nothing calls a component before it loads, one level deep' ;;
     duplicate) printf 'no function is defined twice' ;;
     pins)      printf 'every version pin matches the file it points at' ;;
+    strict)    printf 'the contract sets every value strict contract mode requires' ;;
     errno)     printf 'every error number raised is documented' ;;
     guard)     printf 'every component refuses to load directly' ;;
     contract)  printf 'the Engine never calls application code' ;;

@@ -8,7 +8,7 @@ so it cannot drift from either. Do not edit it by hand.
 
 ## What it declares
 
-- **Version** v4.3.1
+- **Version** v4.3.4
 - **Kind** scanner
 - **Family** ScanCore
 - **Entry point** scanWithScanCore
@@ -19,6 +19,9 @@ so it cannot drift from either. Do not edit it by hand.
 ## Dependencies
 
 - **Bubblewrap** (required, 0.4 or newer, LGPL-2.0). Isolates every conversion from the host & the network.
+- **Curl** (required, 7.0 or newer, curl). Fetches update packages & remote streams.
+- **Git** (optional, 2.0 or newer, GPL-2.0). Clones ScanCore's update repository, where ScanCore's UpdateMethod is git.
+- **PHP** (required, 8.0 or newer, PHP-3.01). Runs the application.
 - **ScanCore** (optional, 1.9 or newer, GPL-3.0). Scans every uploaded file. Written & distributed by this project.
 
 ## Approval

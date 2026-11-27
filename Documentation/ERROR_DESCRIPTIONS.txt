@@ -6691,6 +6691,34 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-31027, <SESSION_IDENTIFIER>: The Engine did not start, because $EngineStrictContract is TRUE & the application contract at Resources/Contract/app-engine-config.php does not set $<NAMES>.
+
+FILE
+  Resources/Engine/engine.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  --Engine Strict Contract-- is TRUE, & the application's contract does not set one or more of the six
+  values strict contract mode requires, from v4.3.4. They are $EngineApplicationName, $EngineEntryPoint,
+  $EngineManagedLocations, $EngineApplicationLayout, $EnginePinSources & $EngineSettingDefaults, & the
+  message names every one the contract leaves out. A value is set where a line of the contract begins
+  by assigning it, unindented, so one that is commented out, compared, indented or assigned inside a
+  condition is not.
+  The Engine does not start, so nothing runs on the default the Engine would have given it. The kernel
+  still answers -v & -h, refuses every other command & halts a web request with ERROR 28005.
+  Set each value in Resources/Contract/app-engine-config.php, as Example/Starter's contract does. Strict
+  mode is for developing an application. A released application sets --Engine Strict Contract-- to
+  FALSE, or leaves it unset, & the code checkers report the same six values on every build.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
   ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-32000, <SESSION_IDENTIFIER>: A configuration backup was requested but the source does not exist!
 
 FILE

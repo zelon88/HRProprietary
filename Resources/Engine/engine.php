@@ -13,7 +13,7 @@
 // / that carries it.
 // /
 // / File Information ...
-// / v4.3.3.
+// / v4.3.4.
 // / The Engine. It provides the environment an application runs in.
 // / The application pins it exactly via $RequiredEngineVersion.
 // / Error block 35000 through 35019 is reserved. 35000 is the direct load guard every component shares, the kernel's included.
@@ -44,7 +44,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, The
 
 // / -----------------------------------------------------------------------------------
 // / The version of this Engine. Read by the application WITHOUT executing this file.
-$EngineVersion = 'v4.3.3';
+$EngineVersion = 'v4.3.4';
 // / -----------------------------------------------------------------------------------
 
 
@@ -1124,7 +1124,7 @@ function getAcceptedEngineManifest() {
   global $EnableMemoryProtection;
   $AcceptedManifest = array();
   $AcceptedManifest = array(
-    'depends.php' => 'v4.2.4');
+    'depends.php' => 'v4.3.4');
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
   // / $AcceptedManifest is not purged, because it is the return value.
   purgeSensitiveMemory($EnableMemoryProtection);
@@ -2585,6 +2585,45 @@ function establishEngineSession() {
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
+// / A function to name the values strict contract mode requires an application's contract to set, from v4.3.4.
+// / Accepts nothing. Returns the names, without their dollar signs, in the order they are reported.
+// / Each is a value the Engine cannot default correctly for a real application. The name & the entry point name its units, its
+// / sandbox profiles, its startup key & the file its managers start, so two applications left on the defaults collide on one host.
+// / The managed locations, the layout & the pin sources are what -fp installs & holds, & the setting defaults are the title, the
+// / folders & the update source. The Starter sets all six, so the smallest application the Engine runs passes.
+// / The list is a function's rather than a setting's, so no contract can shorten it, & both code checkers read it from here, so
+// / the Engine & the checkers cannot disagree about it. Each name stays on the one line below for that reason.
+function strictContractNames() {
+  // / Set variables.
+  $StrictContractNames = array('EngineApplicationName', 'EngineEntryPoint', 'EngineManagedLocations', 'EngineApplicationLayout', 'EnginePinSources', 'EngineSettingDefaults');
+  return $StrictContractNames; }
+// / -----------------------------------------------------------------------------------
+
+// / -----------------------------------------------------------------------------------
+// / A function to say whether the application's contract sets every value strict contract mode requires, from v4.3.4.
+// / Accepts nothing. Returns whether it does & the names it does not set, in that order. Where $EngineStrictContract is not TRUE
+// / nothing is read, & the contract is complete with nothing unset.
+// / engineConfig.php gives most contract values a default before it loads the contract, so a value the contract never set is
+// / present by the time anything reads it, & nothing can be missing at that point. The contract's text is read instead, without
+// / executing it, as every version is read. A name is set where a line of the contract begins by assigning it, unindented, as every
+// / contract is written. A comment that mentions it, a comparison & an assignment that is indented or inside a condition do not set it.
+// / A contract that cannot be read sets nothing.
+function verifyStrictContract() {
+  // / Set variables.
+  global $EngineStrictContract, $EnableMemoryProtection;
+  $ContractIsComplete = TRUE;
+  $UnsetContractNames = array();
+  $contractText = $contractName = '';
+  if (isset($EngineStrictContract) && $EngineStrictContract === TRUE) {
+    $contractText = (string)@file_get_contents(contractPath('app-engine-config.php'));
+    foreach (strictContractNames() as $contractName) if (preg_match('/^\$'.$contractName.'[ \t]*=(?!=)/m', $contractText) !== 1) $UnsetContractNames[] = $contractName;
+    $ContractIsComplete = (count($UnsetContractNames) === 0); }
+  // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
+  purgeSensitiveMemory($EnableMemoryProtection, $contractText, $contractName);
+  return array($ContractIsComplete, $UnsetContractNames); }
+// / -----------------------------------------------------------------------------------
+
+// / -----------------------------------------------------------------------------------
 // / A function to verify & load the Environment Core, from v4.3.1.
 // / Accepts nothing. Returns whether it is loaded & why it is not, in that order.
 // / Its version is read first, without executing it, so a refusal is said in the Engine's words. The kernel's verifyCoreComponent()
@@ -2621,16 +2660,22 @@ function loadEnvironmentCore() {
 // / An Engine whose Environment Core was refused does not start, because nearly every step calls into it. The kernel then says the Engine
 // / is unavailable, answers -v & -h itself, refuses every other command & halts a web request with error 28005.
 // / Until v4.3.1 engine.php required its Environment Core as it was loaded, & a missing one ended even -v & -h with a PHP fatal error.
+// / Strict contract mode is asked first, from v4.3.4, & an Engine whose contract leaves out a value it requires does not start either,
+// / so nothing runs on a default the developer asked to be told about. ERROR 31027 names every value left out at once.
 function startEngine() {
   // / Set variables.
   global $EnableMemoryProtection;
-  $EngineIsStarted = $environmentIsLoaded = FALSE;
+  $EngineIsStarted = $environmentIsLoaded = $contractIsComplete = FALSE;
   $environmentNotice = '';
-  list ($environmentIsLoaded, $environmentNotice) = loadEnvironmentCore();
-  if ($environmentIsLoaded) $EngineIsStarted = startEngineSteps();
-  else warningEntry('The Engine did not start, because its Environment Core, Resources/Engine/Cores/environmentCore.php, was refused. '.$environmentNotice.' Put it back from the Engine\'s release.');
+  $unsetContractNames = array();
+  list ($contractIsComplete, $unsetContractNames) = verifyStrictContract();
+  if (!$contractIsComplete) errorEntry('The Engine did not start, because $EngineStrictContract is TRUE & the application contract at Resources/Contract/app-engine-config.php does not set $'.implode(', $', $unsetContractNames).'.', 31027, FALSE);
+  else {
+    list ($environmentIsLoaded, $environmentNotice) = loadEnvironmentCore();
+    if ($environmentIsLoaded) $EngineIsStarted = startEngineSteps();
+    else warningEntry('The Engine did not start, because its Environment Core, Resources/Engine/Cores/environmentCore.php, was refused. '.$environmentNotice.' Put it back from the Engine\'s release.'); }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $environmentIsLoaded, $environmentNotice);
+  purgeSensitiveMemory($EnableMemoryProtection, $environmentIsLoaded, $environmentNotice, $contractIsComplete, $unsetContractNames);
   return $EngineIsStarted; }
 // / -----------------------------------------------------------------------------------
 

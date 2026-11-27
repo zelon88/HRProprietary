@@ -25,6 +25,34 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 
 
 --------------------
+COMMIT 11/26/2026
+v4.3.4 - Strict contract mode works, & both code checkers hold every contract to it.
+
+-v4.3.4.
+-$EngineStrictContract set TRUE stops the Engine starting where the contract leaves out $EngineApplicationName, $EngineEntryPoint, $EngineManagedLocations, $EngineApplicationLayout, $EnginePinSources or $EngineSettingDefaults. New error 31027 names each one. -v & -h still answer.
+-The contract's text is read, because engineConfig.php defaults most values first. A value is set where a line begins by assigning it, unindented.
+-New strictContractNames() & verifyStrictContract() in engine.php.
+-New check strict in both code checkers reports the same six on every build, whatever the setting says. It reads the six from engine.php.
+-engine.php, engineConfig.php & the Dependency Core are v4.3.4, & every pin follows.
+-New test_contract-cli.php. test_starter-cli.php runs the Starter in strict contract mode, & with two values left out.
+
+--------------------
+COMMIT 11/25/2026
+v4.3.4 - Every program the Engine & its pipelines run is a declared dependency, the operating system's included.
+
+-v4.3.4.
+-New Type system is part of the operating system. It is checked & reported, & never installed, upgraded or removed.
+-New optional field Programs names the other programs an entry runs. An entry is present only where all are. The supply chain report gains a Programs Run column.
+-The Engine's half of the manifest is v4.3.4. It declares the shell, coreutils, findutils, util-linux, procps, e2fsprogs, systemd, five package managers, PHP's extension installer & Tar. Apache names apachectl or apache2ctl, & a2disconf.
+-Tar moved to the Engine's half, which unpacks updates with it. Git moved to the Example's, where ScanCore runs it.
+-The Example's half is v4.3.4. It declares Python 3, Perl, Grep, Xvfb & GXPS Utils, & Python 3.14's version source reads with curl rather than wget.
+-The Starter's half is v4.3.4, for a comment that named Git among the Engine's. Both examples pin their halves at v4.3.4.
+-Thirteen pipelines declare every dependency that runs on their behalf & are v4.3.4. The Example pins them.
+-The dependency report counts a problem as the verdict does. A required program with an unreadable version is no longer called missing.
+-The approvals tool is v4.3.4 & records Programs. Documentation/DEPENDENCY_APPROVALS.txt is written for the first time, & every record & pipeline README is refreshed. No answer changed.
+-New test_depends-cli.php.
+
+--------------------
 COMMIT 11/21/2026
 v4.3.3 - The kernel names the account running it without another program, & refuses one it cannot name.
 

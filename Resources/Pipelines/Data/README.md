@@ -8,7 +8,7 @@ so it cannot drift from either. Do not edit it by hand.
 
 ## What it declares
 
-- **Version** v4.2.5
+- **Version** v4.3.4
 - **Kind** conversion
 - **Family** Data
 - **Entry point** convertDataFiles
@@ -25,6 +25,7 @@ so it cannot drift from either. Do not edit it by hand.
 ## Dependencies
 
 - **Bubblewrap** (required, 0.4 or newer, LGPL-2.0). Isolates every conversion from the host & the network.
+- **Coreutils** (required, GPL-3.0). Removes & copies files, sets their owner & mode, bounds how long & how hard a command runs, & names the machine.
 - **Dasel** (optional, 3.11 or newer, MIT). Converts JSON, YAML, TOML, XML & CSV into one another.
 - **yq** (optional, 4.50 or newer, MIT). Writes the XML the Data pipeline makes, which Dasel cannot.
 

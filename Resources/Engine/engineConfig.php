@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v4.3.1.
+// / v4.3.4.
 // / This file configures the Engine for the application that bundles it.
 // /
 // / This file is NOT the administrator's configuration & is not edited by a user.
@@ -50,7 +50,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, The
 // / The version of this configuration. Matched as a MINIMUM by the Engine, the same way
 // / an application matches its own configuration. A newer file carrying every required
 // / setting is fine, because a setting this Engine does not know is simply not read.
-$EngineConfigVersion = 'v4.3.1';
+$EngineConfigVersion = 'v4.3.4';
 // / -----------------------------------------------------------------------------------
 
 
@@ -539,13 +539,20 @@ $EngineDispatchDirection = 'requests-upward';
 
 
 // /  --Engine Strict Contract--
-// /   Refuses to load when the application has not supplied every value the contract
-// /   requires, instead of falling back to a default for the ones that are missing.
-// /   Set this to TRUE while developing an application against the Engine. A missing
-// /   contract value is a mistake in the application & is worth failing loudly for.
+// /   Refuses to start the Engine when the application's contract does not set every value
+// /   strict contract mode requires, instead of running on the Engine's default for one.
+// /   The values are $EngineApplicationName, $EngineEntryPoint, $EngineManagedLocations,
+// /   $EngineApplicationLayout, $EnginePinSources & $EngineSettingDefaults, as
+// /   strictContractNames() in engine.php lists them, from v4.3.4. A value is set where a line
+// /   of the contract begins by assigning it, unindented. ERROR 31027 names every one left out,
+// /   & -v & -h are still answered. Until v4.3.4 nothing read this, & nothing could be missing,
+// /   because this file gives most contract values a default before the contract is loaded.
+// /   Set this to TRUE in the application's contract while developing it against the Engine.
+// /   A missing contract value is a mistake in the application & is worth failing loudly for.
 // /   Set this to FALSE on anything shipped. A released application should degrade rather
 // /   than refuse, & every Engine read of a contract value carries a local fallback that
-// /   configuration cannot overwrite.
+// /   configuration cannot overwrite. Both code checkers report a contract that leaves one of
+// /   these values out, on every build & whatever this says.
 // /   Valid options are TRUE or FALSE.
 // /   Default is FALSE.
 $EngineStrictContract = FALSE;

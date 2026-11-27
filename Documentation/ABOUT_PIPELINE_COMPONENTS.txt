@@ -230,7 +230,10 @@ Every administrator facing setting lives in config.php & is owned by Setup Core.
                          line has to say so. Enforced when a pipeline is loaded.
   $PipelineDependencies  Array of names from the dependency manifest. Optional. What the
                          pipeline shells out to. --pipeline --check-depends reports any name the
-                         manifest does not have.
+                         manifest does not have. From v4.3.4 it names everything that runs on
+                         the pipeline's behalf, what a shared module it loads, an Engine function
+                         it calls & a bundled program it starts run included, the parts of the
+                         operating system among them. See Documentation/ABOUT_DEPENDENCIES.txt.
   $PipelineRequiredDependencies  Array of names from the dependency manifest. Optional, from v4.2.1.
                          What the pipeline cannot run without. An inner array names tools any one
                          of which will do, as array(array('7-Zip', 'Zip', 'Tar')). A pipeline is

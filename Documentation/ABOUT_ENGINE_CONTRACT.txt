@@ -472,7 +472,24 @@ is what lets an Engine be newer than the application that bundles it without eit
 knowing.
 
 --Engine Strict Contract-- in the Engine configuration inverts this while developing. Set it
-TRUE & a missing contract value refuses to load rather than falling back. Ship it FALSE.
+TRUE, in the application's own contract, & an Engine whose contract does not set a value it
+cannot default correctly does not start, rather than running on its default. Ship it FALSE.
+
+STRICT CONTRACT MODE REQUIRES SIX VALUES, FROM v4.3.4.
+  $EngineApplicationName     It names the units, the sandbox profiles & the startup key.
+  $EngineEntryPoint          It is the file the managers & the listener start.
+  $EngineManagedLocations    Every location -fp creates, owns & holds.
+  $EngineApplicationLayout   What the installer copies.
+  $EnginePinSources          Where --build --pins reads each of the application's pins.
+  $EngineSettingDefaults     The title, the folders & the update source.
+Two applications left on the default name collide on one host, because every unit & profile is
+named from it. strictContractNames() in engine.php lists the six, so no contract can shorten the
+list. A value is set where a line of the contract begins by assigning it, unindented. The text
+is read, without executing it, because engineConfig.php gives most of these a default before
+the contract is loaded, & so nothing is missing by the time anything reads one. Until v4.3.4
+strict mode was documented here & nothing read it. ERROR 31027 names every value left out at
+once, & the kernel still answers -v & -h. Both code checkers report a contract that leaves one
+out, on every build & whatever --Engine Strict Contract-- says, under the check named strict.
 
 THE REPAIR IS THE ENGINE'S, FROM v4.2.4.
 -fp, --setup & an Environment Manager pass all run repairInstallation(), which was HRConvert2's

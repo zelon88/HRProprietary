@@ -30,7 +30,7 @@ Every file here is from the HRConvert2 v4.3.0 release tree but those Documentati
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
   Resources/Kernel/              The kernel, v4.3.3. Copied into every application unchanged.
-  Resources/Engine/              The Engine, v4.3.3. engine.php, engineConfig.php, the Engine's half
+  Resources/Engine/              The Engine, v4.3.4. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
                                  Sandbox/, the passwd, group & machine-id a sandbox shows, & UI/, the
@@ -69,7 +69,7 @@ order to do it in.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --This Kit's Engine--
 
-THIS ENGINE IS CANON, v4.3.3, & IT RECONCILES BOTH APPLICATIONS' COPIES.
+THIS ENGINE IS CANON, v4.3.4, & IT RECONCILES BOTH APPLICATIONS' COPIES.
 Every application carries its own copy of the Engine, & each may change its copy & record the change
 in its own reconciliation file. The Engine's maintainer merges the copies into one Engine by hand.
 This one is the v4.2.4 kit's Engine with HRConvert2's changes to its v4.3.0, which
@@ -77,6 +77,8 @@ ENGINE_RECONCILIATION_HRCONVERT2.txt records, & HRProtect's to its v0.0.7, which
 ENGINE_RECONCILIATION_HRPROTECT.txt records. ENGINE_CHANGELOG.txt says what v4.3.1 made of them.
 v4.3.2 changed the Setup Core's installer, let an application accept no pipeline, & added the Starter.
 v4.3.3 names the account running the kernel without posix or another program, & refuses one it cannot.
+v4.3.4 declares every program the Engine runs, the operating system's included, as Type system, &
+strict contract mode stops an Engine whose contract leaves out a value the Engine cannot default.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
@@ -85,11 +87,13 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         status, & a file the kernel opens is never handed to a command.
                                         From v4.3.3 identifyRunningAccount() names the account running
                                         it, by ID & without another program, & 28010 halts one it cannot.
-  The Engine                 v4.3.3     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
+  The Engine                 v4.3.4     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
                                         From v4.3.3 a sweep that cannot identify its account sweeps
-                                        nothing, & every curl it runs starts with -q.
+                                        nothing, & every curl it runs starts with -q. From v4.3.4 strict
+                                        contract mode stops it starting, with 31027, where the contract
+                                        leaves out one of the six values that mode requires.
   The Setup Core             v4.3.3     HRConvert2's repair of a displayed section, & HRProtect's
                                         timers & the folders an application declares. From v4.3.2 -fp
                                         removes the installation it replaces only once the new one is
@@ -99,9 +103,11 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
   The Workflow Core          v4.3.1     HRProtect's printing of text nobody vetted.
   The Event Core             v4.3.1     HRProtect's, & the Engine's from here. It keeps the record of
                                         what an application did & found.
-  The Dependency Core        v4.3.3     A Fallback may fetch a release binary, & a program that cannot
+  The Dependency Core        v4.3.4     A Fallback may fetch a release binary, & a program that cannot
                                         say its version is given its own copy. From v4.3.3 it asks the
-                                        kernel who is running, & not id.
+                                        kernel who is running, & not id. From v4.3.4 it knows Type
+                                        system & Programs, & its report counts a problem as its verdict
+                                        does.
   The Environment Core       v4.3.3     Pinned by the Engine, which does not start without it. Its copies
                                         of three kernel functions, which never loaded, are gone, & it
                                         builds no protection page of its own. From v4.3.3 it reads the
@@ -111,12 +117,15 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         is no failure.
   Every other Core           As the v4.2.4 kit's. Authentication v4.2.3, Email v4.2.0.
   Every manager              As the v4.2.4 kit's.
-  engineConfig.php           v4.3.1. $EngineTimerProvider & $EngineProtectionLogo are new, & five
-                             gates nothing read are gone.
+  engineConfig.php           v4.3.4. --Engine Strict Contract-- is read, & names the six values it
+                             requires. v4.3.1 added $EngineTimerProvider & $EngineProtectionLogo, &
+                             removed five gates nothing read.
   The Engine's settings      config-template.php v4.3.1. --Record Events-- moved into it from
                              HRProtect's half. v4.2.7 changed only the comments on --Require Sandbox--
                              & --Require Sandbox On Docker--.
-  The Engine's manifest      As the v4.2.4 kit's, v4.2.4.
+  The Engine's manifest      v4.3.4. Every program the Engine runs, the shell, coreutils, findutils,
+                             util-linux, procps, e2fsprogs, systemd, the package managers & tar
+                             among them. Git is the application's, where ScanCore is.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -245,7 +254,7 @@ declares its version, its kind, its entry point, its subsystem, its shared modul
 block of error numbers that belongs to it. Documentation/ABOUT_PIPELINE_COMPONENTS.txt says what each
 declaration means.
 
-ClamAV & ScanCore are v4.3.1, as HRProtect mended them. ClamAV returns a verdict for every path, &
+ClamAV is v4.3.1 & ScanCore v4.3.4, as HRProtect mended them. ClamAV returns a verdict for every path, &
 both read what they need through applicationSetting(), so an application maps ScannerScratchFolder,
 ScanCoreMemoryLimit, ScanCoreChunkSize, ScanCoreVerbose & ScanCoreDebug in $EngineSettingNames, as
 the Example's contract does. Quarantine is HRProtect's, v4.3.1. It is handed its folder, names no
@@ -253,6 +262,9 @@ application & runs from the command line alone.
 
 Every Engine function a pipeline calls is in this kit's Engine. Every folder is the one HRConvert2
 v4.3.0 ships on it & was tested on it, but for those three, which HRProtect v0.0.7 ships & tested.
+Thirteen are v4.3.4 because each now declares every dependency that runs on its behalf, which is
+all that changed in them: Data, Document, Email, Graph, LaTeX, Markup, Metadata, Model, OCR, Scad,
+ScanCore, Stream & SVG. Each folder's DEPENDENCY_APPROVALS.txt & README.md were written again from it.
 
 An application adopts a pipeline in seven steps.
 
@@ -264,7 +276,8 @@ An application adopts a pipeline in seven steps.
      module & its $SharedModuleVersion in $EngineAcceptedSharedModules. A folder the contract does not
      name is never loaded.
   3. Declare its tools. Each name in $PipelineDependencies is an entry in Resources/Contract/depends.php,
-     under the subsystem $PipelineSubsystem names. Example/HRConvert2's depends.php holds every entry.
+     under the subsystem $PipelineSubsystem names, or in the Engine's half, which holds the parts of the
+     operating system a pipeline runs, from v4.3.4. Example/HRConvert2's depends.php holds every other entry.
      An entry built by a script is adopted with the script. 7-Zip's, FFMPEG's & FFprobe's,
      ImageMagick's & Python's are in Example/HRConvert2/Documentation/Build, where ffmpeg-build.sh
      runs ffmpeg-build2.sh beside it. Dasel's, yq's, Pandoc's & Resvg's run
@@ -406,7 +419,14 @@ all three from here & pins each at v4.3.2, the Engine's by hand.
 v4.3.3 changed the kernel, engine.php & the Setup, Dependency & Environment Cores. An application on
 v4.3.2 takes Resources/Kernel & Resources/Engine whole, & pins the kernel, the Engine & the Setup &
 Dependency Cores at v4.3.3, the kernel's & the Engine's by hand. -fp writes each loader again.
-An application adopts v4.3.3 by taking Resources/Kernel & Resources/Engine whole & pinning what they
+v4.3.4 changed engine.php, engineConfig.php, the Dependency Core & the Engine's half of the manifest.
+An application on v4.3.3 takes Resources/Engine whole, & pins the Engine & the Dependency Core at
+v4.3.4, the Engine's by hand. Tar is the Engine's & Git is not, so an application removes Tar from its
+own half, & one that ships ScanCore adds Git to it, as the Example's does. Thirteen pipelines are
+v4.3.4, & an application that adopted one takes its folder & raises its pin.
+Documentation/DEPENDENCY_APPROVALS.txt is new, & records what the Engine's half declares. A contract
+sets the six values strict contract mode requires, which both code checkers now report on every build.
+An application adopts v4.3.4 by taking Resources/Kernel & Resources/Engine whole & pinning what they
 report. One that runs the scanners maps their five settings & pins them at v4.3.1, as the Example's
 contract does. Every application pins the Event Core at v4.3.1 & gives EventLoc the root-only role,
 as the Example does. The Engine's half of the template gained --Record Events--, so
