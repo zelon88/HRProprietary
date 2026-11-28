@@ -4161,6 +4161,8 @@ WARNINGS ABOUT SCANNING FILES FOR A USER
       & names it in its result. A file also found infected or suspicious is named only as that. A file ScanCore cannot read at all it
       refuses before it scans, & that is the first warning above, that it could not scan the file. Nothing needs to change unless
       every file is named so, which can mean the PHP zlib extension is missing, without which ScanCore reads no compressed member.
+      From v5.0.1 ScanCore v2.0.0 writes Incomplete for a file it could not open or inspect as well, & error 640 for one it could
+      not finish inspecting, & PHP Zlib is declared, so -v names it where it is missing.
     WARNING!!! A scan was asked to write a report under a name that is not a plain text file's name, so it was written as <FILE_NAME>.
       From v4.1.6. The report is always a txt file, & a name for it that is not one is replaced rather than trusted.
       The core names every report User_Consolidated_Virus_Scan_Report.txt, so this means something other than the core

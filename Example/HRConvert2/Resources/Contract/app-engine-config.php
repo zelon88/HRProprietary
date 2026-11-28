@@ -151,7 +151,7 @@ $EngineAcceptedPipelines = array(
   'ClamAV' => 'v4.3.1',
   // / The first pipeline of kind file. Operations that do not care what is in a file.
   'Files' => 'v4.1.8',
-  'ScanCore' => 'v5.0.0');
+  'ScanCore' => 'v5.0.1');
 
 // / The shared modules a pipeline may load & the exact version each must report.
 // / libreOffice.php serves the Document & OCR pipelines alike, so neither of them owns it.

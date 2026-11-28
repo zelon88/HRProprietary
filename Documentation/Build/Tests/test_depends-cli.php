@@ -98,10 +98,11 @@ function entryRunning($manifest, $programName) {
 
 // Gives the program each command written into a block of PHP code starts, by the first word of a command string it hands to exec,
 // shell_exec, proc_open, popen, system, passthru, sandboxCommand or limitCommand, or assigns to a variable whose name ends in Command or Prefix.
+// ScanCore's runShellCommand() is one of them from v5.0.1, because ScanCore v2.0.0 starts every command it runs through it.
 // An assignment of an environment variable before the program is passed over, as the shell passes over it.
 function programsWrittenInto($phpText) {
   $programs = array();
-  preg_match_all('/(?:\b(?:exec|shell_exec|proc_open|popen|system|passthru|sandboxCommand|limitCommand)\(\s*|\$[A-Za-z]*(?:Command|Prefix)\s*\.?=\s*)([\'"])((?:[A-Z_]+=\S*\s+)*)([a-z0-9\/][a-z0-9._+\/-]*)(?=[\s\'"])/', $phpText, $found, PREG_SET_ORDER);
+  preg_match_all('/(?:\b(?:exec|shell_exec|proc_open|popen|system|passthru|sandboxCommand|limitCommand|runShellCommand)\(\s*|\$[A-Za-z]*(?:Command|Prefix)\s*\.?=\s*)([\'"])((?:[A-Z_]+=\S*\s+)*)([a-z0-9\/][a-z0-9._+\/-]*)(?=[\s\'"])/', $phpText, $found, PREG_SET_ORDER);
   foreach ($found as $match) $programs[] = basename($match[3]);
   return array_values(array_unique($programs)); }
 

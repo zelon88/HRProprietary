@@ -224,7 +224,7 @@ function applicationArgumentHandler($cliCommand, $appTarget, $appSecondTarget) {
 // / by hand, with the version each file declares.
 // / The name this application goes by until config.php names it. The kernel labels whatever it reports with it before config.php is read.
 $DefaultApplicationName = 'Starter';
-$RequiredKernelVersion = 'v4.3.3';
+$RequiredKernelVersion = 'v5.0.1';
 $KernelFile = dirname(__FILE__).DIRECTORY_SEPARATOR.'Resources'.DIRECTORY_SEPARATOR.'Kernel'.DIRECTORY_SEPARATOR.'kernel.php';
 $KernelVersionMatch = array();
 if (!is_readable($KernelFile)) {

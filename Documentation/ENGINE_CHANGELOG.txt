@@ -26,6 +26,23 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 
 --------------------
 COMMIT 11/27/2026
+v5.0.1 - Quality pass. ScanCore v2.0.0 is bundled, a model's own defaults are checked, & a kernel comment is corrected.
+
+-v5.0.1.
+-ScanCore v2.0.0, as tagged on GitHub, is bundled at Resources/Pipelines/ScanCore/ScanCore. v1.9's Logs folder is gone, because v2.0.0 makes its own.
+-ScanCore's files carry no executable bit, as tagged. Seven of v1.9's carried one here.
+-The ScanCore pipeline is v5.0.1 & names PHP Zlib, which ScanCore reads compressed members & png chunks with. Its code is unchanged.
+-The Example's half of the manifest is v5.0.1. ScanCore's minimum is 2.0, & PHP Zlib is new & not required. The Example pins both.
+-The kernel is v5.0.1. A comment said each core has a folder of its own under Resources, as ScanCore had. Both examples pin it.
+-Both code checkers are v5.0.1. The config check holds every default a configuration model gives itself to its template's value.
+-The Python checker's header names ScanCore's own consistency check & behaviour test.
+-contained.sh opens its /tmp to every account, as a real one is, so ScanCore's own test runs inside it.
+-test_depends-cli.php knows runShellCommand(), which ScanCore v2.0.0 starts every command it runs through. test_starter-cli.php expects the kernel at v5.0.1.
+-The Scan & ScanCore pipelines' approval records & README.md files are written again from the manifest. PHP Zlib is a first approval in each.
+-The documents name ScanCore v2.0.0 where they named v1.9 as the one bundled.
+
+--------------------
+COMMIT 11/27/2026
 v5.0.0 - Canon's own fixes. A user scope's command runs, a threshold of 0 keeps files forever, the library obeys the time limit, & ScanCore lives in its pipeline's folder.
 
 -v5.0.0.

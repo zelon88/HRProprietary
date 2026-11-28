@@ -38,6 +38,8 @@ WHAT IS HERE.
                                      lifts real functions out of the tree under test.
   contained.sh                       Runs a command in bubblewrap, with everything this machine has mounted bound read only,
                                      two scratch filesystems in memory & no network. Root inside, because what is tested is root's.
+                                     From v5.0.1 its /tmp is open to every account, as a real one is, so ScanCore's own test,
+                                     which scans as nobody, runs inside it too.
   contained-install.sh               contained.sh with an installation's folders in memory as well, /DATA & /var/www/html, for
                                      a test that installs & runs a whole application. Both folders must exist on this machine,
                                      & an empty one is enough. Nothing is ever written to either.
@@ -98,7 +100,7 @@ the Engine's own, from v5.0.0.
 
 WHAT HAS BEEN RUN.
 
-Each has been run from the root of the Example, assembled from the v5.0.0 kit, inside contained.sh, with PHP 8.3.6.
+Each has been run from the root of the Example, assembled from the v5.0.1 kit, inside contained.sh, with PHP 8.3.6.
 
   test_events-cli.php                440 checks, every one passed.
   test_events_load-cli.php           27 checks, every one passed. Four planted faults in engine.php, each failed it.
@@ -111,7 +113,9 @@ Each has been run from the root of the Example, assembled from the v5.0.0 kit, i
                                      survived HRProtect's checks, & its section 21 holds what kills each.
   test_starter-cli.php               34 checks, every one passed, from the Starter's assembly inside contained-install.sh.
                                      Three planted faults, two in the Engine & one in the Starter, each failed it. Five more
-                                     in strict contract mode, from v4.3.4, each failed it.
+                                     in strict contract mode, from v4.3.4, each failed it. Its first run at v5.0.1 found
+                                     ScanCore v2.0.0's files writable by root's group, as GitHub's tarball of the tag holds
+                                     them, & root refused the copy with 28008 until each was given the mode the rest have.
   test_identity-cli.php              50 checks, every one passed, from the Example's assembly & from the Starter's. Twenty
                                      planted faults in the kernel, engine.php & the Setup, Dependency & Environment Cores, each
                                      failed it. Its Part 9, repeated by hand on v4.3.2, found root without posix running a tree
@@ -122,7 +126,9 @@ Each has been run from the root of the Example, assembled from the v5.0.0 kit, i
                                      pipeline running xpstopdf, which nothing declared. From v5.0.0 two more, the ScanCore
                                      pipeline & the manifest each looking where ScanCore was, each failed it, & its first run
                                      at v5.0.0 found Identify starting its command with exec, which the Shell's entry did not
-                                     name among its builtins.
+                                     name among its builtins. From v5.0.1 four more, ScanCore's pipeline leaving out Git &
+                                     then Curl, the manifest losing PHP Zlib, & the suite not knowing runShellCommand(), each
+                                     failed it. The last is how ScanCore v2.0.0 first failed it.
   test_contract-cli.php              34 checks, every one passed, from the Example's assembly & from the Starter's. Nineteen
                                      planted faults, ten in engine.php & nine in the two code checkers, each failed it.
   test_pages-cli.php                 54 checks, every one passed, from the Example's assembly & from the Starter's.
@@ -132,6 +138,10 @@ Each has been run from the root of the Example, assembled from the v5.0.0 kit, i
                                      planted faults in engine.php, the Resource Manager, the LibreOffice module & the OCR &
                                      Identify pipelines, each failed it. The first, a user scope's variables written after
                                      timeout, is the fault HRConvert2's copy carries, & it failed with 127.
+
+ScanCore's own scancore-check-cli.php & scancore-test-cli.php have been run from its folder in the Example's assembly,
+inside contained.sh, from v5.0.1. Every check passed, & all 98 cases. With /tmp writable by root alone, as contained.sh left it
+until v5.0.1, the test could not make its scratch folder & stopped.
 
 Run anywhere but inside contained.sh, each stops before it runs anything, & says why.
 

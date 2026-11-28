@@ -12,7 +12,7 @@
 # / on a server for users of any web browser without authentication.
 # /
 # / File Information ...
-# / v5.0.0.
+# / v5.0.1.
 # / This file is a SECOND OPINION on the source & is not the authoritative one.
 # / hrconvert2-check.py is authoritative. This exists so two implementations written in
 # / two languages can be asked the same question, & so a disagreement between them is a
@@ -628,6 +628,9 @@ check_logo() {
 # / each disagreement matters. A model is read as one entry per line beginning with its name in quotes.
 # / A default the contract gives must name one of the Engine's settings, because no other is given one.
 # / The defaults are read as one entry per line indented by two spaces, as the contract writes them.
+# / From v5.0.1 a default a model gives a setting itself is its template's value, with whitespace & comments
+# / outside a string left out of the comparison. A template value ends at the first line ending in a semicolon,
+# / as collectConfigModel() reads it. The python tool says why a stale default shows nowhere else.
 check_config() {
   for half in 'Resources/Engine/config-template.php|Resources/Engine/engine.php|engineConfigModel' "Resources/Contract/config-template.php|$ENTRY|$MODEL"; do
     template=${half%%|*}; rest=${half#*|}; source=${rest%%|*}; model=${rest#*|}
@@ -651,6 +654,47 @@ check_config() {
     done
     comm -13 "$WORKDIR/template.names" "$WORKDIR/model.names" | while IFS= read -r name; do
       report 'CONFIG' "\$$name is in $model() & not in $template, so a repair has no default to write for it"
+    done
+    awk -v want="$model" -v template="$template" -v marker="'Default' => '" '
+      function squeeze(text,   kept, quote, position, size, character, closing) {
+        kept = ""; quote = ""; size = length(text)
+        for (position = 1; position <= size; position++) {
+          character = substr(text, position, 1)
+          if (quote != "") {
+            kept = kept character
+            if (character == "\\" && position < size) { position++; kept = kept substr(text, position, 1) }
+            else if (character == quote) quote = ""
+            continue }
+          if (character == "\047" || character == "\"") { quote = character; kept = kept character; continue }
+          if (substr(text, position, 2) == "//" || character == "#") {
+            closing = index(substr(text, position), "\n"); if (closing == 0) break; position += closing - 1; continue }
+          if (substr(text, position, 2) == "/*") {
+            closing = index(substr(text, position + 2), "*/"); if (closing == 0) break; position += closing + 2; continue }
+          if (character !~ /[[:space:]]/) kept = kept character }
+        return kept }
+      function unquote(text, start,   decoded, position, character, following) {
+        decoded = ""
+        for (position = start; position <= length(text); position++) {
+          character = substr(text, position, 1)
+          if (character == "\\") {
+            following = substr(text, position + 1, 1)
+            if (following == "\\" || following == "\047") { decoded = decoded following; position++; continue } }
+          else if (character == "\047") return decoded
+          decoded = decoded character }
+        return decoded }
+      FILENAME == template {
+        if (name == "" && match($0, /^\$[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=/)) {
+          name = substr($0, 2, RLENGTH - 1); sub(/[[:space:]]*=$/, "", name); value = substr($0, RLENGTH + 1) }
+        else if (name != "") value = value "\n" $0
+        if (name != "" && value ~ /;[[:space:]]*$/) { sub(/;[[:space:]]*$/, "", value); held[name] = value; name = "" }
+        next }
+      $0 ~ "^function " want "\\(" { inside = 1 }
+      inside == 1 && /^  return / { inside = 0 }
+      inside == 1 && match($0, /^[[:space:]]*\047[A-Za-z_][A-Za-z0-9_]*\047 => array\(\047Type\047/) && index($0, marker) > 0 {
+        setting = substr($0, RSTART, RLENGTH); sub(/^[[:space:]]*\047/, "", setting); sub(/\047.*/, "", setting)
+        if ((setting in held) && squeeze(unquote($0, index($0, marker) + length(marker))) != squeeze(held[setting])) print setting }' \
+      "$template" "$source" | sort -u | while IFS= read -r name; do
+      report 'CONFIG' "\$$name has a default in $model() that is not its value in $template, so a repair made while the template cannot be read writes another. Make the two the same"
     done
     cat "$WORKDIR/template.names" >> "$WORKDIR/held.names"
     [ "$model" = 'engineConfigModel' ] && cp "$WORKDIR/template.names" "$WORKDIR/engine.names"

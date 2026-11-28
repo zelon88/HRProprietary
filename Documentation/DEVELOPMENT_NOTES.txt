@@ -634,7 +634,29 @@ ScanCore refuses a path it cannot read before it scans, & exits 1, which is no v
 is reported as not scanned at all. Once a scan has begun it logs error 610 for a file it could not open
 & 600 for one whose read failed partway, writes Incomplete for neither & goes on. HRConvert2 reads
 both as Incomplete, because each would otherwise have been called clean.
-The minimum ScanCore is 1.9, so a copy an older ScanCore replaced is reported rather than trusted.
+The minimum ScanCore was 1.9, & is 2.0 from v5.0.1, so a copy an older ScanCore replaced is reported
+rather than trusted.
+
+SCANCORE v2.0.0 IS BUNDLED AS IT IS TAGGED. v5.0.1.
+ScanCore tagged v2.0.0 on GitHub, the first tag since v1.0, & its folder in the ScanCore pipeline is
+that tag's tree. The drop-in handed over held only what changed, so the tag's LICENSE & its definitions
+file, which is the one v1.9 was bundled with byte for byte, come from the tag. v1.9's Logs folder is
+gone, because v2.0.0 makes its report folder on first write. v2.0.0 holds still what a caller reads,
+in its Documentation/ABOUT_REPORTS.txt, & the pipeline already read a report its way, so the pipeline's
+code is unchanged. A file it cannot open or inspect now draws an Incomplete line, which the pipeline
+already read as incomplete, as it reads errors 600 & 610. It names zlib among what it needs, so PHP Zlib
+is declared. Its folders show its own protection pages, which canon replaced with the Engine's at
+v4.3.1, when the copy then bundled had a malformed meta tag. The folder is ScanCore's release as
+published, its pages are well formed, & its updater installs them again, so they stay. It carries a
+consistency check & a behaviour test of its own, which pass here, contained, with 98 cases. The test
+scans as nobody & makes its folder in /tmp, so contained.sh opens its /tmp to every account, as a real
+one is. How its code is written is still this project's linters' to check, because ScanCore has no
+linter of its own.
+It stays bundled rather than fetched at install time, as decided at v5.0.0. A tagged release is now
+there to pin to, & its updater still installs over its own folder.
+The copy of v1.9 that the move at v5.0.0 nested inside the folder is removed with git rm, & is not
+named in $EngineRetiredPaths. ScanCore downloads an update of itself into a folder of that name, & -fp
+would otherwise remove a folder another program owns, perhaps while it was in use.
 
 A SCANCORE LINE IS READ BY ITS EARLIEST WORD, BEFORE ITS PATH. v4.2.3.
 A line was a detection wherever it held Infected:, & ScanCore names a member of an archive as the
@@ -2058,6 +2080,14 @@ start a unit, & a failed stop was rotated past.
 THE MODEL KNOWS EVERY SETTING A REPAIR MAY ADD.
 The Environment Manager settings were added to config.php alone at first, & --config --repair then
 reported that it would add nothing while the file was demonstrably short of them.
+
+A MODEL'S OWN DEFAULT IS ITS TEMPLATE'S VALUE. v5.0.1.
+collectConfigModel() writes each template's values over the defaults a model gives itself, so a
+model's own default is written only when its template cannot be read. A stale one shows nowhere
+else, & the Engine's for --Maximum Per Conversion Resources-- was found without Scan by reading it at
+v5.0.0. Both code checkers hold every one to its template from v5.0.1. Whitespace & comments outside a
+string do not decide a value, so they are not compared, & a difference inside a string is. The fifty
+three defaults the Example's two models hold all matched when the check was written.
 
 AN OUTPUT WHOSE NAME IS TAKEN IS GIVEN THE NEXT FREE ONE.
 Until v4.1.0 verifyFile() deleted the file holding the name, except for a document, an archive or

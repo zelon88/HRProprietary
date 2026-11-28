@@ -107,6 +107,7 @@ which is not known to be clean. runVirusScan() returns them as its fifth value, 
 it knows & no more than 100 lines of 2000 bytes each, so a scanner returning three values still works.
 ScanCore returns them, & Scan writes their lines into the user's report. ClamAV returns none.
 From v4.2.3 ScanCore v1.9 is bundled, & its Incomplete lines & its errors 600 & 610 make a file incomplete.
+From v5.0.1 ScanCore v2.0.0 is bundled, which holds what a caller reads still from one release to the next.
 Both kinds are verified, pinned, ordered & loaded identically. ONLY DISPATCH DIFFERS.
 
 A SHARED MODULE is a file two or more pipelines both need & neither can own. It is not a

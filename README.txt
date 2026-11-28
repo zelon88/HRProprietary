@@ -29,7 +29,7 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 Every file here is from the HRConvert2 v4.3.0 release tree but those Documentation/ENGINE_CHANGELOG.txt
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
-  Resources/Kernel/              The kernel, v4.3.3. Copied into every application unchanged.
+  Resources/Kernel/              The kernel, v5.0.1. Copied into every application unchanged.
   Resources/Engine/              The Engine, v5.0.0. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
@@ -40,7 +40,8 @@ names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an appli
                                  mended them, HRProtect's Quarantine, & the shared modules they load.
                                  Copied into an application's Resources/Pipelines a folder at a time.
                                  The ScanCore pipeline's folder holds ScanCore/, the ScanCore program it
-                                 runs, v1.9, from v5.0.0, which was Resources/ScanCore until then.
+                                 runs, from v5.0.0, which was Resources/ScanCore until then. It is
+                                 ScanCore v2.0.0, as tagged on GitHub, from v5.0.1.
                                  See --The Pipeline Library--.
   Example/HRConvert2/            HRConvert2's entry point, version file, contract & bootstrap script,
                                  & the build scripts its manifest names. The worked example. Read it,
@@ -83,14 +84,17 @@ v5.0.0 takes HRConvert2's changes to its v4.3.5 & HRCloud3's to its v1.0.0, whic
 ENGINE_RECONCILIATION_HRCONVERT2.txt & ENGINE_RECONCILIATION_HRCLOUD3.txt record. Every command has a
 time limit, the Page & Storage Cores are the Engine's, & a user changes their own password & address.
 The library keeps its own timeouts & retry rule until it is reconciled with HRConvert2's pipelines.
+v5.0.1 changes no part of the Engine. It bundles ScanCore v2.0.0, corrects a comment in the kernel, &
+has both code checkers hold the defaults a configuration model keeps to its templates.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
-  The kernel                 v4.3.3     HRProtect's sanitizePath(), printableText() &
+  The kernel                 v5.0.1     HRProtect's sanitizePath(), printableText() &
                                         enterFolderWithoutFollowing(). An --app handler sets the exit
                                         status, & a file the kernel opens is never handed to a command.
                                         From v4.3.3 identifyRunningAccount() names the account running
                                         it, by ID & without another program, & 28010 halts one it cannot.
+                                        v5.0.1 corrects a comment, & changes nothing it does.
   The Engine                 v5.0.0     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
@@ -286,7 +290,7 @@ declares its version, its kind, its entry point, its subsystem, its shared modul
 block of error numbers that belongs to it. Documentation/ABOUT_PIPELINE_COMPONENTS.txt says what each
 declaration means.
 
-ClamAV is v4.3.1 & ScanCore v5.0.0, as HRProtect mended them. ClamAV returns a verdict for every path, &
+ClamAV is v4.3.1 & ScanCore v5.0.1, as HRProtect mended them. ClamAV returns a verdict for every path, &
 both read what they need through applicationSetting(), so an application maps ScannerScratchFolder,
 ScanCoreMemoryLimit, ScanCoreChunkSize, ScanCoreVerbose & ScanCoreDebug in $EngineSettingNames, as
 the Example's contract does. Quarantine is HRProtect's, v4.3.1. It is handed its folder, names no
@@ -297,7 +301,9 @@ v4.3.0 ships on it & was tested on it, but for those three, which HRProtect v0.0
 Thirteen are v4.3.4 because each now declares every dependency that runs on its behalf, which is
 all that changed in them: Data, Document, Email, Graph, LaTeX, Markup, Metadata, Model, OCR, Scad,
 ScanCore, Stream & SVG. Each folder's DEPENDENCY_APPROVALS.txt & README.md were written again from it.
-ScanCore is v5.0.0 because the ScanCore program moved into its folder, & it runs the copy beside it.
+ScanCore was v5.0.0 because the ScanCore program moved into its folder, & it runs the copy beside it.
+It is v5.0.1 because it names PHP Zlib, which the ScanCore v2.0.0 it carries reads compressed members
+& png chunks with, & reports them as incomplete without.
 Identify, OCR & Stream are v5.0.0, & so is the shared LibreOffice module. Identify's shell gives way to
 the command it runs, so killing it stops the sandbox now that timeout is bubblewrap's parent. OCR refuses
 a page split where a sandbox is required & none can be built, as its other commands are refused. Stream's
@@ -418,7 +424,9 @@ $EngineConfigModelProvider, so a new application runs them unchanged. The docume
 the kit's documents to the Example's code, so it is run from the Example's assembly. The other three
 pass from the Starter's as well.
 --no-scancore leaves out the bundled ScanCore program, Resources/Pipelines/ScanCore/ScanCore, which a
-new application has only where it adopts the ScanCore pipeline.
+new application has only where it adopts the ScanCore pipeline. From v5.0.1 it is ScanCore v2.0.0,
+which carries a consistency check & a behaviour test of its own in its Documentation/Build. Its
+ABOUT_QUALITY_CONTROL.txt says how each is run, & contained.sh keeps either in bubblewrap.
 Documentation/ABOUT_QUALITY_CONTROL.txt says what each check is for & which fault it was written after.
 The Engine's tests are in Documentation/Build/Tests, & its README.txt says how to run them.
 Two tools ship beside the checkers from v4.3.2. hrconvert2-approvals.py writes the approval record &
@@ -490,6 +498,16 @@ raises its pin & its manifest's, & names Resources/ScanCore in $EngineRetiredPat
 2c576bb still holds a top level Pipelines/ that v4.3.1 moved into Resources/, & nothing reads it.
 
   git rm -r Pipelines
+
+v5.0.1 changed the kernel, the ScanCore pipeline & the ScanCore program in its folder, the Example's
+half of the manifest, both code checkers & contained.sh. An application on v5.0.0 takes Resources/Kernel
+whole & pins it at v5.0.1 by hand. One that ships ScanCore takes the ScanCore pipeline's folder whole &
+pins it at v5.0.1, raises its manifest's ScanCore minimum to 2.0, declares PHP Zlib & raises its
+manifest's pin, as the Example does. 1f5e243 holds two folders ScanCore v2.0.0 does not, a copy of v1.9
+the move nested inside the folder it moved into, & v1.9's Logs, which v2.0.0 makes when it first writes
+a report. A drop-in cannot remove a folder, so both are removed before this kit is unpacked.
+
+  git rm -r Resources/Pipelines/ScanCore/ScanCore/ScanCore Resources/Pipelines/ScanCore/ScanCore/Logs
 
 The rest of what follows is HRConvert2's.
 

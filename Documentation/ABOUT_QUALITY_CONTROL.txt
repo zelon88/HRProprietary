@@ -98,6 +98,7 @@ one, believe the Python until proven otherwise.
   purge       Every cleanup at a return carries the comment that belongs with it.
   exit        Every function has one exit.
   config      Every setting a configuration template holds is modelled, & is held once.
+              From v5.0.1 a default a model holds itself is the template's value.
   locals      Every lowercase local is destroyed before the function returns. PYTHON ONLY.
   sentence    Every comment block ends a sentence. PYTHON ONLY.
   name        No function parameter has a generic name. PYTHON ONLY.
@@ -160,6 +161,12 @@ another at v4.2.4. Each exists so that the next fault of its kind does not wait 
               from the two templates. Two settings had been in neither since they were added,
               so the Pipeline Core never saw the administrator's value. The check holds each
               template to its model instead.
+              At v5.0.1 it holds the default a model keeps for itself to the template too,
+              after the Engine's for --Maximum Per Conversion Resources-- was found without
+              Scan by reading it at v5.0.0. A model's own default is written only when its
+              template cannot be read, so no installation had shown it. Four differences
+              planted in both models & both templates were each reported once by both
+              checkers, & whitespace & comments planted in a template's value by neither.
   locals      Six locals found & purged by hand across three functions in one round, then
               one hundred & twenty more the moment the check existed. Convention five had
               been enforced by attention alone.
@@ -480,6 +487,9 @@ A clean run is the goal & is not always the state.
 As of v4.0.0 all three checkers report nothing outside the ScanCore program, which is
 Resources/Pipelines/ScanCore/ScanCore from v5.0.0 & was Resources/ScanCore until then.
 From v4.2.3 both linters report nothing inside it either, because the ScanCore v1.9 it bundles was cleaned up to them.
+From v5.0.1 it bundles ScanCore v2.0.0, which both linters pass too. ScanCore carries a consistency check & a behaviour
+test of its own from v2.0.0, scancore-check-cli.php & scancore-test-cli.php in its Documentation/Build, & says how its code
+is written is still checked here, until it has a linter of its own.
 
 SCANCORE IS CHECKED HERE UNTIL IT HAS TOOLING OF ITS OWN.
 ScanCore is HRProprietary software, so it is held to the same standard as this application,

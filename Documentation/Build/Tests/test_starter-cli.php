@@ -80,7 +80,7 @@ function namesIn($folderPath) {
   return $folderNames; }
 
 // The rows -v prints for each tier & each of the Engine's cores, as the Starter pins them.
-$tierRows = array("Starter 4.3.2\n", "  Kernel     4.3.3, requires 4.3.3\n", "  Engine     5.0.0, requires 5.0.0\n",
+$tierRows = array("Starter 4.3.2\n", "  Kernel     5.0.1, requires 5.0.1\n", "  Engine     5.0.0, requires 5.0.0\n",
   "             & its Environment Core 4.3.3, requires 4.3.3\n", "  Config     5.0.0, requires 5.0.0 or later\n");
 $coreRows = array("  Setup Core                  OK, 5.0.0\n", "  Dependency Core             OK, 5.0.0\n", "  Pipeline Core               OK, 5.0.0\n",
   "  Workflow Core               OK, 4.3.1\n", "  Authentication Core         OK, 5.0.0\n", "  Email Core                  OK, 5.0.0\n", "  Event Core                  OK, 4.3.1\n");
