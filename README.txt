@@ -29,8 +29,8 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 Every file here is from the HRConvert2 v4.3.0 release tree but those Documentation/ENGINE_CHANGELOG.txt
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
-  Resources/Kernel/              The kernel, v5.0.1. Copied into every application unchanged.
-  Resources/Engine/              The Engine, v5.0.0. engine.php, engineConfig.php, the Engine's half
+  Resources/Kernel/              The kernel, v5.1.0. Copied into every application unchanged.
+  Resources/Engine/              The Engine, v5.1.0. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
                                  Sandbox/, the passwd, group & machine-id a sandbox shows, & UI/, the
@@ -52,11 +52,14 @@ names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an appli
   Documentation/                 The Engine's documents, the conventions the code is written to,
                                  ENGINE_CHANGELOG.txt, the record of every change made to the Engine
                                  itself, & each application's record of the changes it made to its
-                                 copy, ENGINE_RECONCILIATION_HRCONVERT2.txt & _HRPROTECT.txt.
+                                 copy, ENGINE_RECONCILIATION_HRCONVERT2.txt, _HRCLOUD3.txt &
+                                 _HRPROTECT.txt.
   Documentation/Logos/           The logos README.md shows. An application does not copy them.
-  Documentation/Build/           The two code checkers, the documentation checker &
-                                 hrconvert2-release-fetch.sh, which fetches & checks the release
-                                 binary a manifest entry names, as four pipeline tools' entries do.
+  Documentation/Build/           The two code checkers, the documentation & message checkers, the
+                                 approvals tool, which writes & checks every dependency approval
+                                 record, & hrconvert2-release-fetch.sh, which fetches & checks the
+                                 release binary a manifest entry names, as four pipeline tools'
+                                 entries do.
   Documentation/Build/Tests/     The Engine's own tests, the library they share & the runners that
                                  keep them in bubblewrap, kept so an application's developer runs
                                  them rather than writing their own. Its README.txt says how.
@@ -70,7 +73,7 @@ order to do it in.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --This Kit's Engine--
 
-THIS ENGINE IS CANON, v5.0.0, & IT RECONCILES EVERY APPLICATION'S COPY.
+THIS ENGINE IS CANON, v5.1.0, & IT RECONCILES EVERY APPLICATION'S COPY.
 Every application carries its own copy of the Engine, & each may change its copy & record the change
 in its own reconciliation file. The Engine's maintainer merges the copies into one Engine by hand.
 This one is the v4.2.4 kit's Engine with HRConvert2's changes to its v4.3.0, which
@@ -86,16 +89,22 @@ time limit, the Page & Storage Cores are the Engine's, & a user changes their ow
 The library keeps its own timeouts & retry rule until it is reconciled with HRConvert2's pipelines.
 v5.0.1 changes no part of the Engine. It bundles ScanCore v2.0.0, corrects a comment in the kernel, &
 has both code checkers hold the defaults a configuration model keeps to its templates.
+v5.1.0 takes HRConvert2's changes to its v4.4.2 & HRCloud3's to its v1.1.0, & HRProtect's record to its
+v0.0.8, whose Engine it had not changed. HRConvert2 brings the Gate Core & the Engine reading the
+dependency approval records, & HRCloud3 the Encryption Core, encrypted libraries & sealed names, a
+user's own key, search & rules that organize files, & a terms of service & a privacy policy.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
-  The kernel                 v5.0.1     HRProtect's sanitizePath(), printableText() &
+  The kernel                 v5.1.0     HRProtect's sanitizePath(), printableText() &
                                         enterFolderWithoutFollowing(). An --app handler sets the exit
                                         status, & a file the kernel opens is never handed to a command.
                                         From v4.3.3 identifyRunningAccount() names the account running
                                         it, by ID & without another program, & 28010 halts one it cannot.
                                         v5.0.1 corrects a comment, & changes nothing it does.
-  The Engine                 v5.0.0     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
+                                        From v5.1.0 it keeps the folder a command was started in, &
+                                        works from / where that folder is gone, as HRConvert2 made it.
+  The Engine                 v5.1.0     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
                                         From v4.3.3 a sweep that cannot identify its account sweeps
@@ -109,42 +118,70 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         application pins, sweeps nothing where --File Deletion Age
                                         Threshold-- is 0, & sandboxWasBuilt() says whether
                                         sandboxCommand() built a sandbox.
-  The Setup Core             v5.0.0     HRConvert2's repair of a displayed section, & HRProtect's
+                                        From v5.1.0 it loads a Gate Core an application pins, counts
+                                        only lines saying FAILED in -v & reports the approval records
+                                        there, moves a command that moves the installation to /, keeps
+                                        BY HAND settings in config.php, & says when a timer last ran &
+                                        how its service ended. It loads the Encryption Core where a
+                                        library keeps its files encrypted, & -fp fails where the install
+                                        secret or a data key is unsettled. --build --pins passes a
+                                        bootstrap script the application does not ship.
+  The Setup Core             v5.1.0     HRConvert2's repair of a displayed section, & HRProtect's
                                         timers & the folders an application declares. From v4.3.2 -fp
                                         removes the installation it replaces only once the new one is
                                         in place, & puts it back where the new one cannot be. From
                                         v4.3.3 the loader it writes identifies root without posix, &
                                         refuses an account it cannot identify. From v5.0.0 a repair
                                         adds a section a release adds, as HRCloud3 found it must.
+                                        From v5.1.0 it says where a command left the shell, writes an
+                                        expression as it is typed, takes a second backup in one second,
+                                        & installs over an installation that holds what the contract
+                                        retires.
   The Workflow Core          v4.3.1     HRProtect's printing of text nobody vetted.
   The Event Core             v4.3.1     HRProtect's, & the Engine's from here. It keeps the record of
                                         what an application did & found.
-  The Dependency Core        v5.0.0     A Fallback may fetch a release binary, & a program that cannot
+  The Dependency Core        v5.1.0     A Fallback may fetch a release binary, & a program that cannot
                                         say its version is given its own copy. From v4.3.3 it asks the
                                         kernel who is running, & not id. From v4.3.4 it knows Type
                                         system & Programs, & its report counts a problem as its verdict
                                         does.
                                         From v5.0.0 a Fallback may be used always, as HRConvert2 made
-                                        it.
+                                        it. From v5.1.0 it asks APT what it offers first, installs what a
+                                        subsystem requires with it, & reads & judges every dependency
+                                        approval record.
   The Environment Core       v4.3.3     Pinned by the Engine, which does not start without it. Its copies
                                         of three kernel functions, which never loaded, are gone, & it
                                         builds no protection page of its own. From v4.3.3 it reads the
                                         web server account's group without id, & its curl reads no
                                         .curlrc.
-  The Pipeline Core          v5.0.0     An application that accepts no pipeline converts nothing, & that
+  The Pipeline Core          v5.1.0     An application that accepts no pipeline converts nothing, & that
                                         is no failure. From v5.0.0 a pipeline may ask a converter again
                                         only where KILL or TERM stopped it & keep nothing a command left
                                         when it was interrupted, as HRConvert2's pipelines do. The
-                                        library's do not ask yet.
-  The Authentication Core    v5.0.0     From v5.0.0 a user changes their own password & address, & an
-                                        application names the file lifetimes it offers.
+                                        library's do not ask yet. From v5.1.0 it asks the gate at
+                                        dispatch, & offers & runs a pipeline only while its record
+                                        approves what it runs, where an administrator asks for that.
+  The Gate Core              v5.1.0     New, & HRConvert2's. It judges what a file holds
+                                        before a pipeline that names a gate program for its format is
+                                        handed it. ABOUT_THE_GATE.txt describes it. No example pins it.
+  The Authentication Core    v5.1.0     From v5.0.0 a user changes their own password & address, & an
+                                        application names the file lifetimes it offers. From v5.1.0 it
+                                        keeps each user's own encryption key, & the recovery key an
+                                        administrator allows, & offers a terms of service & a privacy
+                                        policy a user may be asked to agree to, as HRCloud3 made it.
   The Email Core             v5.0.0     From v5.0.0 it sends an address change & a notice.
   The Page Core              v5.0.0     HRCloud3's. It draws every page from an interface's components.
                                         No example pins it yet.
-  The Storage Core           v5.0.0     HRCloud3's. It keeps each user's files in libraries, each with
-                                        a trash. No example pins it yet.
-  The Authentication Manager v5.0.0     From v5.0.0 an account an administrator removes takes its
-                                        libraries with it.
+  The Storage Core           v5.1.0     HRCloud3's. It keeps each user's files in libraries, each with
+                                        a trash. From v5.1.0 a library may keep its files & its names
+                                        encrypted, at the install or the user level, & a user may search
+                                        & organize files by rules. No example pins it yet.
+  The Encryption Core        v5.1.0     New, & HRCloud3's. It encrypts what a library keeps & seals its
+                                        names, with PHP's sodium. ABOUT_ENCRYPTION.txt describes it. No
+                                        example pins it.
+  The Authentication Manager v5.1.0     From v5.0.0 an account an administrator removes takes its
+                                        libraries with it, & from v5.1.0 its encryption keys. A new
+                                        password an administrator gives locks them.
   The Resource Manager       v5.0.0     From v5.0.0 its scheduled sweep keeps files forever where --File
                                         Deletion Age Threshold-- is 0.
   Every other manager        As the v4.2.4 kit's.
@@ -153,15 +190,19 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                              removed five gates nothing read. v5.0.0 added $EngineEnableStorage,
                              $EngineFileLifetimes, the five values the Page Core reads, & the texts
                              of the address & notice emails.
-  The Engine's settings      config-template.php v5.0.0. --Record Events-- moved into it from
+  The Engine's settings      config-template.php v5.1.0. --Record Events-- moved into it from
                              HRProtect's half. v4.2.7 changed only the comments on --Require Sandbox--
                              & --Require Sandbox On Docker--. From v5.0.0 it holds --Maximum Per
                              Conversion Runtime--, --Default Per Conversion Runtime-- & four email
                              settings, & an application takes them with --config --repair.
-  The Engine's manifest      v5.0.0. Every program the Engine runs, the shell, coreutils, findutils,
+                             From v5.1.0 it holds --Require Current Dependency Approvals-- &
+                             --Recovery Keys--, & an application takes them with --config --repair.
+  The Engine's manifest      v5.1.0. Every program the Engine runs, the shell, coreutils, findutils,
                              util-linux, procps, e2fsprogs, systemd, the package managers & tar
                              among them. Git is the application's, where ScanCore is. From v5.0.0
-                             it declares Prlimit, which is not required.
+                             it declares Prlimit, which is not required. From v5.1.0 it names
+                             apt-cache among APT's programs, declares PHP Sodium for encryption, &
+                             requires PHP 8.1, which the Encryption Core's fsync() needs.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -508,6 +549,16 @@ the move nested inside the folder it moved into, & v1.9's Logs, which v2.0.0 mak
 a report. A drop-in cannot remove a folder, so both are removed before this kit is unpacked.
 
   git rm -r Resources/Pipelines/ScanCore/ScanCore/ScanCore Resources/Pipelines/ScanCore/ScanCore/Logs
+
+v5.1.0 changed the kernel, the Engine, the Setup, Dependency, Pipeline, Authentication & Storage Cores,
+the Authentication Manager, the Engine's settings & its half of the manifest, & added the Gate &
+Encryption Cores. An application on v5.0.1 takes Resources/Kernel & Resources/Engine whole, & pins the
+kernel, the Engine & every core it pins of those at v5.1.0 by hand. Then --config --repair adds
+--Require Current Dependency Approvals-- & --Recovery Keys--, because a config.php without them stops
+every request with 28000. The Engine needs PHP 8.1 from v5.1.0. An application whose own copy changed
+a file v5.1.0 changed merges the two, as its reconciliation file says it changed it. The approvals
+tool writes v5.1.0 into each record, so --refresh rewrites them, & leaves alone a record that names a
+dependency the application's manifest does not hold.
 
 The rest of what follows is HRConvert2's.
 

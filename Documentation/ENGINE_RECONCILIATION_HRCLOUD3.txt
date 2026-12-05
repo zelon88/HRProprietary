@@ -10,7 +10,7 @@ APPLICATION INFORMATION ...
 HRCloud3 is a home-hosted cloud storage platform built on the HRProprietary Engine.
 
 FILE INFORMATION ...
-v1.0.0.
+v1.1.0.
 This plain text file records every difference between the HRProprietary Engine this application carries & the Engine as it is distributed, with the reason for each, so that each can be taken upstream or dropped deliberately.
 
 HARDWARE REQUIREMENTS ...
@@ -18,7 +18,7 @@ This application requires at least a Raspberry Pi Model B+ or greater.
 This application will run on just about any x86 or x64 computer.
 
 DEPENDENCY REQUIREMENTS ...
-This file describes the Engine the application carries, which is the HRProprietary Engine v4.3.4, by what it changed in the Engine v4.3.4 its starter kit distributes. Run  php cloudCore.php -v  to see what this installation has.
+This file describes the Engine the application carries, which is the HRProprietary Engine v5.0.1 as canon distributes it, with the changes HRCloud3 v1.0.2, v1.0.3, v1.0.4, v1.0.5 & v1.1.0 make, entered below. Run  php cloudCore.php -v  to see what this installation has.
 
 <3 Open-Source
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -40,20 +40,21 @@ application, asks nothing of one that the contract does not already ask, & leave
 reference application behaving as it did.
 
 A versioned Engine file this application changes is stamped with the version it was taken at &
-ur, for un-reconciled, as v4.3.4ur. A file it carries unchanged keeps the kit's stamp. The
+ur, for un-reconciled, as v5.0.0ur. A file it carries unchanged keeps canon's stamp. The
 HRProprietary conversation merges every application's copy into canon, & only canon is stamped
 plainly.
 
-The baseline is the HRProprietary repository at 2c576bb, the v4.3.4 starter kit. Its kernel is
-v4.3.3, its Engine v4.3.4, with the Setup Core at v4.3.3, the Dependency Core at v4.3.4, the
-Pipeline Core at v4.3.2, the Workflow & Event Cores at v4.3.1, the Environment Core at v4.3.3,
-the Authentication Core at v4.2.3 & the Email Core at v4.2.0.
+The baseline is canon v5.0.1, which is the HRProprietary repository at 1f5e243 with drop-in 35
+applied as its status says. Its kernel is v5.0.1, its Engine v5.0.0, with the Setup, Dependency,
+Pipeline, Authentication, Email, Page & Storage Cores at v5.0.0, the Workflow & Event Cores at
+v4.3.1 & the Environment Core at v4.3.3. Until v1.0.1 the baseline was 2c576bb, the v4.3.4 starter
+kit, & every change HRCloud3 made to it is canon's from v5.0.0.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --What This Application Took From The Kit--
 
-HRCloud3 v0.9.8 took, unchanged:
+HRCloud3 v1.0.1 took canon v5.0.1, unchanged:
   Resources/Kernel/                 The kernel.
   Resources/Engine/                 engine.php, engineConfig.php, config-template.php, depends.php, every Core,
                                     every Manager, Sandbox/ & UI/.
@@ -61,13 +62,19 @@ HRCloud3 v0.9.8 took, unchanged:
                                     does not copy.
   LICENSE                           The GNU GPLv3.
 
-  Resources/Pipelines/              Every pipeline the kit carries, & its shared modules.
-  Resources/ScanCore/               ScanCore v1.9.
+  Resources/Pipelines/              Every pipeline canon carries, & its shared modules, with ScanCore v2.0.0 in
+                                    the ScanCore pipeline's folder, Resources/Pipelines/ScanCore/ScanCore.
 
-HRCloud3 v0.9.8 accepts no pipeline. Its contract's allowlist is empty, so no pipeline is ever read,
-required or enumerated. They are carried as the kit's assembled Starter carries them, because the message
-checker attributes each block of ERROR_DESCRIPTIONS.txt to the files it names, & the pipelines' blocks are
-reported stale in a tree that does not hold them. The build that first accepts a pipeline names it.
+v0.9.8 took the v4.3.4 starter kit at 2c576bb the same way, with ScanCore v1.9 in Resources/ScanCore, beside
+the Kernel & the Engine. Canon moved it into the ScanCore pipeline's folder at v5.0.0. HRCloud3's contract
+names Resources/ScanCore in $EngineRetiredPaths from v1.0.1, so -fp takes away the copy an installation of
+v1.0.0 holds.
+
+HRCloud3 accepts no pipeline. Its contract's allowlist is empty, so no pipeline is ever read, required or
+enumerated, & nothing runs either copy of ScanCore. They are carried as the kit's assembled Starter carries
+them, because the message checker attributes each block of ERROR_DESCRIPTIONS.txt to the files it names, &
+the pipelines' blocks are reported stale in a tree that does not hold them. The build that first accepts a
+pipeline names it.
 
 Its entry point, cloudCore.php, its versionInfo.php & its three contract files began as the kit's
 Example/Starter, & are HRCloud3's own.
@@ -77,17 +84,499 @@ To these documents HRCloud3 added CHANGELOG.txt, this file, test_hrcloud3-cli.ph
 its own, WARNINGS ABOUT HRCLOUD3. The seven entries for the kernel's errors 3 to 9 name cloudCore.php
 beside convertCore.php & app.php, because the kernel raises each from whichever entry point boots it.
 Build/Tests/README.txt gains a section naming test_hrcloud3-cli.php. Nothing of the Engine's was removed
-from any document.
+from any document. v1.0.1 puts these lines into canon's copies of both documents.
 
-HRCloud3 v0.9.9 added UI/, its interfaces, & CREATING_INTERFACES.txt, which are its own. What it added to
-& changed in the Engine & the Engine's documents is entered below.
+HRCloud3 v0.9.9 added UI/, its interfaces, & CREATING_INTERFACES.txt, which are its own.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --Changes To The Engine--
 
-v0.9.8 changed nothing. v0.9.9 & v1.0.0 change what follows. Every other file of the Engine's is the kit's, byte
-for byte, & keeps the kit's stamp, so comparing the tree against the kit shows exactly these.
+v1.1.0 changes the Engine to seal every name a library above none keeps, to search a space & organize files by a user's rules,
+& to offer an administrator's terms of service & privacy policy & ask users to agree to them, as entered first below.
+v1.0.5 changes it so a listing finds a plain file put in a space recorded as converted, entered after. v1.0.4 changes it to let each user raise their own space, to add an administrator's choice of recovery keys, & to make
+-fp's exit status say what it left unsettled, & fixes the keys a sign in keeps, entered after. v1.0.3 changes it to add
+encryption at rest at the user level, with recovery, entered after that, & v1.0.2 to add encryption at rest at the
+install level, entered last. v1.0.1 changed nothing.
+Every other file of the Engine's is canon v5.0.1's byte for byte, but for HRCloud3's own lines in the two documents above.
+
+SEALED NAMES. NEW IN v1.1.0. Resources/Engine/Cores/encryptionCore.php & Resources/Engine/Cores/storageCore.php, v5.0.0ur.
+  What. The Encryption Core seals one name under a folder's IV with nameFormat(), encodeNameText(), decodeNameText(),
+  nameKeyTag(), makeNameKey(), sealName(), sealedNameTag(), openSealedName(), makeNameIvText() & nameSealingIsAvailable(),
+  as ABOUT_ENCRYPTION.txt's --Sealed Names-- describes: a name key of two halves derived from the data key or a user's key,
+  a seal of BLAKE2b over the IV & the padded name, the name hidden with the XChaCha20 stream, written as ~, four letters
+  naming the key & RFC 4648 base32. The Storage Core keeps each folder's IV in " .hrcloud3-iv", which no name may be,
+  makes it exclusively & fsyncs it, waits for one being written & replaces one that is damaged or was never whole a minute
+  on, with a warning, & never one that is whole. storageSpace() opens the keys a space's names need, as openStorageNames()
+  says, into Names, which whatever it is handed to shreds with shredStorageNames(), & a space whose names need the data key
+  while it cannot be read is unavailable. Every action finds a name as its user gave it through storageDiskName(), & gives
+  one with newStorageDiskName(), movedStorageDiskName() & freeStorageDiskName(), so each stays one rename: a name is never
+  kept less sealed than it was, a new one in a library above none is at most 127 bytes, as name-long refuses, & a longer one
+  a library held is kept as it is. A name a locked key sealed is listed as it is on the disk, Sealed & Locked, & may be
+  renamed & deleted, & is never moved, copied or put back. The trash keeps names as they are on the disk, & a record the
+  IVs they were sealed under. A copy translates every name into what the space it goes to keeps. The walk that converts a
+  space seals each folder's names before it lists it, & a trash's records, & a listing that finds a plain name lets the
+  record go, as it does a plain file, with forgetConversionFor(), which forgetConversionForUnsealed() now hands to. The
+  conversion record says Sealed, & one without it is walked again. --storage --encrypt seals with the data key, & prints how
+  many names it sealed. -v says a library's names are sealed, or kept as they are where sodium cannot seal them.
+  listStorageFolder(), findStorageItem(), readStorageConversionRecord(), encryptStorageFolder() & encryptStorageSpace()
+  hand back further elements, & a caller that takes fewer reads what it read before. No function's arguments changed.
+  Why. Justin asked for it on 12/03/2026, as each name sealed on its own, so every action stays one atomic rename, a
+  name's length shows only to 16 bytes, & a locked key's names stay hidden until it is unlocked. A name was the one thing
+  a copy of an encrypted library still said of what it held.
+  The reference application. HRConvert2 offers no libraries, & nothing it does changes.
+
+SEARCH & ORGANIZING FILES. NEW IN v1.1.0. Resources/Engine/Cores/storageCore.php, v5.0.0ur.
+  What. New actions search, organize, rules, rule-add, rule-remove & smart-upload, & fields StorageQuery, StorageRuleKind,
+  StorageRuleExtensions, StorageRuleIndex & StorageSmartUpload, as ABOUT_STORAGE.txt says. searchStorageSpace() finds names
+  that hold a query, as their user sees them, nearest the top first, at most 100 among 20,000 names in two seconds. A user's
+  rules are kept in Organize in their folder in Users, by readStorageRules() & writeStorageRules(), with each rule's folder
+  as its names on the disk. organizeStorageItem() moves a file within its library or copies it to another & sends what was
+  copied to its own trash, & storeOrganizedUploads() keeps each upload where its rule says, where the account organizes
+  uploads. The libraries action says how many rules there are & whether uploads are organized.
+  Why. Justin asked for rules & a smart upload on 12/03/2026, in the Storage Core, because workflows are off, & HRAI, which
+  HRCloud3 holds itself, finds files with the search.
+  The reference application. HRConvert2 offers no libraries, & nothing it does changes.
+
+TERMS OF SERVICE & PRIVACY POLICY. NEW IN v1.1.0. Resources/Engine/Cores/authenticationCore.php, v5.0.0ur.
+  What. readAgreementDocument(), agreementDocuments(), judgeAgreement(), webAccountMayReadDocument() & describeAgreement()
+  read the documents the shared names TermsOfServiceFile & PrivacyPolicyFile name, offer each that can be read, & judge an
+  agreement by the hash of what a page showed, as ABOUT_AUTHENTICATION.txt's --Terms Of Service & Privacy Policy-- says.
+  registerAccount() & signInAccount() read SignInAgreement from the request themselves, so their arguments are unchanged,
+  & answer agreement-needed or agreement-changed, which answerAuthenticationAction() hands the hash with, & an account keeps
+  what it agreed to as Agreed. $EnginePageState holds Agreement & Document, & the page kinds terms & privacy are drawn signed
+  in or not. RequireAgreement & RequireAgreementAgain are read through the contract's map. An application that maps none
+  offers none, & everything it does is as it was.
+  Why. Justin asked on 12/03/2026 for the buttons the original HRCloud3 had, & for toggles that enforce agreement, which is
+  the Authentication Core's to hold, because only it signs in & registers.
+  The reference application. HRConvert2 maps none of the four, so it offers no document & asks nobody to agree.
+
+The Engine's documents, in v1.1.0.
+  ABOUT_ENCRYPTION.txt describes sealed names under --Sealed Names--, & their limits. ABOUT_STORAGE.txt describes sealed
+  names, the new actions & fields, --Organizing Files-- & what -v says of names. ABOUT_AUTHENTICATION.txt describes the
+  agreement under --Terms Of Service & Privacy Policy--, & ABOUT_ENGINE_CONTRACT.txt what an application maps to offer it.
+  ABOUT_COMMAND_LINE_ARGUMENTS.txt says --storage --encrypt seals names. ERROR_DESCRIPTIONS.txt documents every new
+  warning, & the two of v1.0.5 that now name a plain name too.
+
+Seen working, in v1.1.0.
+  test_encryption-cli.php, 94 checks, opens every name the core seals with sodium alone & a base32 reader of its own, & reads
+  RFC 4648's own examples. test_storage-cli.php, 237 checks, seals, finds, renames, moves, copies, trashes & puts back names at
+  the install & the user level, makes, waits for & replaces a folder's IV, hides & holds a name a locked key sealed, seals what was
+  plain by the walk & by --storage --encrypt, finds a plain name by a listing, & searches & organizes. test_userkeys-cli.php, 60
+  checks, reads & offers each document, & registers & signs in only an account that agreed. test_hrcloud3-cli.php, 228 checks,
+  opens with sodium alone every name a page gave through php-cgi, & agrees, asks HRAI & organizes as a page does. Of 57 faults
+  planted in what the three cores & HRCloud3 do from v1.1.0, 43 failed the suites' first drafts & 10 more have checks of their own
+  now. Two each took away one of the name reader's two guards against a second spelling, which the other still kept, & the suite
+  fails both taken away at once. One kept twelve bits where sixteen were kept, which is all the writer ever holds, & one made a
+  folder's IV with a mode that follows a link, which only a request racing another could show. A browser drives Drive at none,
+  install, user & a choice, & with every component marked, 176, 182, 210, 224 & 176 checks of as many, & each of the 240 pages it
+  saved validates. Of 10 faults planted in the interface's new scripts & components, each failed it. A v1.0.5 installation upgraded
+  as README.md says keeps every value its config.php set, gains the four new settings, & seals every name it held, 14 of 14.
+  Writing the suites found one fault of the Storage Core's, fixed before release: a space whose names need the data key answered
+  a download of one of its files missing while the data key was missing, rather than unavailable, which Unopened now says.
+
+A PLAIN FILE A LISTING FINDS. NEW IN v1.0.5. Resources/Engine/Cores/storageCore.php, v5.0.0ur.
+  What. listStorageFolder() hands back a fifth element, whether it listed a plain file with one name that the walk
+  converting its space would encrypt. Only a personal space at the install or the user level whose records of keys were
+  read says so, of a folder walkReachesStorageFolder() says the walk reaches, which is one whose every folder from the
+  space's Files down is on the Files' disk. Only a file describeStoredFile() found no key for is opened again, by
+  storedFileState(), which opens it as encryptStoredFile() does & judges it as classifyEncryptedFile() does, & the
+  first such file is enough. Where the space's Conversion record says it is done & its writes are not held, the list
+  action lets the record go with forgetConversionForUnsealed(), which warns, so the listing answers Convert & the page
+  walks the space again from the top. A record that cannot be let go is a warning that names the folder the web server
+  account must be able to write, & the listing answers as it did. listStorageFolder()'s arguments are unchanged, & a
+  caller that takes four elements reads what it read before. New storedFileState(), walkReachesStorageFolder() &
+  forgetConversionForUnsealed().
+  Why. Justin asked for it on 12/03/2026, open since v1.0.4: nothing HRCloud3 writes leaves a plain file in a space
+  recorded as converted, so a file another program put there, as a backup restored over the space would, stayed plain
+  until --storage --encrypt ran, however often its user opened the folder. A file the walk passes over for good, one
+  with a second name, a damaged one & one in a folder on another disk, is never counted, so a space is never walked
+  again & again for what the walk leaves as it is. A space whose records of keys cannot be read says nothing, because
+  every file in it would read as plain, & so does one whose writes are held, which asks for no conversion.
+  The reference application. HRConvert2 offers no libraries, & nothing it does changes.
+
+The Engine's documents, in v1.0.5.
+  ABOUT_ENCRYPTION.txt describes the listing, under --Encrypting What A Library Holds--, & says under --Recovery Keys--
+  that nothing but a sign in or a reset lets a forbidden recovery key go, & why nothing sweeps them, which Justin
+  decided on 12/03/2026. ABOUT_AUTHENTICATION.txt says the same of forbidden. ABOUT_STORAGE.txt says what a listing's
+  Convert means from v1.0.5. ERROR_DESCRIPTIONS.txt documents both new warnings.
+
+Seen working, in v1.0.5.
+  test_storage-cli.php, 207 checks, lets a space's record go where a listing finds a plain file, at the install & the user
+  level, once, & converts the space again, looks only in the folder listed, & lets nothing go for a file with a second
+  name, a damaged file, a folder on another disk, writes held, records of keys that cannot be read, a space at none or a
+  shared library, & warns where the record cannot be let go. Of 32 faults planted in what the Storage Core does from
+  v1.0.5, 30 failed its first draft, the 31st has a check of its own now, & the last changed only a warning's final
+  character, which a check that finds text in the log cannot see. Reading the change before the suite was written found
+  two faults it would have made, both fixed before it was released: a space whose records of keys could not be read would
+  have read every file in it as plain & had its record let go, & a folder on another disk, which the walk passes over,
+  would have had its space walked again at every listing. test_hrcloud3-cli.php, 209 checks, finds a plain file put in a
+  space at the user level through php-cgi as the web server account, & its page seals it. A browser finds one at the
+  install & the user level & encrypts it, 93 & 121 of as many, & every page validates. A v1.0.4 installation upgraded as
+  README.md says keeps its config.php exactly as it was, & its first listing finds a plain file v1.0.4 never found, 9 of 9.
+
+A LEVEL EACH USER CHOOSES. NEW IN v1.0.4. Resources/Engine/Cores/storageCore.php, v5.0.0ur.
+  What. A personal library may name an EncryptionUpTo, none, install or user, above its Encryption, which is then the
+  lowest level each of its users may raise their own space from, & EncryptionUpTo the highest. readLibraryChoice()
+  reads it into each library's record as UpTo, with UpToProblem saying why one that cannot be used is not, which
+  storageSettings() warns of & leaves the library used without it. Each space records the level its user chose in
+  Level in its own folder, written whole & fsync()ed by writeStorageRecord(), which recordStorageKeyId() &
+  writeStorageConversion() now write with too. storageSpaceLevel() reads it, holds it between the two, & takes a record
+  that cannot be read as the highest, with a warning once in a process, & storageSpace() & storageLibrarySpaces() put it
+  in each personal space's Level, so every write, copy, listing & conversion works at it unchanged. New action level,
+  chooseStorageLevel(), with StorageLevel, answers level-set & the Level now, or level-refused, & refuses a level
+  storageLevelIsUsable() says this server cannot keep files at. librariesForAccount() gives each library the Level of
+  the account's own space & Levels, the usable levels it may choose. convertUserStorage() converts a personal space at
+  the install level too, encrypting each plain file with the data key & keeping what a user's key sealed. The
+  Conversion record names its Level, & readStorageConversion() reads one of another level as not done, & one written
+  before v1.0.4, which names none, as one of the user level. A write at a level below the one the record names lets it
+  go, where before any write below the user level did. storageUserLevelIsOffered() is TRUE where a library lets its
+  users raise it to user, so they are given keys as they sign in. --storage --encrypt walks a library whose users may
+  raise it, & each space at its own level, leaving one at none as it is & counting it. -v says how far a library's
+  users may raise it, fails one they may raise to a level that cannot be used, & names recovery keys among the
+  libraries where a user level is offered. No function's signature changed. New storageLevelRank(),
+  readLibraryChoice(), libraryLevelChoices(), storageLevelIsUsable(), storageLevelPath(), storageSpaceLevel(),
+  writeStorageRecord(), storageWritesAreHeld(), readStorageConversionRecord(), storageConversionLevel(),
+  storageSealingText(), storageLibraryEncrypts() & chooseStorageLevel().
+  Why. The per user choice that was next after v1.0.3, which Justin scoped on 11/29/2026 as per library & raise only:
+  a library's Encryption is the administrator's floor, & a setting of each library's own names the highest level a user
+  may choose for their own space, with no choice offered by default, so every configuration before is unchanged.
+  The reference application. HRConvert2 offers no libraries. One that does & names no EncryptionUpTo sees the
+  libraries action carry an empty Levels for each library, & each listing carry an empty Held.
+
+RECOVERY KEYS AN ADMINISTRATOR ALLOWS. NEW IN v1.0.4. Resources/Engine/Cores/authenticationCore.php, v5.0.0ur, &
+Resources/Engine/config-template.php, the Engine's half, v5.0.0ur.
+  What. A new setting of the Engine's, --Recovery Keys--, $RecoveryKeys = 'offered' in the Engine's half of the template
+  & RecoveryKeys in engineConfigModel(), offered, required or forbidden, read through applicationSetting() as
+  RecoveryKeys, which HRCloud3's contract maps. readRecoveryKeySetting() reads it & logs nothing, recoveryKeyPolicy()
+  falls back to offered with a warning once in a process where it is anything else, & describeRecoveryKeys() says it
+  for -v, which the Storage Core shows among the libraries. authenticationSettings() carries RecoveryKeys, & so does
+  $EnginePageState, & $SignedInAccount carries HasRecoveryKey. Where they are required, the Storage Core's
+  storageWritesAreHeld() refuses every write, copy & conversion sealed with a user's key as recovery-needed until the
+  user holds one, & a listing says so as Held & asks for no conversion. Where they are forbidden, recovery-make &
+  recovery-unlock are answered recovery-forbidden before a password is checked or counted, settleAccountKeys() lets go
+  of the record's Recovery & every Seal, openAccountKeys() settles a record that holds a recovery key for that alone,
+  with a warning, signInAccount() mails the account a notice, & lockKeysOfAccount() lets go of every Seal & the Recovery
+  with the wraps, with a warning that the keys are locked for good. No function's signature changed.
+  answerAuthenticationAction(), adoptAuthenticationIdentity(), adoptWorkerIdentity(), signInAccount(),
+  openAccountKeys(), settleAccountKeys(), lockKeysOfAccount(), makeAccountRecoveryKey() & unlockAccountKeys() do more.
+  New readRecoveryKeySetting(), recoveryKeyPolicy() & describeRecoveryKeys().
+  Why. v1.0.3 left an administrator's policy out, because Justin asked for an opt in & it would raise config.php's
+  version. On 11/29/2026 Justin asked for it, with the version raised: required holds writes until a recovery key is
+  made, & forbidden lets every recovery key go, with its seals, as its user next signs in, so an old one opens nothing
+  in a later copy of the server, & a key a reset already locked is lost.
+  config.php. Adding a setting the Engine reads raises HRCloud3's $ConfigVersion & $RequiredConfigVersion to v1.0.4, &
+  --config --repair adds $RecoveryKeys at offered & raises the stamp, as it raises it for any setting a release adds.
+  The reference application. HRConvert2 pins no Encryption Core, so no account has keys, & --Recovery Keys-- changes
+  nothing it does. Its contract maps no RecoveryKeys, so it reads offered. Canon taking the setting adds it to every
+  application's config.php through --config --repair.
+
+-fp's EXIT STATUS. CHANGED IN v1.0.4. Resources/Engine/engine.php, v5.0.0ur.
+  What. repairInstallation() reports success only where, besides root being able to run the tree & the application's
+  repair finishing, the install secret was settled in Secrets & the data key was settled wherever it is needed, which
+  is wherever the Encryption Core can encrypt here or libraryNeedsDataKey() finds a library at, or that lets its users
+  raise it to, the install or the user level. -fp then exits 1, & its last line says the repair is not finished. Where
+  sodium is unavailable & nothing needs a key, settleDataKeyForRepair() says no key is needed rather than raising
+  53000, which before named a library that needed it where none did. The install secret is settled once it is a file
+  in Secrets, as the line -fp prints says. One read only from where an older release kept it, because something else
+  holds its name in Secrets, leaves the repair unfinished. New libraryNeedsDataKey(). No signature changed.
+  Why. Justin left it to HRCloud3 on 11/29/2026, open since v1.0.2: -fp printed & logged an unsettled data key, & the
+  install secret before it, & exited 0, so a script that ran it was told it succeeded. A repair that leaves the secret
+  unsettled has not finished, so this is a change to canon's behavior for the install secret as well, which canon
+  should weigh for every application.
+  The reference application. HRConvert2's -fp exits 1 where it leaves its install secret out of Secrets. It pins no
+  Encryption Core, so the data key is never judged for it.
+  Seen working. test_hrcloud3-cli.php runs -fp without sodium, with no library that encrypts & with one its users may
+  raise, & with a folder holding the install secret's name, & each exits as entered here.
+
+A KEY WHOSE IDENTIFIER IS ONLY DIGITS. FIXED IN v1.0.4. Resources/Engine/Cores/encryptionCore.php, v5.0.0ur.
+  What. wrapKeyRing() reads an identifier PHP hands it as an integer as the text it was, before it judges it. PHP turns
+  an array key that is a whole number written in decimal digits into an integer, so a key whose 16 hexadecimal digits
+  are all decimal, & do not begin with 0, about one in 2,000, reached wrapKeyRing() keyed by an integer, which it took
+  for no identifier at all, & it wrapped nothing. No function's signature changed.
+  Why. A sign in, an unlock & every exchange keep a user's keys through wrapKeyRing(), so a user whose key was such a
+  key could never keep it. Every sign in warned that the keys could not be kept, & every write & read at the user level
+  was answered sign-in-again, however often they signed in, until a reset gave them another key. Nothing was lost:
+  the key stayed wrapped under their password & sealed for their recovery key, & opens from the next sign in. It
+  showed itself in the browser run of v1.0.4, where the key a sign in gave after a reset was 3047331833695265. Every
+  other place a map of keys is read looks each key up by its identifier, which PHP turns into the same integer, or
+  reads the identifier back as text, so nothing else was wrong. It is fixed at once, as a fault in the Engine is.
+  The reference application. HRConvert2 pins no Encryption Core, so no account has keys, & nothing it does changes.
+  Seen working. test_encryption-cli.php wraps, opens & wraps again a ring holding such a key, & test_userkeys-cli.php
+  signs in an account whose key is one & exchanges the sign in's key. Each check failed on the Encryption Core before
+  the fix, & passes with it.
+
+A MISSING DATA KEY'S ROW. CHANGED IN v1.0.4. Resources/Engine/Cores/encryptionCore.php, v5.0.0ur.
+  What. describeDataKey() says a missing data key fails because a library needs it, where it said one is at the install
+  level. When it fails is unchanged. No function's signature changed.
+  Why. A library at the user level has needed the data key since v1.0.3, & one its users may raise does from v1.0.4,
+  so the row gave a reason that was not always the one.
+  The reference application. HRConvert2 pins no Encryption Core, & -v prints no data key for it.
+
+The Engine's documents, in v1.0.4.
+  ABOUT_ENCRYPTION.txt has --Recovery Keys--, & --Levels--, --The User Level--, --Encrypting What A Library Holds-- &
+  --What -v & -fp Say-- describe the choice & the exit status. ABOUT_AUTHENTICATION.txt names --Recovery Keys-- & what
+  a page is told of it. ABOUT_STORAGE.txt names EncryptionUpTo, Level, the level action, Levels, Held & recovery-needed.
+  ABOUT_COMMAND_LINE_ARGUMENTS.txt names -fp's exit status & --storage --encrypt by space. ERROR_DESCRIPTIONS.txt
+  documents each new warning, the conversion warnings by level, & that -fp exits 1 for 53000, 53002, 53003 & 53004.
+
+Seen working, in v1.0.4.
+  test_storage-cli.php, 199 checks, holds each space's level between its library's Encryption & its EncryptionUpTo,
+  reads a record that cannot be read, or is a link, as the highest level, writes each record whole, holds writes where
+  a recovery key is required, converts a space at the level its user chose, & walks each space with --storage
+  --encrypt at that level. Of 71 faults planted in what the Storage Core does from v1.0.4, 56 failed its first draft,
+  14 of the 15 left have a check of their own now, & the last cannot fail it, because the data key it would read at
+  the install level is the key every file there is already encrypted with, which the walk never reseals.
+  test_userkeys-cli.php, 45 checks, reads --Recovery Keys--, & where they are forbidden makes & uses none, lets one go
+  as its user signs in, & mails a notice only then. Of 36 faults planted in the Authentication Core, 24 failed its
+  first draft, 6 more failed test_hrcloud3-cli.php, & each of the 6 left has a check of its own now.
+  test_hrcloud3-cli.php, 207 checks, raises & lowers Drive through php-cgi as the web server account, requires &
+  forbids recovery keys, runs -fp without sodium & with something else holding the install secret's name, & repairs a
+  config.php from v1.0.3. Of 13 faults planted in engine.php, 11 failed its first draft, & the 2 left have a check of
+  their own now. Running -fp that way found that it exited 0 while it said the install secret was not in Secrets,
+  which is fixed & entered above. test_encryption-cli.php, 83 checks, & test_userkeys-cli.php keep a key whose
+  identifier is only digits, which a browser found & is entered above. A browser drives Settings & Files over Drive
+  with a choice, 130 of 130, choosing each level & seeing what each one keeps on the disk, & under required & forbidden,
+  & at none, install & user as before, & every page validates. Each of 11 faults planted in the two scripts failed it.
+  A v1.0.3 installation upgraded as README.md says gains --Recovery Keys--, its sign ins are used as they were, & its
+  users choose levels, 14 of 14.
+
+THE USER LEVEL. NEW IN v1.0.3. Resources/Engine/Cores/authenticationCore.php, v5.0.0ur.
+  What. Where a library is at the user level, each account is given a key of its own as it signs in, 32 random bytes
+  named by dataKeyId(), & kept in a record of its own, Accounts/Keys/<name>.php, apart from the account, which every
+  sign in rewrites in place. authenticationFolder() makes Keys as it makes the other folders. The record holds KeySalt
+  & KeyCost, a salt of the account's own & libsodium's interactive Argon2id cost, & each key's Wrap,
+  XChaCha20-Poly1305 under Argon2id of the password with 'HRProprietary user key 1|' & the key's identifier bound, its
+  Previous, the wrap under the password before a change not yet seen through, & its Seal, a sealed box for the
+  account's recovery key, & Recovery, that key's public half. It is written whole, fsync()ed & renamed into place,
+  only while the account's record is locked, so a power cut leaves the record before or after it, & a record that is
+  not whole is error 43004 & never written over. A key made as a user signs in is used only once the record holding it
+  is written, & one that cannot be is error 43003 & is never used. The sign in keeps the keys the password opened in
+  KeyRing, sealed under a key BLAKE2b derives from the page's secret, with the sign in's identifier bound, which the
+  record's SHA-256 of the secret cannot open, & each exchange wraps them for the new key & keeps the old ring as
+  PreviousKeyRing for the grace. signedInUserKeys() reads the page's key again, opens the ring & hands the keys to the
+  Storage Core for one request. A new password wraps every key under the new one first, keeping the old wrap as
+  Previous, & is refused where they cannot be, so no change cut short leaves a key under neither password, & the next
+  sign in wraps everything again under the password the account kept. A reset with a code, & --account --password, let
+  go of every wrap & salt & keep each Seal, so the keys are locked until the recovery key unlocks them, & the next
+  sign in where a library is at the user level gives a new key. New actions recovery-make & recovery-unlock, each with
+  the page's key & the password, counted as signing in counts failures, with outcomes recovery-made, recovery-unlocked
+  & recovery-wrong. A recovery key is an X25519 secret, shown once as Crockford base32 with a 2 byte BLAKE2b check,
+  eleven groups of five, & only its public half is kept, so every key made later is sealed for it without it. Making
+  one seals every key the password opens, by its wrap or, where a change of password was cut short, by its wrap
+  before, & a key an older recovery key unlocks is sealed for the newest as it is unlocked, so the one its user keeps
+  opens every key. $EnginePageState carries UserKeys, HasRecoveryKey & LockedKeys, & $SignedInAccount carries KeyIds,
+  LockedKeys & KeysWereRead, so a library says which files are locked without opening a key. No function's signature
+  changed. signInAccount(), exchangeSignInKey(), changeAccountPassword(), resetAccountPassword(),
+  answerAuthenticationAction(), adoptAuthenticationIdentity() & adoptWorkerIdentity() do more, & authenticationInput()
+  reads a recovery kind & the two actions. New accountKeysAreUsable(), accountKeysAreOffered(), emptyAccountKeys(),
+  accountKeysAreWhole(), readAccountKeys(), writeAccountKeys(), removeAccountKeys(), accountKeyIds(),
+  settleAccountKeys(), openAccountKeys(), rewrapAccountKeys(), lockKeysOfAccount(), keepSignInKeys(),
+  exchangeKeyRing(), signedInUserKeys(), checkKeyPassword(), makeAccountRecoveryKey() & unlockAccountKeys().
+  Why. Step 4's second half, which Justin scoped on 11/28/2026 as keys, recovery & conversion: a key per user from
+  their password, held only wrapped under their page's key while they are signed in, rewrapped on a change of
+  password, a recovery key the user opts into, personal libraries at the user level sealing new writes & each user's
+  own session converting what they held before, files kept & shown locked after a reset until the recovery key unlocks
+  them, & PHP 8.1 as the floor. Per user choices are the next step. An administrator's policy on recovery keys,
+  required or forbidden, was left out, because Justin asked for an opt in, & would raise config.php's version.
+  Errors. 43003 & 43004, in the Authentication Core's block.
+  The reference application. HRConvert2 pins no Encryption Core, so accountKeysAreUsable() is FALSE, no account is
+  given a key, no record of keys is read or made, & signing in costs what it did. $EnginePageState's three new values
+  are FALSE, FALSE & 0 for it, & no page of its reads them.
+
+encryptionCore.php, v5.0.0ur, in v1.0.3.
+  encryptionLevelIsUsable() accepts user. New userKeysAreAvailable(), which also asks for Argon2id, sealed boxes &
+  X25519, userKeyCost(), makeUserKey(), passwordWrapKey(), which refuses a cost below the interactive floor,
+  wrapUserKey(), unwrapUserKey(), recoveryKeyText(), makeRecoveryKey(), readRecoveryKey(), sealUserKey(),
+  openSealedUserKey(), wrapKeyRing() & openKeyRing(), each of which checks that a key is the one its identifier names,
+  & reencryptFileStream(), which opens each chunk of a file & seals it again at once under a new file key & prefix, so
+  no more than one chunk of what was stored is held & a chunk that does not open stops it. The header's domain stays 1
+  for a user's key: 1 now means a file key sealed with XChaCha20-Poly1305 by a key of 32 bytes the header names, the
+  data key or a user's, because the identifier & the records already say which, & a domain of its own would say
+  nothing more. ABOUT_ENCRYPTION.txt had kept the domain for the user level, & now keeps the other values for a key
+  sealed another way, such as for sharing. This is a decision for Justin.
+
+storageCore.php, v5.0.0ur, in v1.0.3.
+  A personal library may be at user. A personal space carries SpaceKeyRecord, Encryption in the space's own folder,
+  which records its user's keys as a library's record records data keys, & AccountKeys & LockedKeys from the account,
+  & a file is read as encrypted where its library or its space records its key. A write at the user level is sealed
+  with the newest key the sign in keeps, recorded in the space first, as error 53007 says where it cannot be, &
+  refused as sign-in-again where the sign in keeps none. A download opens a user's file with the keys the sign in
+  keeps, & answers locked or sign-in-again. A copy is sealed with the key of where it goes, encrypting again across
+  keys with reencryptFileStream(), & answers locked or sign-in-again for a file it cannot open. A listing says Locked
+  for each file, & Level & Convert. A write into a personal space at another level, a file a sweep puts back, & a file
+  --storage --encrypt encrypts let the space's Conversion record go. New action convert, convertUserStorage(), holds
+  the space's lock, puts back what a stopped request left, & seals files a little at a time with encryptStoredFile(),
+  which can now encrypt again what a key to reseal sealed, from where the last request stopped, walking each folder in
+  the order of the bytes of its names with storageFilesAfter(), & recording the place in Conversion. Whatever encrypts
+  what a space holds now takes the space's own lock, Encrypting.lock beside its incoming folder: --storage --encrypt
+  waits for it, a page is answered busy, & the sweep takes it without waiting & sees to every folder where it can, &
+  to a folder a day old where it cannot. Before, the sweep asked only the run's lock in Libraries, which a page
+  converting its space does not hold. --storage --encrypt takes libraries at the user level up to the data key, &
+  keeps every file a user's key sealed, because each space's record names the keys. A page sets a file aside as a run
+  does, so the warning & the log lines about a file put back, error 53006 & what --storage --encrypt prints of one no
+  longer say a run left it. No function's signature changed. storedFileLength() keeps its own & calls
+  describeStoredFile(), & copyStorageFileAt() & encryptStoredFile() take more from what they are copied & encrypted
+  with. New storageUserLevelIsOffered(), storageKeyIds(), unreadKeyRecordText(), storageUserKeys(),
+  storedKeyIsLocked(), describeStoredFile(), storageSpaceLockPath(), lockStorageSpace(), releaseStorageSpace(),
+  storageConversionPath(), readStorageConversion(), writeStorageConversion(), forgetStorageConversion(),
+  storageNamesInOrder(), storageFilesAfter(), convertStorageSpace() & convertUserStorage().
+  The reference application. HRConvert2 offers no libraries. One that does & puts none at user sees each listing carry
+  Locked, Level & Convert, each answering nothing new, & the libraries action carry each Level.
+
+authenticationManager.php, v5.0.0ur, in v1.0.3.
+  --account --password locks the account's keys first, with lockKeysOfAccount(), & --account --remove takes them away,
+  with removeAccountKeys(), which is a warning where it cannot. No signature changed.
+
+engine.php, v5.0.0ur, in v1.0.3.
+  getAcceptedManagers() accepts authenticationManager.php v5.0.0ur. The help & --storage --encrypt name the user
+  level.
+
+depends.php, the Engine's half, v5.0.0ur, in v1.0.3.
+  PHP's MinimumVersion is 8.1, because every key & record that must survive a power cut is fsync()ed, which PHP has
+  from 8.1. PHP Sodium's purpose names the user level. Documentation/DEPENDENCY_APPROVALS.txt holds both facts.
+
+The Engine's documents, in v1.0.3.
+  ABOUT_AUTHENTICATION.txt, v4.2.0ur, has --A User's Own Encryption Key--. ABOUT_ENCRYPTION.txt has --The User
+  Level--, & every section names what it does at the user level. ABOUT_STORAGE.txt, ABOUT_COMMAND_LINE_ARGUMENTS.txt &
+  ERROR_DESCRIPTIONS.txt name the user level, & 43003, 43004 & 53007 are documented.
+
+Seen working, in v1.0.3.
+  test_userkeys-cli.php, new, 36 checks, signs accounts in & out, exchanges their keys, changes, cuts short & resets
+  their passwords, & makes, refuses & uses recovery keys, & opens each key it is handed with sodium alone. Of 33
+  faults planted in the Authentication Core, 26 failed its first draft, & each of the 7 left has a check of its own
+  now. Why two survived found two faults in the core, each fixed: a key an older recovery key unlocked stayed sealed
+  for it alone, & a recovery key made while a change of password was cut short sealed none of the keys the password
+  the account kept opens. test_encryption-cli.php, 82 checks, & test_storage-cli.php, 177, hold the user level to its
+  rules, a timed walk that stops & goes on, a page killed at the two moments that matter, & --storage --encrypt
+  keeping what a user's key sealed & waiting for a page. Of 21 faults planted in the Encryption Core 15 failed the
+  first draft, & of 31 in the Storage Core 23, one more having been planted wrong, & each fault left has a check of
+  its own now. test_hrcloud3-cli.php, 187 checks, keeps a personal library at the user level through php-cgi as the
+  web server account, from a sign in giving a key to a recovery key unlocking what a reset locked, & 11 faults planted
+  in the Engine & the settings page each failed it. A browser drives the Files & Settings pages over Drive at the user
+  level, 111 of 111, sealing what root encrypted, making a recovery key, locked after a reset & unlocked, & every page
+  validates. A v1.0.2 installation upgraded as README.md says keeps its data key & its values, a sign in made under
+  v1.0.2 is used as it was, & its page seals Drive once its user signs in again.
+
+THE ENCRYPTION CORE. NEW IN v1.0.2. Resources/Engine/Cores/encryptionCore.php, v5.0.0ur.
+  What. A Core that keeps every file a library at the install level holds encrypted, with XChaCha20-Poly1305 from PHP's
+  sodium extension. A file is a header of 128 bytes, HRPCRYPT, a version, a domain, the chunk size, the length, the data
+  key's identifier, a nonce prefix, a wrap nonce & the file's own random key sealed by the data key with the header's
+  first 48 bytes bound, then chunks of 64 KiB, each sealed by the file's key with the prefix & its index as its nonce &
+  the BLAKE2b-256 of the header & a last flag bound. A file of nothing holds one sealed chunk of nothing. A file is taken
+  for an encrypted one only where its header is whole, every reserved byte is zero, its size is exactly what its length
+  takes & its library records the key it names, so a user's file that begins as one does is read as what it is. Any
+  part of a file is decrypted without the rest, so a Range opens only the chunks it needs, & no chunk that does not
+  open is handed on. The data key is a file of its own in Secrets, <slug>-data-key.php, root:<web group> 0640, beside
+  the install secret & never it, so the kernel's replacement of a secret & --rotate-secret leave every file readable.
+  Its identifier is a keyed BLAKE2b of the key, so a damaged key is told from a whole one. -fp makes it through the
+  kernel's writeFileWithoutFollowing(), changeOwnerWithoutFollowing(), openFileWithoutFollowing(), an fsync() where
+  PHP has it, from 8.1, & a link() that never replaces, only in a Secrets that has its role, & never replaces one that
+  is there, so no power cut can leave its name holding nothing after files it encrypted are kept. It is read only
+  where it is a plain file with one name that root owns & no other account may change or, outside its group, reach.
+  Why. Step 4 of HRCloud3's rebuild, which Justin scoped on 11/28/2026: PHP's sodium, the install level first, the core,
+  the format, every write encrypted, decryption while streaming with Range, a level per library & a root command that
+  encrypts existing files. Contents only. Justin chose a data key of its own in Secrets over the install secret, which
+  the kernel may replace, & -fp refusing a new key where a library records an older one. The user level, recovery &
+  names are later steps, & the header's domain is kept for the user level.
+  Memory. Each chunk buffer is shredded with sodium_memzero() before the purge, by shredEncryptionBytes(). The byte by
+  byte loop of purgeSensitiveMemory() costs 0.48 ms for 64 KiB on the test machine, twelve times what sealing it costs,
+  & copies a buffer another variable shares before it overwrites the copy. sodium_memzero() overwrites in place in one
+  call where nothing else holds the buffer, & leaves the variable NULL, so the purge each function ends with still runs
+  & finds nothing. A shared buffer is shredded where its last holder lets it go. Proposed for the kernel, not made here:
+  purgeSensitiveMemory() could do the same for every string where sodium is loaded, & the plain download, which purges
+  each 64 KiB chunk byte by byte, would go from about 140 to several hundred MB a second,
+  as the core's own loops, measured on a file of 256 MB, run at 700 to 800.
+  Errors. 53000 to 53019 are proposed for it, after the Storage Core's 52000 block. 53000 to 53006 are raised.
+  The reference application. HRConvert2 offers no libraries & pins no Encryption Core, so nothing loads it & no -fp
+  step, -v row or help line appears for it.
+  Seen working. test_encryption-cli.php, new, 67 checks, reads every file the core writes again with an opener of its own,
+  written from ABOUT_ENCRYPTION.txt alone. Of 31 faults planted in the core, 30 failed it, & the one left lets a chunk past the
+  last through a bound, which is refused all the same. test_storage-cli.php, 130 checks, encrypts libraries in place while a
+  stand-in changes, takes, swaps or deletes the file at the moment that matters, & 40 faults planted in what the Storage Core
+  does with encryption each failed it. test_hrcloud3-cli.php, 157 checks, uploads to, downloads from & copies out of a library
+  at the install level through php-cgi, & 12 of 13 faults planted in the Engine & the Storage Core failed it. A browser
+  drives the Files page over Drive & a shared library at the install level, 84 of 84, & leaves every file encrypted on the
+  disk. Each fault that survived a first draft has a check of its own now.
+
+storageCore.php, v5.0.0ur, in v1.0.2.
+  A library's settings take Encryption, none or install, & its record & every space carry it as Level, & every space
+  carries KeyRecord, Encryption in the library's own folder at its top, which a personal library now keeps too. Each
+  library records there which data keys its files need, before anything a key encrypts is put in place, & a file is read
+  as encrypted only where its library records the key it names. An upload to a library at the install level is encrypted
+  from where PHP kept it into Incoming, & PHP's copy is taken away at once. A download decrypts as it sends, with Range
+  on what was stored, & checks the chunk it begins in before any header. A listing & the trash give the size that was
+  stored. A copy encrypts into a library at the install level & decrypts into any other. --storage --encrypt encrypts
+  what a library holds without a lock: each file is encrypted into a folder made for it in Incoming, from a handle
+  compared by device & inode, read again, renamed aside into that folder, compared again, & its copy given its name with
+  link(), which never replaces, & a file a page changed meanwhile goes back as it was. The sweep judges Incoming by when
+  each entry last changed, & the folder changed a moment before, so neither the file set aside nor its copy, which is
+  given the file's time, can be swept while either is there.
+  Fixed before delivery, critical. A run killed, interrupted or cut off by the power between setting a file aside &
+  putting its copy in place left the user's only copy in Incoming, unlogged, & the sweep took it a day later, & a
+  power cut soon after a file was converted could leave its copy unwritten with the original gone. Now each folder is
+  named .encrypting, which sweepStorageFolders() never takes, the copy is fsync()ed, & recordEncryptingOrigin() writes
+  Record.json, fsync()ed, naming where the file goes back to & the copy's device & inode, before the file is set
+  aside. recoverEncryptingFolders() puts back what a stopped run left, or lets the file go where the copy is found
+  under its name, from the next run before it walks a space, & from the sweep, through sweptStorageSpaces() &
+  recoverSweptStorage(), at once where no run holds the lock & otherwise a day on. 53006 no longer says a sweep takes
+  the file, because none does, & the record stays beside a file that could not be put back, so it is tried again.
+  returnStoredFile() no longer lets go a file from a folder the trash held whose entry went, because a restore &
+  deleting forever leave the same behind, & puts it in the trash as an entry of its own. A file the trash held as Item
+  is still let go, because a restore answers missing while it is set aside. The data key & each library's record of
+  keys are fsync()ed too. fsync() is PHP 8.1's, which is the oldest PHP from v1.0.3. Seen working: the real root command, killed
+  with SIGKILL 80 times over 60,000 files, 4 times with a file set aside, lost nothing, & every file opened whole,
+  with its own time, by an opener written from the format alone.
+  -v says which libraries are encrypted, which share a disk with the key, & how the key stands. A file that cannot be
+  read, because it is damaged or needs another key, is answered unavailable, an answer every page already knows, so no
+  interface changes, & the log says which it was. A record of the keys that cannot be read, or an Encryption Core that
+  cannot be loaded where a library records a key, leaves every file of its library unavailable, & its listing as it
+  was, so nothing encrypted is ever sent as what was stored. No function's signature changed. storeUploadedFile(),
+  copyStorageFile() & copyStorageTree() keep theirs, & storeUploadedFileAt(), copyStorageFileAt() &
+  copyStorageTreeAt() take what a file is written with. New storageKeyRecordPath(), readStorageKeyIds(),
+  recordStorageKeyId(), storageEncryptionIsLoaded(), storageDataKey(), storedFileLength(), storageWriteEncryption(),
+  encryptStorageUpload(), prepareStoredFileRead(), storageCopyBytes(), storageCopyEncryption(), returnStoredFile(),
+  placeEncryptedStoredFile(), encryptStoredFile(), encryptStorageFolder(), storageLibrarySpaces(),
+  encryptStorageSpace(), encryptStorageLibraries(), printStorageKeyRecords(), describeStorageLibrary(),
+  storageEntryIsEncrypting(), encryptingNameIsWhole(), recordEncryptingOrigin(), readEncryptingRecord(),
+  recoverEncryptingFolder(), recoverEncryptingFolders(), sweptStorageSpaces() & recoverSweptStorage(). sweepStorage()
+  & sweepStorageFolders() keep their signatures.
+  The reference application. A library with no Encryption is at none, so nothing changes for one that offers libraries
+  & sets none, & HRConvert2 offers none.
+
+engine.php, v5.0.0ur, in v1.0.2.
+  encryptionIsOffered() & loadEncryptionCore(), which tries the core once in a process, because the Storage Core asks
+  for it for every file it lists or sends. -v names the Encryption Core where it is offered. listEnginePins() names
+  EncryptionCoreVersion. -fp settles the data key after the install secret, with settleDataKeyForRepair(), which asks
+  the web server account which keys the libraries record through recordedStorageKeyIds(), because root never reads
+  inside a library. New --storage --encrypt & --storage --keys, root's & the web server account's, which root hands to
+  that account as it hands --account over, with runEngineStorageCommand(). The help lists --storage where encryption is
+  offered, & engineSubOptionOwners() names --encrypt & --keys. getAcceptedEngineManifest() pins depends.php v5.0.0ur.
+  The web server account runs --storage with a secret of its own, as it runs --workflow --discard-staged, because the
+  kernel's list of commands granted the install secret is unchanged, so what it logs is in its own temporary folder.
+  Proposed: the kernel grants --storage the install secret, as it grants --account, so what --encrypt logs is in the
+  application's log. Left plain, because the kernel is canon's & nothing --storage does needs the secret.
+
+depends.php, the Engine's half, v5.0.0ur, in v1.0.2.
+  PHP Sodium, a php-extension, not Required, in a new Encryption subsystem. Documentation/DEPENDENCY_APPROVALS.txt holds
+  its record, NOT YET AUDITED.
+
+Build/hrconvert2-approvals.py, v4.3.4ur, in v1.0.2.
+  APPLICATION_SUBSYSTEMS names Encryption, so PHP Sodium's record is the application's. See the note below on --refresh.
+
+
+WHAT CANON TOOK, AT v5.0.0. Every change v0.9.9 & v1.0.0 made to the Engine, entered below as it was made, is
+canon's own from v5.0.0 & stamped v5.0.0. Canon took them with these differences, which HRCloud3 now carries:
+  The Storage Core's three warnings name their settings in plain words, & the Engine's documents name the Page &
+  Storage Cores' settings by their shared names in $EngineSettingNames, because the Engine cannot know the label
+  an application gives a setting. HRCloud3's labels, --Libraries-- & --Trash Lifetime-- among them, are its own.
+  test_storage-cli.php names its application TestApp, so the shared library's own folder there is .testapp.
+  51000 to 51019 are the Page Core's & 52000 to 52019 the Storage Core's, as proposed.
+  displayCore & displayManager are the compositor's names, as proposed.
+  A --File Deletion Age Threshold-- of 0 keeps files forever. See below.
+  No example pins the Page or the Storage Core.
+
+THE CHANGES, AS v0.9.9 & v1.0.0 ENTERED THEM. The stamps are the ones they carried then.
 
 THE STORAGE CORE. NEW IN v1.0.0. Resources/Engine/Cores/storageCore.php, v4.3.4ur.
   What. A Core that keeps what signed in users store in libraries an administrator lists, & the only part of
@@ -219,9 +708,16 @@ DOCUMENTS & TESTS.
   In v1.0.0, new ABOUT_STORAGE.txt, v4.3.4ur, & Build/Tests/test_storage-cli.php. ABOUT_MANAGED_LOCATIONS.txt
   names Libraries, & the four documents above describe the Storage Core. ERROR_DESCRIPTIONS.txt gains 52000,
   its reservation & WARNINGS ABOUT LIBRARIES.
+  In v1.0.2, new ABOUT_ENCRYPTION.txt, v5.0.0ur, & Build/Tests/test_encryption-cli.php. ABOUT_STORAGE.txt is v5.0.0ur.
+  ABOUT_COMMAND_LINE_ARGUMENTS.txt, v3.7.8ur, names --storage, ABOUT_COMPONENTS.txt, v3.8.8ur, the Encryption Core,
+  ABOUT_ENGINE_CONTRACT.txt, v3.8.9ur, $RequiredEncryptionCoreVersion, ABOUT_MANAGED_LOCATIONS.txt, v4.0.1ur, the data
+  key in Secrets, & ABOUT_DEFENSIVE_MEMORY_MANAGEMENT.md, which carries no stamp, how a chunk is shredded.
+  ERROR_DESCRIPTIONS.txt, v3.9.7ur, gains 53000 to 53006, their reservation & WARNINGS ABOUT ENCRYPTION.
+  DEPENDENCY_APPROVALS.txt, v4.3.4ur, gains PHP Sodium. test_storage-cli.php & test_hrcloud3-cli.php cover encrypted
+  libraries, & Build/Tests/README.txt names test_encryption-cli.php & what test_storage-cli.php covers from v1.0.2.
 
 STILL TO PROPOSE. Each is entered here in the build that makes it.
-  Encryption at rest, inside the Storage Core, which every file passes through, with a key each user holds.
+  Encryption at the user level, with a key each user holds, & a way back to it. The header's domain is kept for it.
   A file shared by a link, or with one other user.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -265,9 +761,11 @@ Proposed, each keeping the Engine free of markup & strings:
      as a string a pack lacks is taken from the baseline pack today.
 Until one of these is canon, HRCloud3's interfaces carry their own copy of the interface half, taken from HRConvert2
 v4.3.4's Default interface with only its names changed, & say so in each file it took.
-Where it stands at v0.9.9. Proposals 3 & 4 are in this copy as the Page Core, above. HRC3-SignIn.js has the shape
+Where it stood at v0.9.9. Proposals 3 & 4 are in this copy as the Page Core, above. HRC3-SignIn.js has the shape
 proposal 1 asks for, its endpoint & prefix handed in by the page, & is still carried by the interface. Proposals
 1 & 2 are left to the HRProprietary conversation.
+Where it stands at v1.0.1. Proposals 3 & 4 are canon's from v5.0.0, as the Page Core. Proposals 1 & 2 are on
+canon's list for a later bite, so HRC3-SignIn.js is still the interface's.
 
 AN APPLICATION THAT DRAWS PAGES MAY SERVE NO LOCATION. Met in v0.9.9.
 The warning on every page is fixed in engine.php, above. Two quieter assumptions remain, in files left plain.
@@ -275,6 +773,8 @@ The warning on every page is fixed in engine.php, above. Two quieter assumptions
 whose contract gives no location the served role, where Not served would be true. And every web request
 makes the hosted DATA folder & its session folders, $ConvertTemp, which such an application never writes.
 Proposed: say Not served, & make the hosted DATA folder only for an application that serves it.
+Where it stands at v1.0.1. The fix in verifyRequiredDirs() is canon's from v5.0.0. Not served, & the hosted DATA
+folder, are on canon's list for a later bite.
 
 THE FILE LIFETIME SWEEP REACHES EVERY PLAIN FILE AT THE TOP OF A USER'S FOLDER. Met in v0.9.9.
 The Engine lets a signed in user choose how long their files are kept, & the Authentication Manager removes
@@ -285,19 +785,57 @@ folders an application names.
 Where it stands at v1.0.0. A library is never in Users, so the sweep never reaches one, & a library's trash
 has a lifetime of its own. HRCloud3's contract names $EngineFileLifetimes = array(0), so the Engine offers its
 users no other lifetime, & the sweep applies none.
+Where it stands at v1.0.1. $EngineFileLifetimes is canon's from v5.0.0.
 
 A RELEASE THAT ADDS A SECTION TO config.php. Met in v1.0.0.
 Fixed in setupCore.php, above. HRCloud3's --Libraries-- & --Trash Lifetime-- are a section of their own.
+Where it stands at v1.0.1. The fix is canon's from v5.0.0.
 
 --File Deletion Age Threshold-- SAYS 0 KEEPS FILES FOREVER, & THE SESSION SWEEP READS 0 AS EXPIRE EVERYTHING. Met in v1.0.0.
 The Engine's half of the template says 0 keeps files forever, & cleanDataLocation() says a threshold of zero
 expires everything, because every session is older than nothing, & does so. test_hrcloud3-cli.php sets it to 0
 to make every session expire, & checks that no library is reached. Left plain, because it is not this build's,
 & reported to the HRProprietary conversation: one of the two is wrong.
+Where it stands at v1.0.1. Canon decided at v5.0.0 that 0 keeps files forever, so the request sweep, a bare -c &
+the Resource Manager's sweep keep every session at 0, & -c now still sweeps them all. test_hrcloud3-cli.php
+sweeps with -c now, & checks that it removed sessions & reached no library.
 
 THE DOCUMENTATION CHECKER KNOWS ONLY THE EXAMPLE'S CODE. Met in v0.9.8.
 hrconvert2-doccheck.py reports 38 names in ERROR_DESCRIPTIONS.txt, labels & functions only HRConvert2's
 code has, as it does from the kit's assembled Starter. The message checker already attributes each block
 to the files it names & sets aside what another application raises. The documentation checker could learn
 the same rule. Left to the HRProprietary conversation, which owns both checkers, & unchanged here.
+Where it stands at v1.0.1. Canon's documents name the Page & Storage Cores' settings by their shared names from
+v5.0.0, so none of HRCloud3's labels is in them. From the root of the v1.0.1 tree it reports the same 38 names,
+all HRConvert2's, as canon reports from its Starter by design.
+
+THE PIN BUILD EXPECTS A BOOTSTRAP SCRIPT. Met in v1.0.1.
+--build --pins builds $RequiredConfigScript from Documentation/Build/<application>-setup.sh, the bootstrap script
+an application ships, & reports CANNOT BUILD where there is none, which fails the check whatever every other pin
+says. HRCloud3 ships none, as the kit's Starter ships none, so --build --pins exits 1 for both with every other pin
+matching. HRCloud3's pins for v1.0.1 were moved until it reported nothing else. Left to the HRProprietary
+conversation: a pin whose file the application does not ship could be reported apart, & leave the check passing.
+
+THE APPROVALS TOOL EMPTIES A PIPELINE'S RECORD WHERE THE APPLICATION'S MANIFEST DOES NOT NAME ITS TOOLS. Met in v1.0.2.
+hrconvert2-approvals.py --refresh rewrites every pipeline's DEPENDENCY_APPROVALS.txt from the manifest, keeping only the
+answers for dependencies the manifest still gives that pipeline. HRCloud3 carries canon's pipelines & accepts none, so its
+application manifest names none of their tools, & a refresh run in its tree took from 27 pipeline records the section of
+every tool it holds, FFMPEG's ADOPTED approval among them. HRCloud3 put every one back from v1.0.1 at once, & wrote
+Documentation's record alone with the tool's own functions. Nothing was lost. Proposed: a refresh leaves a record alone,
+& says so, where the manifest gives its pipeline no dependency the record names, or refreshes only the record it is
+pointed at. Left plain, because it is canon's.
+
+A RELEASE THAT RETIRES CODE IS REFUSED WHERE IT IS UNPACKED OVER THE HOSTED LOCATION. Met in v1.0.1.
+codeMissingFromTree() holds every PHP file an installation keeps in Resources & UI against the tree -fp would
+install, so a drop-in of changed files is never installed in place of the whole application. It does not read
+$EngineRetiredPaths. A release whose contract retires code, as v1.0.1 retires Resources/ScanCore & the kit's
+HRConvert2 does from v5.0.0, is refused by -fp run from the hosted location, naming ScanCore.php as missing,
+though -fp in the installation takes that folder away itself. ABOUT_MANAGED_LOCATIONS.txt says a release that
+removes code on purpose installs once Application has been moved aside by hand, & that route also installs a
+config.php of defaults. Unpacked into Application, followed by --config --repair & -fp, as the same document
+says for a drop-in, v1.0.1 installs over v1.0.0, keeps every value an administrator set & every account, & -fp
+takes Resources/ScanCore away. Seen from a v1.0.0 installation, & README.md says to upgrade that way. Proposed:
+codeMissingFromTree() leaves out every path at or beneath one the running tree's contract retires, since those
+are the code a release drops on purpose & says so. Left plain, because the route that keeps an administrator's
+configuration works.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
