@@ -3023,6 +3023,12 @@ renames it into place, which keeps that time, so a file extracted from an archiv
 was removed by the next sweep of a user who keeps files for an hour. A placed file is given the time
 it was placed, as an upload is. Reading the time a file's place changed instead was ruled out,
 because no test can set that time to the past & a deletion nobody can test is not one to ship.
+
+DISABLING AN ACCOUNT ENDS ITS SIGN INS. v5.1.1.
+-h said --account --disable ends every sign in the account had, & it only paused them. Disabled
+stopped each request, & enabling the account again revived every key held before. HRCloud3 found it.
+Disable & enable now move the account's Generation on, as a new password does, so a key held before
+either is ended for good, & an account an older Engine disabled revives nothing when it is enabled.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------

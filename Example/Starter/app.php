@@ -73,7 +73,7 @@ function verifyInstallation() {
   $RequiredPipelineCoreVersion = ltrim($RequiredPipelineCoreVersion, 'vV');
   $RequiredWorkflowCoreVersion = 'v4.3.1';
   $RequiredWorkflowCoreVersion = ltrim($RequiredWorkflowCoreVersion, 'vV');
-  $RequiredAuthenticationCoreVersion = 'v5.1.0';
+  $RequiredAuthenticationCoreVersion = 'v5.1.1';
   $RequiredAuthenticationCoreVersion = ltrim($RequiredAuthenticationCoreVersion, 'vV');
   $RequiredEmailCoreVersion = 'v5.0.0';
   $RequiredEmailCoreVersion = ltrim($RequiredEmailCoreVersion, 'vV');
@@ -82,7 +82,7 @@ function verifyInstallation() {
   // / The Engine is an exact match as well. It is bundled with this application rather than installed
   // / beside it, so the pin & the file it points at are replaced together. The build runs inside the
   // / Engine & cannot write this pin, so it is moved by hand, with the version engine.php declares.
-  $RequiredEngineVersion = 'v5.1.0';
+  $RequiredEngineVersion = 'v5.1.1';
   $RequiredEngineVersion = ltrim($RequiredEngineVersion, 'vV');
   // / The bootstrap script & the install secret, each an exact match. The secret's is the format
   // / of a file the kernel writes, so no shipped file declares it & it is moved by hand.

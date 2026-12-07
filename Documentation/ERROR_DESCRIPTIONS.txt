@@ -9189,6 +9189,10 @@ WARNINGS ABOUT ACCOUNTS
       From v4.2.1. While accounts are on, every response carries the policy, so a page of another site can neither name a
       tab with a key of its own nor hold a tab & read its key. Something was printed before the Engine judged the request,
       which is usually a PHP notice shown because display_errors is on. Turn display_errors off, & put right what it printed.
+    WARNING!!! This page was sent without a policy that keeps it out of a frame of another site, because something was written before its headers. A page of another site could hold it in a frame.
+      From v5.1.1. While accounts are on, every response carries Content-Security-Policy frame-ancestors 'self' &
+      X-Frame-Options SAMEORIGIN, so only a page of this site may hold one of its pages in a frame. It is written just after
+      the warning above, for the same reason, & is put right the same way.
   The Authentication Core raises these about a user's own encryption keys, from v5.1.0. ABOUT_AUTHENTICATION.txt says how they are kept.
     WARNING!!! The encryption keys of <USERNAME> could not be opened as they signed in, so what they keep at the user level cannot be read.
       The password signed them in, & what it wraps did not open, or what a new key needs could not be had. PHP's Argon2id could not have

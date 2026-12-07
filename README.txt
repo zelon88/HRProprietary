@@ -30,7 +30,7 @@ Every file here is from the HRConvert2 v4.3.0 release tree but those Documentati
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
   Resources/Kernel/              The kernel, v5.1.0. Copied into every application unchanged.
-  Resources/Engine/              The Engine, v5.1.0. engine.php, engineConfig.php, the Engine's half
+  Resources/Engine/              The Engine, v5.1.1. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
                                  Sandbox/, the passwd, group & machine-id a sandbox shows, & UI/, the
@@ -73,7 +73,7 @@ order to do it in.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --This Kit's Engine--
 
-THIS ENGINE IS CANON, v5.1.0, & IT RECONCILES EVERY APPLICATION'S COPY.
+THIS ENGINE IS CANON, v5.1.1, & IT RECONCILES EVERY APPLICATION'S COPY.
 Every application carries its own copy of the Engine, & each may change its copy & record the change
 in its own reconciliation file. The Engine's maintainer merges the copies into one Engine by hand.
 This one is the v4.2.4 kit's Engine with HRConvert2's changes to its v4.3.0, which
@@ -93,6 +93,7 @@ v5.1.0 takes HRConvert2's changes to its v4.4.2 & HRCloud3's to its v1.1.0, & HR
 v0.0.8, whose Engine it had not changed. HRConvert2 brings the Gate Core & the Engine reading the
 dependency approval records, & HRCloud3 the Encryption Core, encrypted libraries & sealed names, a
 user's own key, search & rules that organize files, & a terms of service & a privacy policy.
+v5.1.1 ends every sign in of an account that is disabled, & adds one more protection for signed in pages.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
@@ -104,7 +105,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         v5.0.1 corrects a comment, & changes nothing it does.
                                         From v5.1.0 it keeps the folder a command was started in, &
                                         works from / where that folder is gone, as HRConvert2 made it.
-  The Engine                 v5.1.0     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
+  The Engine                 v5.1.1     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
                                         From v4.3.3 a sweep that cannot identify its account sweeps
@@ -164,7 +165,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
   The Gate Core              v5.1.0     New, & HRConvert2's. It judges what a file holds
                                         before a pipeline that names a gate program for its format is
                                         handed it. ABOUT_THE_GATE.txt describes it. No example pins it.
-  The Authentication Core    v5.1.0     From v5.0.0 a user changes their own password & address, & an
+  The Authentication Core    v5.1.1     From v5.0.0 a user changes their own password & address, & an
                                         application names the file lifetimes it offers. From v5.1.0 it
                                         keeps each user's own encryption key, & the recovery key an
                                         administrator allows, & offers a terms of service & a privacy
@@ -179,7 +180,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
   The Encryption Core        v5.1.0     New, & HRCloud3's. It encrypts what a library keeps & seals its
                                         names, with PHP's sodium. ABOUT_ENCRYPTION.txt describes it. No
                                         example pins it.
-  The Authentication Manager v5.1.0     From v5.0.0 an account an administrator removes takes its
+  The Authentication Manager v5.1.1     From v5.0.0 an account an administrator removes takes its
                                         libraries with it, & from v5.1.0 its encryption keys. A new
                                         password an administrator gives locks them.
   The Resource Manager       v5.0.0     From v5.0.0 its scheduled sweep keeps files forever where --File
@@ -559,6 +560,9 @@ every request with 28000. The Engine needs PHP 8.1 from v5.1.0. An application w
 a file v5.1.0 changed merges the two, as its reconciliation file says it changed it. The approvals
 tool writes v5.1.0 into each record, so --refresh rewrites them, & leaves alone a record that names a
 dependency the application's manifest does not hold.
+
+v5.1.1 changed the Engine, the Authentication Core & the Authentication Manager. An application on v5.1.0 takes all three &
+pins the Engine & the Authentication Core at v5.1.1 by hand. Nothing in config.php changed.
 
 The rest of what follows is HRConvert2's.
 

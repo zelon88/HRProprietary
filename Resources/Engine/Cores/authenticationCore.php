@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v5.1.0.
+// / v5.1.1.
 // / The Authentication Core, one of the Engine's cores.
 // / It keeps accounts, signs users in & out, confirms an address, recovers an account & limits how often each may be tried.
 // / A signed in page holds a key in its memory & nowhere a browser keeps for a site, so no cookie is ever set.
@@ -21,6 +21,7 @@
 // / From v5.1.0, where a library is at the user level, each user is given a key of their own as they sign in, wrapped under
 // / their password with Argon2id & kept in Keys, apart from their account. A sign in keeps it for its page, wrapped for the key the page
 // / holds, & a change of password wraps it again. A password reset locks it, & a recovery key the user chose to make unlocks it.
+// / From v5.1.1 every page is kept out of a frame of a page of another site.
 // / The Email Core sends each code. Without it, signing in with valid credentials still works, & every email that would
 // / have been sent & every incorrect password is a warning in the log.
 // / The application pins it exactly via $RequiredAuthenticationCoreVersion, & the Engine loads it where authentication is on.
@@ -42,7 +43,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, A c
 
 // / -----------------------------------------------------------------------------------
 // / The version of this component. Read by the application without executing this file.
-$AuthenticationCoreVersion = 'v5.1.0';
+$AuthenticationCoreVersion = 'v5.1.1';
 // / -----------------------------------------------------------------------------------
 
 
@@ -2453,6 +2454,22 @@ function sendOpenerPolicy() {
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
+// / A function to let only a page of this site hold one of its pages in a frame, from v5.1.1.
+// / Accepts nothing. Returns TRUE when the policy was sent.
+// / Content-Security-Policy frame-ancestors 'self' lets only a page of this site hold one of its pages in a frame, & X-Frame-Options
+// / SAMEORIGIN says the same to a browser that reads only that. A response that sends a policy of its own later, as a download does,
+// / replaces the first, & keeps the second.
+function sendFramingPolicy() {
+  // / Set variables.
+  $PolicyWasSent = FALSE;
+  if (!headers_sent()) {
+    header('Content-Security-Policy: frame-ancestors \'self\'');
+    header('X-Frame-Options: SAMEORIGIN');
+    $PolicyWasSent = TRUE; }
+  return $PolicyWasSent; }
+// / -----------------------------------------------------------------------------------
+
+// / -----------------------------------------------------------------------------------
 // / A function to decide who a request is from, & whether this core answers it.
 // / Accepts nothing. Returns how the request is answered: an empty string for the application, page to draw a page of this core's, or answered.
 // / answered means the request was one of this core's actions & its reply was written, so the application draws nothing & runs nothing.
@@ -2468,7 +2485,8 @@ function sendOpenerPolicy() {
 // / holds one, as HasRecoveryKey, because the Storage Core seals nothing with their key until they do where one is required.
 // / A visitor who must sign in where nobody can, because the accounts folder is missing, is error 43000. The page still says signing in is unavailable.
 // / Only a web request served as the web server account is judged. The command line signs nobody in.
-// / Every such request is sent Cross-Origin-Opener-Policy first, from v4.2.1, as sendOpenerPolicy() says why.
+// / Every such request is sent Cross-Origin-Opener-Policy first, from v4.2.1, as sendOpenerPolicy() says why, & from v5.1.1 a policy
+// / that keeps it out of a frame of a page of another site, as sendFramingPolicy() says.
 // / It holds Agreement, from v5.1.0, which says which of the terms of service & the privacy policy are offered, whether a user
 // / must agree to them & the hash a page sends where they do, as agreementDocuments() works it out, & never their text. A request for
 // / the page terms or privacy is drawn that page, signed in or not, because a visitor must read them before they register, & it holds
@@ -2497,6 +2515,7 @@ function adoptAuthenticationIdentity() {
     'Document' => array('Kind' => '', 'Offered' => FALSE, 'Text' => ''));
   if ($authenticationSettings['Enabled'] && !$RunningFromCLI && (string)$CurrentUser === (string)$ApacheUser) {
     if (!sendOpenerPolicy()) warningEntry('This page was sent without Cross-Origin-Opener-Policy, because something was written before its headers. A page of another site could reach the key a signed in tab holds.');
+    if (!sendFramingPolicy()) warningEntry('This page was sent without a policy that keeps it out of a frame of another site, because something was written before its headers. A page of another site could hold it in a frame.');
     list ($saltIsReady, $accountsSalt) = accountsSalt();
     $accountsAreAvailable = ($saltIsReady && $authenticationSettings['UserLoc'] !== '' && is_dir($authenticationSettings['UserLoc']) && !is_link($authenticationSettings['UserLoc']) && is_writable($authenticationSettings['UserLoc']));
     $EnginePageState['Available'] = $accountsAreAvailable;

@@ -13,7 +13,7 @@
 // / that carries it.
 // /
 // / File Information ...
-// / v5.1.0.
+// / v5.1.1.
 // / The Engine. It provides the environment an application runs in.
 // / The application pins it exactly via $RequiredEngineVersion.
 // / Error block 35000 through 35019 is reserved. 35000 is the direct load guard every component shares, the kernel's included.
@@ -44,7 +44,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, The
 
 // / -----------------------------------------------------------------------------------
 // / The version of this Engine. Read by the application WITHOUT executing this file.
-$EngineVersion = 'v5.1.0';
+$EngineVersion = 'v5.1.1';
 // / -----------------------------------------------------------------------------------
 
 
@@ -1274,7 +1274,7 @@ function getAcceptedManagers() {
     'resourceManager.php' => 'v5.0.0',
     'workerManager.php' => 'v4.0.8',
     'requestManager.php' => 'v4.1.3',
-    'authenticationManager.php' => 'v5.1.0');
+    'authenticationManager.php' => 'v5.1.1');
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
   // / $AcceptedManagers is not purged, because it is the return value.
   purgeSensitiveMemory($EnableMemoryProtection);

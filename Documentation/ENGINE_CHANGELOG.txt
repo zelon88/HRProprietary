@@ -25,6 +25,17 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 
 
 --------------------
+COMMIT 12/07/2026
+v5.1.1 - Accounts. A disabled account's sign ins end, & one more protection for signed in pages.
+
+-v5.1.1.
+-Disabling or enabling an account ends every sign in it had, as -h says. The Authentication Manager moves the account's Generation on.
+-One more protection for signed in pages, in the Authentication Core.
+-Both found by HRCloud3.
+-engine.php pins the Authentication Manager at v5.1.1. Both examples pin the Engine & the Authentication Core at v5.1.1.
+-test_userkeys-cli.php holds both.
+
+--------------------
 COMMIT 12/04/2026
 v5.1.0 - Canon's own fixes. A timer says how it last ran, a refresh keeps what it cannot write, & a release that retires code installs.
 

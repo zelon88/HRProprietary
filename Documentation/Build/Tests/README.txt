@@ -231,7 +231,8 @@ Each has been run from the root of the Example, assembled from the v5.1.0 kit, i
                                      the Pipeline Core, each failed it. They are the faults of those two files HRConvert2's own
                                      gate suite was held to.
   test_encryption-cli.php            94 checks, every one passed, from the Example's assembly & from the Starter's.
-  test_userkeys-cli.php              60 checks, every one passed, from the Example's assembly & from the Starter's.
+  test_userkeys-cli.php              60 checks, every one passed, from the Example's assembly & from the Starter's. From
+                                     v5.1.1, 65 from the Example's, & three planted faults in its two new parts each failed it.
 
 ScanCore's own scancore-check-cli.php & scancore-test-cli.php have been run from its folder in the Example's assembly,
 inside contained.sh, from v5.0.1. Every check passed, & all 98 cases. With /tmp writable by root alone, as contained.sh left it
