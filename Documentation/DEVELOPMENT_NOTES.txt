@@ -104,6 +104,15 @@ The listener's state lives in that account's folder & reading it refuses root. -
 root hands the question to that account & relays its answer, which is the truth about a
 listener that account runs. -v run as root reports the listener as NOT ASKED for that reason.
 
+BISECT.SH IS CANON. v5.1.3.
+ABOUT_NETWORK_ISOLATION.txt cited Documentation/Build/bisect.sh, & only HRConvert2 carried it. Canon
+takes it as HRConvert2 has it, byte for byte, so every product can carry one copy. It keeps its own
+stamp, v4.0.0. Its content did not change, & the version rule leaves a published stamp to the Owner.
+It is a probe, not a gate. It gives no verdict, & exits 0 whatever its stages show. It is written for
+LibreOffice, its stages are not in order of width, & its base is its own copy, not sandboxCommand()'s.
+The document now says what it does, rather than that it removes one permission at a time. Making it
+follow sandboxCommand() & run any tool is a work order of its own. Purple_Team NCR-0009.
+
 WORK STOPS BEFORE THE KERNEL RUNS OUT OF USER NAMESPACES. v4.0.6.
 Every sandbox is a user namespace, & the kernel refuses a new one once the web server account
 holds user.max_user_namespaces of them. A conversion started then fails inside its sandbox, where
