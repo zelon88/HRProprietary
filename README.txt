@@ -30,7 +30,7 @@ Every file here is from the HRConvert2 v4.3.0 release tree but those Documentati
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
   Resources/Kernel/              The kernel, v5.1.0. Copied into every application unchanged.
-  Resources/Engine/              The Engine, v5.1.1. engine.php, engineConfig.php, the Engine's half
+  Resources/Engine/              The Engine, v5.1.2. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
                                  Sandbox/, the passwd, group & machine-id a sandbox shows, & UI/, the
@@ -73,7 +73,7 @@ order to do it in.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --This Kit's Engine--
 
-THIS ENGINE IS CANON, v5.1.1, & IT RECONCILES EVERY APPLICATION'S COPY.
+THIS ENGINE IS CANON, v5.1.2, & IT RECONCILES EVERY APPLICATION'S COPY.
 Every application carries its own copy of the Engine, & each may change its copy & record the change
 in its own reconciliation file. The Engine's maintainer merges the copies into one Engine by hand.
 This one is the v4.2.4 kit's Engine with HRConvert2's changes to its v4.3.0, which
@@ -94,6 +94,7 @@ v0.0.8, whose Engine it had not changed. HRConvert2 brings the Gate Core & the E
 dependency approval records, & HRCloud3 the Encryption Core, encrypted libraries & sealed names, a
 user's own key, search & rules that organize files, & a terms of service & a privacy policy.
 v5.1.1 ends every sign in of an account that is disabled, & adds one more protection for signed in pages.
+v5.1.2 has -u=edge fetch the default branch, whatever the repository names it, where it fetched master.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
@@ -105,7 +106,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         v5.0.1 corrects a comment, & changes nothing it does.
                                         From v5.1.0 it keeps the folder a command was started in, &
                                         works from / where that folder is gone, as HRConvert2 made it.
-  The Engine                 v5.1.1     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
+  The Engine                 v5.1.2     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
                                         From v4.3.3 a sweep that cannot identify its account sweeps
@@ -127,7 +128,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         library keeps its files encrypted, & -fp fails where the install
                                         secret or a data key is unsettled. --build --pins passes a
                                         bootstrap script the application does not ship.
-  The Setup Core             v5.1.0     HRConvert2's repair of a displayed section, & HRProtect's
+  The Setup Core             v5.1.2     HRConvert2's repair of a displayed section, & HRProtect's
                                         timers & the folders an application declares. From v4.3.2 -fp
                                         removes the installation it replaces only once the new one is
                                         in place, & puts it back where the new one cannot be. From
@@ -150,11 +151,12 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         it. From v5.1.0 it asks APT what it offers first, installs what a
                                         subsystem requires with it, & reads & judges every dependency
                                         approval record.
-  The Environment Core       v4.3.3     Pinned by the Engine, which does not start without it. Its copies
+  The Environment Core       v5.1.2     Pinned by the Engine, which does not start without it. Its copies
                                         of three kernel functions, which never loaded, are gone, & it
                                         builds no protection page of its own. From v4.3.3 it reads the
                                         web server account's group without id, & its curl reads no
-                                        .curlrc.
+                                        .curlrc. From v5.1.2 -u=edge fetches the default branch, whatever
+                                        its name.
   The Pipeline Core          v5.1.0     An application that accepts no pipeline converts nothing, & that
                                         is no failure. From v5.0.0 a pipeline may ask a converter again
                                         only where KILL or TERM stopped it & keep nothing a command left
@@ -191,7 +193,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                              removed five gates nothing read. v5.0.0 added $EngineEnableStorage,
                              $EngineFileLifetimes, the five values the Page Core reads, & the texts
                              of the address & notice emails.
-  The Engine's settings      config-template.php v5.1.0. --Record Events-- moved into it from
+  The Engine's settings      config-template.php v5.1.2. --Record Events-- moved into it from
                              HRProtect's half. v4.2.7 changed only the comments on --Require Sandbox--
                              & --Require Sandbox On Docker--. From v5.0.0 it holds --Maximum Per
                              Conversion Runtime--, --Default Per Conversion Runtime-- & four email
@@ -563,6 +565,9 @@ dependency the application's manifest does not hold.
 
 v5.1.1 changed the Engine, the Authentication Core & the Authentication Manager. An application on v5.1.0 takes all three &
 pins the Engine & the Authentication Core at v5.1.1 by hand. Nothing in config.php changed.
+
+v5.1.2 changed the Engine, the Environment & Setup Cores & the Engine's settings. An application on v5.1.1 takes all four &
+pins the Engine & the Setup Core at v5.1.2 by hand. Nothing in config.php changed.
 
 The rest of what follows is HRConvert2's.
 

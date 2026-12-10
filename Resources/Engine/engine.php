@@ -13,7 +13,7 @@
 // / that carries it.
 // /
 // / File Information ...
-// / v5.1.1.
+// / v5.1.2.
 // / The Engine. It provides the environment an application runs in.
 // / The application pins it exactly via $RequiredEngineVersion.
 // / Error block 35000 through 35019 is reserved. 35000 is the direct load guard every component shares, the kernel's included.
@@ -44,7 +44,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, The
 
 // / -----------------------------------------------------------------------------------
 // / The version of this Engine. Read by the application WITHOUT executing this file.
-$EngineVersion = 'v5.1.1';
+$EngineVersion = 'v5.1.2';
 // / -----------------------------------------------------------------------------------
 
 
@@ -1310,7 +1310,7 @@ function getAcceptedEnvironmentCore() {
   global $EnableMemoryProtection;
   $AcceptedEnvironmentCore = array();
   $AcceptedEnvironmentCore = array(
-    'environmentCore.php' => 'v4.3.3');
+    'environmentCore.php' => 'v5.1.2');
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
   // / $AcceptedEnvironmentCore is not purged, because it is the return value.
   purgeSensitiveMemory($EnableMemoryProtection);
@@ -6948,7 +6948,7 @@ function showHelpInfo() {
   print('Update targets'.$Lol);
   print('  -u                          Install the target set in config.php.'.$Lol);
   print('  -u=latest                   Install the newest tagged release.'.$Lol);
-  print('  -u=edge                     Install the current state of the master branch.'.$Lol);
+  print('  -u=edge                     Install the current state of the default branch.'.$Lol);
   print('                              Not a release. Its version may match no release.'.$Lol);
   print('  -u=v#.#.#                   Install that tagged release, such as v3.6.8.'.$Lol);
   print('                              A partial version, such as v3.6, is refused.'.$Lol);

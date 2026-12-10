@@ -3115,8 +3115,16 @@ Engine from the cache. That core read the Engine's version from the file on disk
 has no opcode cache, reported nothing wrong. --touch gives every file the time it is unpacked.
 
 EDGE IS NOT A RELEASE.
--u=edge installs the master branch as it stands. It carries whatever version master holds,
+-u=edge installs the default branch as it stands. It carries whatever version that branch holds,
 which may match no release at all.
+
+EDGE FOLLOWS THE DEFAULT BRANCH. v5.1.2.
+-u=edge fetched archive/refs/heads/master, a name that came with the Engine from HRConvert2, so it
+could not update HRProtect, whose only branch is main. It fetches archive/HEAD now, which GitHub
+serves from the default branch whatever its name, so no setting is needed & a renamed branch never
+breaks an update. An update branch in the contract was the alternative. It is more explicit, but it
+is one more value every application must get right. The updater takes the one folder a tarball holds
+whatever its name, so nothing else changed. NCR-0004 & WO-0002.
 
 AUTOMATIC UPDATES ARE OFF UNTIL AN ADMINISTRATOR TURNS THEM ON. v4.2.3.
 An update replaces the code a server runs with what a release holds, so it is the administrator's
