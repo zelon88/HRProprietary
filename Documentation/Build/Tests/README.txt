@@ -168,7 +168,7 @@ test_userkeys-cli.php are the Engine's own, from v5.1.0, HRCloud3's suites for t
 
 WHAT HAS BEEN RUN.
 
-Each has been run from the root of the Example, assembled from the v5.1.2 kit, inside contained.sh, with PHP 8.3.6.
+Each has been run from the root of the Example, assembled from the v5.1.3 kit, inside contained.sh, with PHP 8.3.6.
 
   test_events-cli.php                440 checks, every one passed.
   test_events_load-cli.php           27 checks, every one passed. Four planted faults in engine.php, each failed it.

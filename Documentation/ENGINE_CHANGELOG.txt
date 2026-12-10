@@ -25,6 +25,15 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 
 
 --------------------
+COMMIT 12/09/2026
+v5.1.3 - bisect.sh. Canon carries the sandbox probe its documents cite.
+
+-v5.1.3.
+-No part of the Engine changed.
+-Documentation/Build/bisect.sh, from HRConvert2, byte for byte. It keeps its stamp, v4.0.0. Purple_Team NCR-0009.
+-ABOUT_NETWORK_ISOLATION.txt says what bisect.sh does: stages added to a narrow base, not one permission removed at a time.
+
+--------------------
 COMMIT 12/08/2026
 v5.1.2 - Edge. -u=edge installs the default branch, whatever its name.
 
