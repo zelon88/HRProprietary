@@ -97,6 +97,7 @@ user's own key, search & rules that organize files, & a terms of service & a pri
 v5.1.1 ends every sign in of an account that is disabled, & adds one more protection for signed in pages.
 v5.1.2 has -u=edge fetch the default branch, whatever the repository names it, where it fetched master.
 v5.1.3 changes no part of the Engine. It carries bisect.sh, which ABOUT_NETWORK_ISOLATION.txt cites, from HRConvert2.
+v5.1.4 changes no part of the Engine. It renews the dependency approvals of Purple_Team's WO-0003, in 28 records.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
@@ -573,6 +574,9 @@ pins the Engine & the Setup Core at v5.1.2 by hand. Nothing in config.php change
 
 v5.1.3 changes no part of the Engine. An application takes Documentation/Build/bisect.sh & ABOUT_NETWORK_ISOLATION.txt,
 & pins nothing new.
+
+v5.1.4 changes no part of the Engine. An application takes the renewed sections into its own approval records at its canon
+sync, never a whole record, & pins nothing new.
 
 The rest of what follows is HRConvert2's.
 

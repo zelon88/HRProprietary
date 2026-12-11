@@ -675,6 +675,17 @@ accept holds such records, as the kit's Starter does, & HRCloud3 lost 27 records
 Such a record is left as it is now, & so is a README that declares such a name, & --refresh &
 --readme each say which & why. A record is refreshed where the manifest declares everything it names.
 
+A RENEWAL IS ONE ANSWER PER DEPENDENCY. v5.1.4.
+Each renewal of Purple_Team WO-0003 is written once & put into every record that names the
+dependency, rendered by hrconvert2-approvals.py's own render_dependency() from the facts the section
+already holds, so a refresh in any product keeps it byte for byte & leaves the facts alone. A
+product takes a renewal by its sections, never by replacing its records whole, because HRConvert2's
+Model record is ahead of canon's & a whole record from canon would undo it. A dependency the
+products are retiring is approved to the end of its year & not renewed past it, as PyMeshLab is. A
+condition written before these renewals that says not to approve a dependency again binds the
+renewal after them, so Genisoimage, Syslinux Utils & the p7zip-full package have their final
+approval here, & each is replaced before 01/01/2028. Purple_Team MN-0003.
+
 THE ENGINE NEEDS PHP 8.1. v5.1.0.
 PHP has fsync() from 8.1, & the Encryption, Storage & Authentication Cores hand a key, a record & what
 encrypting a file sets aside to the disk with it before anything depends on them. HRCloud3 raised its
