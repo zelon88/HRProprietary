@@ -148,6 +148,9 @@ WHAT IS HERE.
                                      the hash a user agrees to, an account made & signed in only once it agrees, agreeing again
                                      once a document changes or once only, a document that cannot be read, what root's -v judges
                                      the web server account may read, & what a wrong password learns, which is nothing new.
+                                     From v5.1.5, the limit on attempts, what an attempt that did not fail takes back, & an
+                                     attempt whose record cannot be opened, which is refused. From v5.1.5, a trade asked again
+                                     with its number, & a pass for an upload, each request's $_FILES & start made up.
   test_limits-cli.php                The limits a command runs under, from v5.0.0: a command a user scope holds, run for real
                                      through a stand-in systemd-run, & the time limit, whether sandboxCommand() built a
                                      sandbox & what sandboxWasBuilt() keeps, the LibreOffice module's command with & without
@@ -168,7 +171,7 @@ test_userkeys-cli.php are the Engine's own, from v5.1.0, HRCloud3's suites for t
 
 WHAT HAS BEEN RUN.
 
-Each has been run from the root of the Example, assembled from the v5.1.3 kit, inside contained.sh, with PHP 8.3.6.
+Each has been run from the root of the Example, assembled from the v5.1.5 kit, inside contained.sh, with PHP 8.3.6.
 
   test_events-cli.php                440 checks, every one passed.
   test_events_load-cli.php           27 checks, every one passed. Four planted faults in engine.php, each failed it.
@@ -235,7 +238,8 @@ Each has been run from the root of the Example, assembled from the v5.1.3 kit, i
   test_encryption-cli.php            94 checks, every one passed, from the Example's assembly & from the Starter's.
   test_userkeys-cli.php              60 checks, every one passed, from the Example's assembly & from the Starter's. From
                                      v5.1.1, 65 from the Example's, & three planted faults in its two new parts each failed it.
-                                     From v5.1.2, 65 from the Starter's as well.
+                                     From v5.1.2, 65 from the Starter's as well. From v5.1.5, 83 from each, & five planted
+                                     faults in Parts 13 & 14 each failed it.
 
 ScanCore's own scancore-check-cli.php & scancore-test-cli.php have been run from its folder in the Example's assembly,
 inside contained.sh, from v5.0.1. Every check passed, & all 98 cases. With /tmp writable by root alone, as contained.sh left it
