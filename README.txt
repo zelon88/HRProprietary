@@ -30,7 +30,7 @@ Every file here is from the HRConvert2 v4.3.0 release tree but those Documentati
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
   Resources/Kernel/              The kernel, v5.1.0. Copied into every application unchanged.
-  Resources/Engine/              The Engine, v5.1.2. engine.php, engineConfig.php, the Engine's half
+  Resources/Engine/              The Engine, v5.1.5. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
                                  Sandbox/, the passwd, group & machine-id a sandbox shows, & UI/, the
@@ -74,7 +74,7 @@ order to do it in.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --This Kit's Engine--
 
-THIS ENGINE IS CANON, v5.1.2, & IT RECONCILES EVERY APPLICATION'S COPY.
+THIS ENGINE IS CANON, v5.1.5, & IT RECONCILES EVERY APPLICATION'S COPY.
 Every application carries its own copy of the Engine, & each may change its copy & record the change
 in its own reconciliation file. The Engine's maintainer merges the copies into one Engine by hand.
 This one is the v4.2.4 kit's Engine with HRConvert2's changes to its v4.3.0, which
@@ -98,6 +98,7 @@ v5.1.1 ends every sign in of an account that is disabled, & adds one more protec
 v5.1.2 has -u=edge fetch the default branch, whatever the repository names it, where it fetched master.
 v5.1.3 changes no part of the Engine. It carries bisect.sh, which ABOUT_NETWORK_ISOLATION.txt cites, from HRConvert2.
 v5.1.4 changes no part of the Engine. It renews the dependency approvals of Purple_Team's WO-0003, in 28 records.
+v5.1.5 hardens the limit on attempts, answers a trade asked again with the same key & signs an upload in by a pass.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
@@ -109,7 +110,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         v5.0.1 corrects a comment, & changes nothing it does.
                                         From v5.1.0 it keeps the folder a command was started in, &
                                         works from / where that folder is gone, as HRConvert2 made it.
-  The Engine                 v5.1.2     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
+  The Engine                 v5.1.5     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
                                         From v4.3.3 a sweep that cannot identify its account sweeps
@@ -170,11 +171,12 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
   The Gate Core              v5.1.0     New, & HRConvert2's. It judges what a file holds
                                         before a pipeline that names a gate program for its format is
                                         handed it. ABOUT_THE_GATE.txt describes it. No example pins it.
-  The Authentication Core    v5.1.1     From v5.0.0 a user changes their own password & address, & an
+  The Authentication Core    v5.1.5     From v5.0.0 a user changes their own password & address, & an
                                         application names the file lifetimes it offers. From v5.1.0 it
                                         keeps each user's own encryption key, & the recovery key an
                                         administrator allows, & offers a terms of service & a privacy
                                         policy a user may be asked to agree to, as HRCloud3 made it.
+                                        From v5.1.5 an attempt is counted before it is judged.
   The Email Core             v5.0.0     From v5.0.0 it sends an address change & a notice.
   The Page Core              v5.0.0     HRCloud3's. It draws every page from an interface's components.
                                         No example pins it yet.
@@ -196,7 +198,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                              removed five gates nothing read. v5.0.0 added $EngineEnableStorage,
                              $EngineFileLifetimes, the five values the Page Core reads, & the texts
                              of the address & notice emails.
-  The Engine's settings      config-template.php v5.1.2. --Record Events-- moved into it from
+  The Engine's settings      config-template.php v5.1.5. --Record Events-- moved into it from
                              HRProtect's half. v4.2.7 changed only the comments on --Require Sandbox--
                              & --Require Sandbox On Docker--. From v5.0.0 it holds --Maximum Per
                              Conversion Runtime--, --Default Per Conversion Runtime-- & four email
@@ -577,6 +579,10 @@ v5.1.3 changes no part of the Engine. An application takes Documentation/Build/b
 
 v5.1.4 changes no part of the Engine. An application takes the renewed sections into its own approval records at its canon
 sync, never a whole record, & pins nothing new.
+
+v5.1.5 changed the Engine, the Authentication Core & the Engine's settings. An application on v5.1.4 takes all three, pins the
+Engine & the Authentication Core at v5.1.5 by hand, maps SignInUploadPassWindow in its contract where it lets it be set, & runs
+--config --repair once.
 
 The rest of what follows is HRConvert2's.
 

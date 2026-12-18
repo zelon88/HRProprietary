@@ -315,6 +315,7 @@ $EngineSettingNames = array(
   'UserStorageQuota' => 'UserStorageQuota',
   'SignInKeyLifetime' => 'SignInKeyLifetime',
   'SignInExchangeInterval' => 'SignInExchangeInterval',
+  'SignInUploadPassWindow' => 'SignInUploadPassWindow',
   'SignInMaximumLifetime' => 'SignInMaximumLifetime',
   'MinimumPasswordLength' => 'MinimumPasswordLength',
   'SignInAttemptLimit' => 'SignInAttemptLimit',
