@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v4.3.4.
+// / v5.1.6.
 // / This file declares what the Model conversion pipeline is & what it can do.
 // / It is read by pipelineCore.php on every request & it must stay cheap.
 // / It assigns variables & does nothing else, with no functions, no logic & no output.
@@ -33,7 +33,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-34000,
 // / The version of this pipeline folder. Read without executing this file, then matched
 // / exactly against the pin in getAcceptedPipelines(). This version covers the whole
 // / folder, so pipeline.php beside it ships & moves with this file.
-$PipelineVersion = 'v4.3.4';
+$PipelineVersion = 'v5.1.6';
 
 // / What this pipeline is dispatched as. A conversion pipeline takes one file & returns
 // / the six value contract. An operation pipeline takes a selection & returns its own
@@ -114,5 +114,14 @@ $PipelineDependencies = array('Assimp', 'PyMeshLab', 'Python 3.14', 'NumPy 3.14'
 // / Assimp reads every model this pipeline converts, so nothing is converted without it.
 // / MeshLab, or PyMeshLab where it is on, writes what Assimp cannot, & a format neither writes is refused with its own error.
 $PipelineRequiredDependencies = array('Assimp');
+// / The gate program that judges each input before this pipeline is handed it, from v5.1.6, by its name in the Gates folder.
+// / The Gate Core runs it at dispatch, & this pipeline is never handed an input named here unjudged. See Documentation/ABOUT_THE_GATE.txt.
+// / An application that accepts this pipeline accepts each program in $EngineAcceptedGates & pins the Gate Core, or the gate fails
+// / closed, & this pipeline converts no input named here.
+// / An input named by none, fbx among them, reaches its reader as it was uploaded, & the sandbox is its boundary.
+// / The obj program may hand this pipeline a copy without the lines that name a material library by a path or by the OBJ's own name.
+$PipelineGates = array(
+  'obj' => 'obj.php', 'gltf' => 'gltf.php', 'glb' => 'gltf.php',
+  'stl' => 'stl.php', 'ply' => 'ply.php', 'off' => 'off.php', '3ds' => '3ds.php', 'dae' => 'dae.php');
 // / -----------------------------------------------------------------------------------
 ?>

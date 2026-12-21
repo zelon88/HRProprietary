@@ -122,7 +122,7 @@ $EngineAcceptedPipelines = array(
   'SVG' => 'v4.3.4',
   'Drawing' => 'v4.2.8',
   'Image' => 'v4.3.0',
-  'Model' => 'v4.3.4',
+  'Model' => 'v5.1.6',
   'Video' => 'v4.3.0',
   'Ebook' => 'v4.2.8',
   'Audio' => 'v4.3.0',
@@ -165,6 +165,20 @@ $EngineAcceptedSharedModules = array(
   'workFolder.php' => 'v4.2.5',
   'ffmpegDemuxers.php' => 'v4.3.0',
   'imageMagickDecoders.php' => 'v4.3.0');
+
+// / The gate programs a pipeline may name & the exact version each must report.
+// / A gate program judges what a file of one format holds before the pipeline that will read it opens it, & the Gate Core runs it.
+// / Each is a file in Resources/Pipelines/Gates. A pipeline names the program for each of its inputs in its own $PipelineGates, & a
+// / program not named here is never read, so the pipeline is never handed that input unjudged.
+// / The Model pipeline names all seven. See Documentation/ABOUT_THE_GATE.txt.
+$EngineAcceptedGates = array(
+  'obj.php' => 'v5.1.6',
+  'gltf.php' => 'v5.1.6',
+  'stl.php' => 'v5.1.6',
+  'ply.php' => 'v5.1.6',
+  'off.php' => 'v5.1.6',
+  '3ds.php' => 'v5.1.6',
+  'dae.php' => 'v5.1.6');
 
 // / Where each of this application's own pins reads its version from.
 // / php convertCore.php --build --pins --write writes every pin from the files named here,

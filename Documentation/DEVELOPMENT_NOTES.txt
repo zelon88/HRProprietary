@@ -309,6 +309,17 @@ is a weaker control than a sandbox rather than none. That holds where no sandbox
 sandboxCommand() lets the command run, under the policy. Where one is required, the administrator or
 the profile has said no, so the page split is refused as every other OCR command is. HRConvert2's OCR
 pipeline has refused it since its v4.3.1.
+
+A SANDBOX ROOT BUILDS SHOWS ITS TOOL /proc/sys READ ONLY. v5.1.6.
+The user namespace maps the tool in a sandbox to the account that built it, so the kernel judges the
+tool's files as that account's, & root's where root built the sandbox. bubblewrap means to lay
+/proc/sys read only, & never does, because the kernel refuses a remount of that folder whoever asks,
+while the files beneath it are open to root. So a tool in a sandbox root built could open the host's
+kernel settings to write them. Where $RunningAsRoot is TRUE, sandboxCommand() binds /proc/sys read
+only straight after --proc /proc, so a tool still reads every setting & writes none. A sandbox any
+other account builds is built as before, flag for flag. It is Change 16 of HRProtect v1.0.0's
+ENGINE_RECONCILIATION_HRPROTECT.txt, taken line for line. test_sandbox_root-cli.php holds it, inside
+contained-install.sh, where a sandbox makes a /proc of its own. Purple_Team WO-0011 & NCR-0035.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -732,6 +743,24 @@ lets go, so a program keeps numbers & text, never a document's own objects, & ga
 visits each object of a JSON value once, from a list, where the count it replaced recursed &
 shredded a copy of everything below each object. Testing found each of these with files made to make
 a program do as much work as it can, & a program is tested with them before it ships.
+
+THE LIBRARY CARRIES THE GATE PROGRAMS, & THE MODEL PIPELINE NAMES THEM. v5.1.6.
+Until v5.1.6 the library carried no gate program, so the Model pipeline named none, & every mtllib
+line in an OBJ an upload held reached Assimp's material library parser inside the sandbox, wherever
+an application accepted the Model pipeline, as Example/HRConvert2 does. Canon takes HRConvert2's
+Resources/Pipelines/Gates as its master holds it at 12e6fa1, its v4.4.8: obj.php & gltf.php at
+v4.4.8, & stl.php, ply.php, off.php, 3ds.php & dae.php at v4.3.9, with index.html, which is the
+library's own page. Each program is v5.1.6 in canon, & names no application. Its header names the
+Engine, & each function's note gives canon's version. Its code is HRConvert2's line for line, but
+for its guard. Every other file of the library opened directly says HRConvert2-34000. A gate program
+names the application as an error does: the name config.php gives it, else the name its entry point
+declares, else Application, which is what one opened directly says, because nothing has named it.
+Why each judges as it does is in HRConvert2's DEVELOPMENT_NOTES.txt, & ABOUT_THE_GATE.txt says what
+each holds a file to. The Model pipeline is v5.1.6 & names a program for each input it judges,
+eight inputs to seven programs, as HRConvert2's did from its v4.3.9 until its v4.4.6.
+Example/HRConvert2 accepts the seven & pins the Gate Core, & the Starter, which converts nothing,
+does neither. test_gate_programs-cli.php holds the OBJ program to how it reads a mtllib line.
+Purple_Team WO-0010 & NCR-0033.
 
 AN APPLICATION THAT ACCEPTS NO PIPELINE CONVERTS NOTHING. v4.3.2.
 Until v4.3.2 an empty $EngineAcceptedPipelines was a warning, error 34001 & a Pipeline Core stood
@@ -2124,6 +2153,8 @@ Each was written by the one application that needs it, & neither example has any
 to encrypt, so pinning one would add a core nothing runs. The Encryption Core is new cryptography,
 tested by HRCloud3's suites, which canon runs, & reviewed by nobody outside that work. Canon takes it
 as tested, & a review by someone who did not write it is due before a second application pins it.
+From v5.1.6 Example/HRConvert2 pins the Gate Core, because the Model pipeline it accepts names gate
+programs.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -30,7 +30,7 @@ Every file here is from the HRConvert2 v4.3.0 release tree but those Documentati
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
   Resources/Kernel/              The kernel, v5.1.0. Copied into every application unchanged.
-  Resources/Engine/              The Engine, v5.1.5. engine.php, engineConfig.php, the Engine's half
+  Resources/Engine/              The Engine, v5.1.6. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
                                  Sandbox/, the passwd, group & machine-id a sandbox shows, & UI/, the
@@ -41,7 +41,8 @@ names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an appli
                                  Copied into an application's Resources/Pipelines a folder at a time.
                                  The ScanCore pipeline's folder holds ScanCore/, the ScanCore program it
                                  runs, from v5.0.0, which was Resources/ScanCore until then. It is
-                                 ScanCore v2.0.0, as tagged on GitHub, from v5.0.1.
+                                 ScanCore v2.0.0, as tagged on GitHub, from v5.0.1. Gates/ holds the
+                                 seven gate programs the Model pipeline names, from v5.1.6.
                                  See --The Pipeline Library--.
   Example/HRConvert2/            HRConvert2's entry point, version file, contract & bootstrap script,
                                  & the build scripts its manifest names. The worked example. Read it,
@@ -74,7 +75,7 @@ order to do it in.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --This Kit's Engine--
 
-THIS ENGINE IS CANON, v5.1.5, & IT RECONCILES EVERY APPLICATION'S COPY.
+THIS ENGINE IS CANON, v5.1.6, & IT RECONCILES EVERY APPLICATION'S COPY.
 Every application carries its own copy of the Engine, & each may change its copy & record the change
 in its own reconciliation file. The Engine's maintainer merges the copies into one Engine by hand.
 This one is the v4.2.4 kit's Engine with HRConvert2's changes to its v4.3.0, which
@@ -99,6 +100,8 @@ v5.1.2 has -u=edge fetch the default branch, whatever the repository names it, w
 v5.1.3 changes no part of the Engine. It carries bisect.sh, which ABOUT_NETWORK_ISOLATION.txt cites, from HRConvert2.
 v5.1.4 changes no part of the Engine. It renews the dependency approvals of Purple_Team's WO-0003, in 28 records.
 v5.1.5 hardens the limit on attempts, answers a trade asked again with the same key & signs an upload in by a pass.
+v5.1.6 shows /proc/sys read only to a tool in a sandbox root builds. The library carries seven gate programs, & the Model
+pipeline names them.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
@@ -110,7 +113,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         v5.0.1 corrects a comment, & changes nothing it does.
                                         From v5.1.0 it keeps the folder a command was started in, &
                                         works from / where that folder is gone, as HRConvert2 made it.
-  The Engine                 v5.1.5     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
+  The Engine                 v5.1.6     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
                                         From v4.3.3 a sweep that cannot identify its account sweeps
@@ -132,6 +135,8 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         library keeps its files encrypted, & -fp fails where the install
                                         secret or a data key is unsettled. --build --pins passes a
                                         bootstrap script the application does not ship.
+                                        From v5.1.6 a sandbox root builds shows its tool /proc/sys read
+                                        only, as HRProtect made it.
   The Setup Core             v5.1.2     HRConvert2's repair of a displayed section, & HRProtect's
                                         timers & the folders an application declares. From v4.3.2 -fp
                                         removes the installation it replaces only once the new one is
@@ -170,7 +175,9 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         approves what it runs, where an administrator asks for that.
   The Gate Core              v5.1.0     New, & HRConvert2's. It judges what a file holds
                                         before a pipeline that names a gate program for its format is
-                                        handed it. ABOUT_THE_GATE.txt describes it. No example pins it.
+                                        handed it. ABOUT_THE_GATE.txt describes it. From v5.1.6
+                                        Example/HRConvert2 pins it, because the Model pipeline names
+                                        gate programs.
   The Authentication Core    v5.1.5     From v5.0.0 a user changes their own password & address, & an
                                         application names the file lifetimes it offers. From v5.1.0 it
                                         keeps each user's own encryption key, & the recovery key an
@@ -358,16 +365,23 @@ the command it runs, so killing it stops the sandbox now that timeout is bubblew
 a page split where a sandbox is required & none can be built, as its other commands are refused. Stream's
 comments name timeout. The LibreOffice module asks sandboxWasBuilt() whether it was sandboxed, & limits
 the command it builds again where it was not.
+Model is v5.1.6, because it names a gate program for each input it judges, in $PipelineGates. The
+seven programs are in Resources/Pipelines/Gates, each v5.1.6, from HRConvert2 v4.4.8, with comments
+that name no application. ABOUT_THE_GATE.txt describes each.
 
 An application adopts a pipeline in seven steps.
 
   1. Copy its folder into the application's Resources/Pipelines, with Resources/Pipelines/index.html,
      every module its $PipelineSharedModules names from Resources/Pipelines/Shared, &
-     Shared/index.html. Scan runs the scanner pipelines, so it is adopted with ClamAV, ScanCore or
-     both. ScanCore's folder carries the ScanCore program in ScanCore/, from v5.0.0, so it comes with it.
+     Shared/index.html. Every gate program its $PipelineGates names comes from Resources/Pipelines/Gates,
+     with Gates/index.html, from v5.1.6. Scan runs the scanner pipelines, so it is adopted with ClamAV,
+     ScanCore or both. ScanCore's folder carries the ScanCore program in ScanCore/, from v5.0.0, so it
+     comes with it.
   2. Pin it. The folder's name & its $PipelineVersion go in $EngineAcceptedPipelines, & each shared
      module & its $SharedModuleVersion in $EngineAcceptedSharedModules. A folder the contract does not
-     name is never loaded.
+     name is never loaded. Each gate program & its $GateProgramVersion go in $EngineAcceptedGates, &
+     the entry point pins the Gate Core in $RequiredGateCoreVersion, or the pipeline converts no input
+     it names a program for.
   3. Declare its tools. Each name in $PipelineDependencies is an entry in Resources/Contract/depends.php,
      under the subsystem $PipelineSubsystem names, or in the Engine's half, which holds the parts of the
      operating system a pipeline runs, from v4.3.4. Example/HRConvert2's depends.php holds every other entry.
@@ -583,6 +597,10 @@ sync, never a whole record, & pins nothing new.
 v5.1.5 changed the Engine, the Authentication Core & the Engine's settings. An application on v5.1.4 takes all three, pins the
 Engine & the Authentication Core at v5.1.5 by hand, maps SignInUploadPassWindow in its contract where it lets it be set, & runs
 --config --repair once.
+
+v5.1.6 changed the Engine. An application on v5.1.5 takes engine.php & pins the Engine at v5.1.6 by hand. One that accepts the
+Model pipeline also takes its folder & Resources/Pipelines/Gates, accepts the seven programs at v5.1.6 in $EngineAcceptedGates,
+pins the Gate Core at v5.1.0 where it does not, & raises the Model pipeline's pin to v5.1.6.
 
 The rest of what follows is HRConvert2's.
 

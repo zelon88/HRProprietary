@@ -25,6 +25,22 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 
 
 --------------------
+COMMIT 12/21/2026
+v5.1.6 - A sandbox root builds shows /proc/sys read only. The library carries seven gate programs, & the Model pipeline names them.
+
+-v5.1.6.
+-The Engine is v5.1.6. Where root builds a sandbox, sandboxCommand() binds /proc/sys read only over the /proc it makes.
+-A sandbox any other account builds is built as before. From HRProtect v1.0.0, its Change 16. Purple_Team WO-0011 & NCR-0035.
+-Both examples pin the Engine at v5.1.6, & test_starter-cli.php expects it.
+-New Resources/Pipelines/Gates: obj.php, gltf.php, stl.php, ply.php, off.php, 3ds.php & dae.php, each v5.1.6, & index.html.
+-From HRConvert2 v4.4.8, at 12e6fa1. They name no application. One opened directly names the application as an error does.
+-The Model pipeline is v5.1.6. It names a gate program for each input it judges, in $PipelineGates.
+-An obj's mtllib line naming a path, a drive, a scheme, the folder above or the obj itself is left out of the copy it reads.
+-Example/HRConvert2 accepts the seven in $EngineAcceptedGates, pins the Gate Core at v5.1.0 & the Model pipeline at v5.1.6.
+-ABOUT_THE_GATE.txt says the library carries them, & which pipeline names them. ERROR_DESCRIPTIONS.txt names their refusal.
+-New test_gate_programs-cli.php & test_sandbox_root-cli.php. Purple_Team WO-0010 & NCR-0033.
+
+--------------------
 COMMIT 12/12/2026
 v5.1.5 - Sign in. Harden the limit on attempts, answer a trade asked again & sign an upload in by a pass.
 
