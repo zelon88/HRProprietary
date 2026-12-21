@@ -82,7 +82,7 @@ function verifyInstallation() {
   // / The Engine is an exact match as well. It is bundled with this application rather than installed
   // / beside it, so the pin & the file it points at are replaced together. The build runs inside the
   // / Engine & cannot write this pin, so it is moved by hand, with the version engine.php declares.
-  $RequiredEngineVersion = 'v5.1.5';
+  $RequiredEngineVersion = 'v5.1.6';
   $RequiredEngineVersion = ltrim($RequiredEngineVersion, 'vV');
   // / The bootstrap script & the install secret, each an exact match. The secret's is the format
   // / of a file the kernel writes, so no shipped file declares it & it is moved by hand.

@@ -7284,11 +7284,13 @@ ERROR MESSAGE
   ERROR!!! HRConvert2-34000, A pipeline configuration cannot be loaded directly!
   ERROR!!! HRConvert2-34000, A pipeline converter cannot be loaded directly!
   ERROR!!! HRConvert2-34000, A pipeline component cannot be loaded directly!
+  ERROR!!! <APPLICATION_NAME>-34000, A pipeline component cannot be loaded directly!
 
 FILE
   /Resources/Pipelines/<PIPELINE_NAME>/pipelineConfig.php
   /Resources/Pipelines/<PIPELINE_NAME>/pipeline.php
   /Resources/Pipelines/Shared/<MODULE_NAME>.php
+  /Resources/Pipelines/Gates/<PROGRAM_NAME>.php
 
 FATAL
   YES
@@ -7308,6 +7310,9 @@ ERROR DESCRIPTION
   Do not write a new index.html file. Copy an existing one from elsewhere in the installation.
   Until v3.9.9 the Pipeline Core raised this too, as The Pipeline Core component cannot be loaded directly.
   It is an Engine core now & raises Engine-35000 like the others.
+  From v5.1.6 a gate program's refusal names the application as an error does: the name config.php gives it, else the name
+  its entry point declares, else Application. Opened directly nothing has named it, so it says Application-34000. Every other
+  file of the library still says HRConvert2-34000.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 

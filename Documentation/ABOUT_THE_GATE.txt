@@ -214,32 +214,38 @@ block that holds what a file holds weighs it first.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
---HRConvert2's Gate Programs--
+--The Gate Programs--
 
-The pipeline library this kit carries names no gate program yet, & Resources/Pipelines/Gates is not
-in it. HRConvert2 carries the first programs written for the gate, & they are described here as the
-example to write one from.
+The pipeline library carries seven gate programs in Resources/Pipelines/Gates, from v5.1.6, & the
+Model pipeline names them in $PipelineGates, a program for each input it judges. HRConvert2 wrote
+them, & canon takes them as HRConvert2 v4.4.8 has them, with comments that name no application.
+They are also the example to write one from.
 
-Seven programs, which HRConvert2's Model pipeline names. Each reads its format as the reader behind
-the Model pipeline reads it, MeshLab's for stl, ply, off, 3ds & dae, & Assimp's for obj, gltf & glb, &
-passes only a file whose structure is what it says it is. DEVELOPMENT_NOTES.txt says why.
+An application that accepts the Model pipeline accepts the seven in $EngineAcceptedGates, each at
+its version, & pins the Gate Core in $RequiredGateCoreVersion, as Example/HRConvert2 does. Without
+both the gate fails closed, & the Model pipeline converts no input it names a program for.
+
+Each reads its format as the reader behind the Model pipeline reads it, MeshLab's for stl, ply, off,
+3ds & dae, & Assimp's for obj, gltf & glb, & passes only a file whose structure is what it says it is.
 
   obj.php    An OBJ names its material libraries on mtllib lines, & a reader opens each from beside
-             the OBJ. A plain file name finds nothing, because the OBJ is alone in its folder, so it
-             is kept. A line naming a path, a drive, a scheme or the folder above is left out of a
-             copy the pipeline reads instead. Lines are read as Assimp reads them, so a backslash joins
-             the next line on, & a carriage return, a NUL & a form feed each end a line. A line longer
-             than 8 MiB is refused, & so is a backslash joining lines in a way no program writes. It is
-             the one program that rewrites.
+             the OBJ. A plain file name finds nothing there but the OBJ, which is alone in its
+             folder, so it is kept unless it is the OBJ's own, in any case, quoted or percent
+             encoded. A line naming a path, a drive, a scheme, the folder above or the OBJ itself is
+             left out of a copy the pipeline reads instead, & the gate says how many were. Lines are
+             read as Assimp reads them, so a backslash joins the next line on, & a carriage return, a
+             NUL & a form feed each end a line. Every byte up to 0x20 that ends no line is white space
+             before mtllib & after it, & a line's library is judged as Blender reads it as well. A
+             line longer than 8 MiB is refused, & so is a backslash joining lines in a way no program
+             writes. It is the one program that rewrites.
   gltf.php   Judges gltf & glb. A buffer must be held in the glTF itself, as a data URI, & an image
-             must be one or a plain file name. A data URI's header must end within 128 bytes. A glb's
-             header & chunk lengths must each end inside the file. The JSON is read by gateReadJson(),
-             so a key named twice in one object is refused.
+             must be one or a plain file name. A data URI's header must end within 128 bytes, & end
+             ;base64. A glb's header & chunk lengths must each end inside the file. The JSON is read
+             by gateReadJson(), so a key named twice in one object is refused.
   off.php    Passes only the plainest OFF. A header of ST, C & N before OFF, in any order, & three counts,
              a line for each vertex & a line for each face, naming 3 or 4 different vertices the file
-             holds, & any colour 3 or 4 numbers. It was the Model pipeline's own check from v4.3.3, which
-             read the letters in one order only, & refused what MeshLab writes for a mesh with normals &
-             colours.
+             holds, & any colour 3 or 4 numbers. The letters in any order pass what MeshLab writes for a
+             mesh with normals & colours.
   stl.php    Tells a binary STL from a text one as the reader does, & holds each to what the reader
              then reads. A binary STL's length must be what its count of triangles takes, within what
              the reader allows, & never shorter. A text STL's first line must end.
@@ -258,8 +264,9 @@ passes only a file whose structure is what it says it is. DEVELOPMENT_NOTES.txt 
              no element may nest more than 256 deep. Without PHP's XML extension it says it could not
              judge a dae.
 
-fbx is named by none. It is read by HRConvert2's own build of Assimp, whose FBX importer the Assimp
-review of v4.3.2 covered.
+
+Every other input the Model pipeline reads, fbx among them, is named by none, & reaches its reader as
+it was uploaded, with the sandbox as its boundary.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------

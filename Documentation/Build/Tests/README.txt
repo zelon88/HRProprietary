@@ -81,6 +81,17 @@ WHAT IS HERE.
                                      & gateUpload() with each verdict, over programs it writes. The Pipeline Core's
                                      readPipelineGates(), judgeInputAtGate() with & without a Gate Core, & runConversion() handing
                                      a candidate the copy a program rewrote, refusing, trying the next & raising 34011.
+  test_gate_programs-cli.php         The gate programs the library carries, from v5.1.6, each loaded by the Gate Core at the
+                                     version it reports. The OBJ program handed OBJ files as gateUpload() hands the Model
+                                     pipeline its input: the OBJ's own name, in any case, quoted or percent encoded, white space
+                                     up to 0x20 before mtllib & after it, a plain name kept, & a path, a drive, a scheme & the
+                                     folder above left out, with the count the gate gives. The Model pipeline's $PipelineGates,
+                                     & each program opened directly, which names the application as an error does.
+  test_sandbox_root-cli.php          The sandbox root builds, from v5.1.6, inside contained-install.sh, where a sandbox makes a
+                                     /proc of its own. sandboxCommand() run as root binds /proc/sys read only straight after
+                                     --proc, & a tool in it is refused a setting opened to write, & still reads it. Built by
+                                     another account it is built as before, & the same open is refused, as it is in root's
+                                     sandbox run by that account.
   test_contract-cli.php              Strict contract mode: the six values, what sets one in a contract's text, & an Engine that
                                      does not start without one. Each code checker's check named strict, run as a program from
                                      folders the suite writes, must name exactly what the Engine names.
@@ -167,11 +178,15 @@ v5.0.0, HRCloud3's suites for the Page & Storage Cores, & no example of the kit 
 the Engine's own, from v5.0.0. test_approvals-cli.php is the Engine's own, from v5.1.0. So is test_gate-cli.php, written for
 the Gate Core from the parts of HRConvert2's own gate suite that need none of its gate programs. test_encryption-cli.php &
 test_userkeys-cli.php are the Engine's own, from v5.1.0, HRCloud3's suites for the Encryption Core & for each user's own key.
+test_gate_programs-cli.php is the Engine's own, from v5.1.6, for the gate programs canon took from HRConvert2 v4.4.8. Its OBJ
+part holds the program to what parts 3.20 & 3.21 of HRConvert2's hrconvert2-test-e2e.py show through Blender, without Blender.
+test_sandbox_root-cli.php is the Engine's own, from v5.1.6, for Change 16 of HRProtect v1.0.0. It holds what part 25 of HRProtect's
+hrprotect-e2e.sh holds, without an installation.
 
 
 WHAT HAS BEEN RUN.
 
-Each has been run from the root of the Example, assembled from the v5.1.5 kit, inside contained.sh, with PHP 8.3.6.
+Each has been run from the root of the Example, assembled from the v5.1.6 kit, inside contained.sh, with PHP 8.3.6.
 
   test_events-cli.php                440 checks, every one passed.
   test_events_load-cli.php           27 checks, every one passed. Four planted faults in engine.php, each failed it.
@@ -240,6 +255,12 @@ Each has been run from the root of the Example, assembled from the v5.1.5 kit, i
                                      v5.1.1, 65 from the Example's, & three planted faults in its two new parts each failed it.
                                      From v5.1.2, 65 from the Starter's as well. From v5.1.5, 83 from each, & five planted
                                      faults in Parts 13 & 14 each failed it.
+  test_gate_programs-cli.php         45 checks, every one passed, from the Example's assembly & from the Starter's.
+                                     HRConvert2's faults F34 & F35, planted in obj.php, failed it with 11 & 4 checks, the
+                                     OBJ's own name kept, & only a space or a tab taken after mtllib.
+  test_sandbox_root-cli.php          8 checks, every one passed, from the Example's assembly & from the Starter's, inside
+                                     contained-install.sh. With the flag taken out of sandboxCommand(), as HRProtect's
+                                     F100-17 takes it, 2 failed, 1.1 & 1.2, the tool's open let through, & nothing written.
 
 ScanCore's own scancore-check-cli.php & scancore-test-cli.php have been run from its folder in the Example's assembly,
 inside contained.sh, from v5.0.1. Every check passed, & all 98 cases. With /tmp writable by root alone, as contained.sh left it
