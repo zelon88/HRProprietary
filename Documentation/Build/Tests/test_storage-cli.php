@@ -17,6 +17,8 @@
 // data key in a Secrets of its own. It keeps libraries at the install level, & has --storage --encrypt encrypt what they hold. It lifts
 // the functions that encrypt a file in place into namespaces, where a stand-in for one call makes a page change, take, swap or delete
 // what is being encrypted at exactly the moment that matters, & then lets the call go ahead.
+// From v5.1.7 it keeps libraries that compress what they keep encrypted, & each user's choice of it, in Part 18, & reads what each
+// wrote with the Encryption Core's own readers, which test_encryption-cli.php holds to the format.
 // It removes nothing itself. What the Storage Core removes is what it made, beneath the scratch folder.
 
 if (PHP_SAPI !== 'cli') { if (!headers_sent()) http_response_code(404); die(); }
@@ -76,7 +78,9 @@ liftFunctions($storageCoreFile, array('storageNameIsUsable', 'libraryNameIsUsabl
   'storageDiskName', 'storageNameKeyRank', 'newStorageDiskName', 'movedStorageDiskName', 'freeStorageDiskName', 'sealStorageFolderNames', 'storageRecordNames', 'openTrashRecordNames',
   'freeReturnedName', 'storageFilesAfterIn', 'sealTrashRecordNames', 'forgetConversionFor', 'forgetConversionForNames', 'storageDiskPath', 'shownStoragePath', 'storageRuleKinds',
   'storageRulesPath', 'storageRuleIsWhole', 'readStorageRules', 'writeStorageRules', 'storageRuleFor', 'shownStorageRules', 'answerStorageRules', 'organizeStorageItem',
-  'storeOrganizedUploads', 'storageNameHolds', 'searchStorageSpace', 'sealedStorageSpace', 'shredStorageEncryption'), array());
+  'storeOrganizedUploads', 'storageNameHolds', 'searchStorageSpace', 'sealedStorageSpace', 'shredStorageEncryption', 'readLibraryCompression', 'storageCompressionPath',
+  'storageCompressionIsChosen', 'storageSpaceCompresses', 'storageCompressionSkips', 'storageCompressionIsLoaded', 'storedFileNeedsCompression', 'storageCopyBytesAt', 'storedItemShownName',
+  'chooseStorageCompression'), array());
 liftFunctions($storageCoreFile, array('placeStorageItem', 'renameStorageItem', 'moveStorageItem', 'removeStorageTree', 'trashStorageItem', 'restoreStorageItem', 'purgeStorageTrash',
   'sweepStorageFolders', 'removeAccountStorage', 'answerStorageAction', 'storeUploadedFile', 'writeStorageAuthors', 'forgetStorageAuthors', 'recordStorageKeyId', 'encryptStorageUpload',
   'storeUploadedFileAt', 'returnStoredFile', 'placeEncryptedStoredFile', 'encryptStoredFile', 'recordEncryptingOrigin', 'recoverEncryptingFolder', 'writeStorageConversion', 'forgetStorageConversion',
@@ -87,7 +91,9 @@ if (!is_file($encryptionCoreFile)) testStop($tree.' has no Encryption Core, whic
 liftFunctions($encryptionCoreFile, array('encryptionFormat', 'encryptionIsAvailable', 'encryptionLevelIsUsable', 'shredEncryptionBytes', 'encryptionCountBytes', 'encryptionBytesCount',
   'encryptedFileBytes', 'readEncryptionBytes', 'dataKeyId', 'describeEncryptionHeader', 'makeEncryptionHeader', 'readEncryptionHeader', 'classifyEncryptedFile', 'openFileKey', 'cryptEncryptionChunk',
   'encryptFileStream', 'decryptFileRange', 'encryptedChunkOpens', 'dataKeyPath', 'readDataKey', 'describeDataKey', 'userKeysAreAvailable', 'reencryptFileStream', 'makeUserKey',
-  'nameFormat', 'nameSealingIsAvailable', 'encodeNameText', 'decodeNameText', 'nameKeyTag', 'makeNameKey', 'sealName', 'sealedNameTag', 'openSealedName', 'makeNameIvText'), array());
+  'nameFormat', 'nameSealingIsAvailable', 'encodeNameText', 'decodeNameText', 'nameKeyTag', 'makeNameKey', 'sealName', 'sealedNameTag', 'openSealedName', 'makeNameIvText',
+  'compressionIsAvailable', 'compressedFileBytesAtMost', 'makeEncryptionHeaderAt', 'readCompressedIndex', 'compressedChunkPlace', 'openChunkBody', 'readEncryptedChunk', 'writeEncryptedStream',
+  'compressFileStream', 'recompressFileStream'), array());
 // The web server account's numbers are kept for the life of the process the first time they are asked for, so they are asked for once
 // here, as the web server account's, before Part 12 names root as that account for the folders this suite owns.
 if (webServerAccountNumbers()[1] < 0) testStop('This host has no www-data group, which a data key is given here as -fp gives it to the web server account.');
@@ -636,8 +642,10 @@ foreach ($fieldCases as $fieldCase) {
 check('each action answers what its fields allow, & a name is used exactly as it was written', $wrongAnswers === array() && is_dir($LibraryLoc.'/Drive/aaaaaaaaaaaaaaaaaa/Files/Ok (2)'), implode("\n", $wrongAnswers));
 testRequest(array());
 list ($storageReply, $fileWasSent, $replyIsJudged) = answerStorageAction($storageSettings, 'libraries', $bob);
+// From v5.1.7 each says its Compression, whether what the account writes to it is compressed, & whether they chose it.
 check('the libraries are listed with what each user may do, & how long the trash keeps what it holds', field($storageReply, 'Outcome') === 'libraries' && field($storageReply, 'TrashDays') === 30
-  && json_encode(field($storageReply, 'Libraries')) === '[{"Name":"Drive","Kind":"personal","Writable":true,"Purgeable":true,"Level":"none","Levels":[]},{"Name":"Shared","Kind":"shared","Writable":false,"Purgeable":false,"Level":"none","Levels":[]}]',
+  && json_encode(field($storageReply, 'Libraries')) === '[{"Name":"Drive","Kind":"personal","Writable":true,"Purgeable":true,"Level":"none","Levels":[],"Compression":"off","Compresses":false,"CompressChosen":false},'
+  .'{"Name":"Shared","Kind":"shared","Writable":false,"Purgeable":false,"Level":"none","Levels":[],"Compression":"off","Compresses":false,"CompressChosen":false}]',
   json_encode($storageReply));
 testRequest(array('StorageAction' => 'list', 'StorageName' => "name\0", 'StorageTrashId' => '20261127061500-1a2b3c4d5e6f7a8b', 'StorageWhenTaken' => 'keep '));
 check('a field is read only where it is exactly what it must be', storageInput('StorageAction', 'action') === array('list', TRUE) && storageInput('StorageName', 'name') === array('', FALSE)
@@ -2666,6 +2674,194 @@ setHooks(array());
 check('-v says the names of a library above none are kept as they are where sodium cannot seal them, & does not fail it',
   strpos($plainNamesRow, 'OK, personal, encrypted, its names kept as they are, because PHP\'s sodium extension cannot seal them, ') === 0, $plainNamesRow);
 testRequest(array());
+$TestSessionKeys = array();
+$TestSessionFolder = '';
+
+
+// Part 18. Compression, from v5.1.7. A library whose Compression is on has each file written to a space of it above none compressed
+// as it is encrypted, & one whose Compression is offered lets each user choose for their own space. A file whose name says it is compressed
+// already is never tried, what a space holds already is kept as it is, & a compressed file this PHP cannot read is error 53008.
+
+// Says which version of the format a stored file is written at, 1 or 2, or 0 where it is in neither, as its header's ninth byte says.
+function versionOf($plainPath) {
+  clearstatcache();
+  $diskPath = onDisk($plainPath);
+  $headerBytes = (is_file($diskPath) && !is_link($diskPath)) ? (string)file_get_contents($diskPath, FALSE, NULL, 0, 9) : '';
+  return (strlen($headerBytes) === 9 && substr($headerBytes, 0, 8) === 'HRPCRYPT') ? ord($headerBytes[8]) : 0; }
+
+// Text that compresses, of the length given.
+function squeezable($byteCount) {
+  return substr(str_repeat('A line that says the same thing again, as a log does. ', intdiv($byteCount, 50) + 1), 0, $byteCount); }
+
+$zipLibraries = array('Squeezed' => array('Kind' => 'personal', 'Location' => '', 'Encryption' => 'install', 'Compression' => 'on'),
+  'Choosy' => array('Kind' => 'personal', 'Location' => '', 'Encryption' => 'user', 'Compression' => 'offered'), 'Loose' => array('Kind' => 'personal', 'Location' => '', 'Encryption' => 'install'),
+  'Bare' => array('Kind' => 'personal', 'Location' => ''), 'Team' => array('Kind' => 'shared', 'Location' => '', 'Writers' => 'everyone', 'Encryption' => 'install', 'Compression' => 'on'),
+  'Raisable' => array('Kind' => 'personal', 'Location' => '', 'EncryptionUpTo' => 'install', 'Compression' => 'offered'),
+  'RaisableOn' => array('Kind' => 'personal', 'Location' => '', 'EncryptionUpTo' => 'install', 'Compression' => 'on'),
+  'WrongWord' => array('Kind' => 'personal', 'Location' => '', 'Encryption' => 'install', 'Compression' => 'yes'),
+  'SharedOffer' => array('Kind' => 'shared', 'Location' => '', 'Writers' => 'admins', 'Encryption' => 'install', 'Compression' => 'offered'),
+  'PlainOn' => array('Kind' => 'personal', 'Location' => '', 'Compression' => 'on'), 'Unset' => array('Kind' => 'personal', 'Location' => '', 'Encryption' => 'install', 'Compression' => 'off'));
+$storageSettings = testSettings(array('TestLibraries' => $zipLibraries));
+$zipCompression = array();
+foreach ($storageSettings['Libraries'] as $zipName => $zipRecord) $zipCompression[$zipName] = (string)field($zipRecord, 'Compression');
+check('a library\'s Compression is off, on or offered, offered by a personal library alone, & only where its files are encrypted, & one that cannot be used compresses nothing & is a warning',
+  $zipCompression === array('Squeezed' => 'on', 'Choosy' => 'offered', 'Loose' => 'off', 'Bare' => 'off', 'Team' => 'on', 'Raisable' => 'offered', 'RaisableOn' => 'on', 'WrongWord' => 'off', 'SharedOffer' => 'off',
+  'PlainOn' => 'off', 'Unset' => 'off') && count($storageSettings['Refused']) === 0
+  && logHolds('WARNING!!! Nothing written to the library WrongWord is compressed, because its Compression is not off, on or offered.')
+  && logHolds('WARNING!!! Nothing written to the library SharedOffer is compressed, because its Compression is offered, which only a personal library may be.')
+  && logHolds('WARNING!!! Nothing written to the library PlainOn is compressed, because it keeps no file encrypted, & a file is compressed only as it is encrypted.')
+  && count(preg_grep('/ is compressed, because /', $TestLog)) === 3 && field($storageSettings['Libraries']['Unset'], 'CompressionProblem') === '', json_encode(array($zipCompression, $TestLog)));
+list ($zipUserMade, $zipUserKey, $zipUserId) = makeUserKey();
+$zipper = array('Name' => 'zipper-record', 'Username' => 'zipper', 'Role' => 'user', 'Folder' => 'dddddddddddddddddd', 'KeyIds' => array($zipUserId), 'LockedKeys' => array(), 'KeysWereRead' => TRUE,
+  'HasRecoveryKey' => TRUE);
+$TestSessionKeys = array($zipUserId => $zipUserKey);
+$TestSessionFolder = 'dddddddddddddddddd';
+list ($squeezedReady, $zipSqueezed) = storageSpace($storageSettings, 'Squeezed', $zipper);
+list ($choosyReady, $zipChoosy) = storageSpace($storageSettings, 'Choosy', $zipper);
+list ($looseReady, $zipLoose) = storageSpace($storageSettings, 'Loose', $zipper);
+list ($bareReady, $zipBare) = storageSpace($storageSettings, 'Bare', $zipper);
+list ($teamReady, $zipTeam) = storageSpace($storageSettings, 'Team', $zipper);
+list ($raisableReady, $zipRaisable) = storageSpace($storageSettings, 'Raisable', $zipper);
+list ($raisableOnReady, $zipRaisableOn) = storageSpace($storageSettings, 'RaisableOn', $zipper);
+list ($squeezedMay, $squeezedEncryption) = storageWriteEncryption($zipSqueezed);
+list ($looseMay, $looseEncryption) = storageWriteEncryption($zipLoose);
+check('what is written to a space is compressed where its library\'s Compression is on & it is above none, or offered & its user chose it, & never at none',
+  $squeezedReady === TRUE && $choosyReady === TRUE && $teamReady === TRUE && $raisableReady === TRUE && field($zipSqueezed, 'Compresses') === TRUE && field($zipChoosy, 'Compresses') === FALSE
+  && field($zipLoose, 'Compresses') === FALSE && field($zipBare, 'Compresses') === FALSE && field($zipTeam, 'Compresses') === TRUE && field($zipRaisable, 'Compresses') === FALSE
+  && $raisableOnReady === TRUE && field($zipRaisableOn, 'Level') === 'none' && field($zipRaisableOn, 'Compresses') === FALSE
+  && $squeezedMay === TRUE && field($squeezedEncryption, 'Compresses') === TRUE && $looseMay === TRUE && !isset($looseEncryption['Compresses']));
+$zipUploadText = squeezable(300000);
+$zipUploadPath = writeScratchFile($base.'/zip-upload', $zipUploadText, 0600);
+$zipIncoming = incomingStoragePath($zipSqueezed['Incoming']);
+$zipUploaded = encryptStorageUpload($zipUploadPath, $zipIncoming, $squeezedEncryption);
+$plainUploadPath = writeScratchFile($base.'/plain-upload', $zipUploadText, 0600);
+$plainIncoming = incomingStoragePath($zipLoose['Incoming']);
+$plainUploaded = encryptStorageUpload($plainUploadPath, $plainIncoming, $looseEncryption);
+check('an upload to a space that compresses is compressed as it is encrypted, from where PHP kept it, which is taken away, & one to a space that does not is written as it always was',
+  $zipUploaded === TRUE && versionOf($zipIncoming) === 2 && filesize($zipIncoming) < intdiv(encryptedFileBytes(300000), 10) && openStored($zipIncoming) === $zipUploadText && !file_exists($zipUploadPath)
+  && $plainUploaded === TRUE && versionOf($plainIncoming) === 1 && filesize($plainIncoming) === encryptedFileBytes(300000) && openStored($plainIncoming) === $zipUploadText);
+setAside($zipIncoming);
+setAside($plainIncoming);
+check('a name says a file is compressed already where it ends in a picture\'s, a sound\'s, a film\'s, an archive\'s or a compressed document\'s extension, whatever its case',
+  storageCompressionSkips('photo.JPG') === TRUE && storageCompressionSkips('song.mp3') === TRUE && storageCompressionSkips('backup.tar.gz') === TRUE && storageCompressionSkips('book.epub') === TRUE
+  && storageCompressionSkips('letter.docx') === TRUE && storageCompressionSkips('notes.txt') === FALSE && storageCompressionSkips('jpg') === FALSE && storageCompressionSkips('xjpg') === FALSE
+  && storageCompressionSkips('Azip') === FALSE && storageCompressionSkips('archive.zip.txt') === FALSE
+  && storageCompressionSkips('') === FALSE && storageCompressionSkips(NULL) === FALSE);
+$bareTree = $zipBare['Tree'];
+$squeezedTree = $zipSqueezed['Tree'];
+$notesText = squeezable(200000);
+storageFile($bareTree.'/notes.txt', $notesText);
+storageFile($bareTree.'/photo.jpg', $notesText);
+storageFile($bareTree.'/Docs/a.txt', squeezable(70000));
+storageFile($bareTree.'/Docs/b.zip', squeezable(70000));
+list ($notesOutcome) = copyStorageItem($storageSettings, $zipper, $zipBare, array(), 'notes.txt', $zipSqueezed, array(), 'keep');
+list ($photoOutcome) = copyStorageItem($storageSettings, $zipper, $zipBare, array(), 'photo.jpg', $zipSqueezed, array(), 'keep');
+list ($docsOutcome) = copyStorageItem($storageSettings, $zipper, $zipBare, array(), 'Docs', $zipSqueezed, array(), 'keep');
+check('a copy into a space that compresses is compressed as it is encrypted, file by file in a folder, but a file whose name says it is compressed already, which is never tried',
+  $notesOutcome === 'copied' && $photoOutcome === 'copied' && $docsOutcome === 'copied' && versionOf($squeezedTree.'/notes.txt') === 2 && versionOf($squeezedTree.'/photo.jpg') === 1
+  && versionOf($squeezedTree.'/Docs/a.txt') === 2 && versionOf($squeezedTree.'/Docs/b.zip') === 1 && openStored($squeezedTree.'/notes.txt') === $notesText
+  && openStored($squeezedTree.'/photo.jpg') === $notesText && openStored($squeezedTree.'/Docs/a.txt') === squeezable(70000) && openStored($squeezedTree.'/Docs/b.zip') === squeezable(70000),
+  json_encode(array($notesOutcome, $photoOutcome, $docsOutcome)));
+$squeezedNotesBytes = (string)file_get_contents(onDisk($squeezedTree.'/notes.txt'));
+list ($looseOutcome) = copyStorageItem($storageSettings, $zipper, $zipSqueezed, array(), 'notes.txt', $zipLoose, array(), 'keep');
+list ($bareOutcome, $bareName) = copyStorageItem($storageSettings, $zipper, $zipSqueezed, array(), 'notes.txt', $zipBare, array(), 'keep');
+list ($choosyOutcome) = copyStorageItem($storageSettings, $zipper, $zipSqueezed, array(), 'notes.txt', $zipChoosy, array(), 'keep');
+check('a compressed file copied where the same key seals it is copied as its bytes, compressed still, & copied out is decrypted whole, & sealed again for a space that does not compress is not compressed',
+  $looseOutcome === 'copied' && (string)file_get_contents(onDisk($zipLoose['Tree'].'/notes.txt')) === $squeezedNotesBytes && $bareOutcome === 'copied' && $bareName === 'notes (2).txt'
+  && (string)file_get_contents($bareTree.'/notes (2).txt') === $notesText && $choosyOutcome === 'copied' && versionOf($zipChoosy['Tree'].'/notes.txt') === 1
+  && sealedBy($zipChoosy['Tree'].'/notes.txt') === $zipUserId && openStoredWith($zipChoosy['Tree'].'/notes.txt', $zipUserKey) === $notesText, json_encode(array($looseOutcome, $bareOutcome, $choosyOutcome)));
+$refusedChoice = chooseStorageCompression($storageSettings, $zipSqueezed, 'on');
+$wrongChoice = chooseStorageCompression($storageSettings, $zipChoosy, 'yes');
+$sharedChoice = chooseStorageCompression($storageSettings, $zipTeam, 'on');
+$TestLog = array();
+$onChoice = chooseStorageCompression($storageSettings, $zipChoosy, 'on');
+$choicePath = $LibraryLoc.'/Choosy/dddddddddddddddddd/Compression';
+list ($choosyAgainReady, $zipChoosyOn) = storageSpace($storageSettings, 'Choosy', $zipper);
+check('a user chooses to compress their own space only where its library offers it, the choice is Compression in their space\'s own folder, & what they write from then on is compressed',
+  field($refusedChoice, 'Outcome') === 'compression-refused' && field($wrongChoice, 'Outcome') === 'compression-refused' && field($sharedChoice, 'Outcome') === 'compression-refused'
+  && field($onChoice, 'Outcome') === 'compression-set' && field($onChoice, 'Chosen') === 'on' && field($onChoice, 'Compresses') === TRUE && (string)file_get_contents($choicePath) === "on\n"
+  && field($zipChoosyOn, 'Compresses') === TRUE && logHolds('chose to compress what is written to it'), json_encode(array($refusedChoice, $wrongChoice, $sharedChoice, $onChoice)));
+list ($choosyAgain) = copyStorageItem($storageSettings, $zipper, $zipSqueezed, array(), 'notes.txt', $zipChoosyOn, array(), 'keep');
+check('a compressed file sealed again for a space that compresses is compressed again under its new key', $choosyAgain === 'copied' && versionOf($zipChoosyOn['Tree'].'/notes (2).txt') === 2
+  && sealedBy($zipChoosyOn['Tree'].'/notes (2).txt') === $zipUserId && openStoredWith($zipChoosyOn['Tree'].'/notes (2).txt', $zipUserKey) === $notesText, $choosyAgain);
+$zipListed = array();
+foreach (librariesForAccount($storageSettings, $zipper) as $zipEntry) $zipListed[(string)field($zipEntry, 'Name')] = array(field($zipEntry, 'Compression'), field($zipEntry, 'Compresses'), field($zipEntry, 'CompressChosen'));
+check('the libraries action says each library\'s Compression, whether what the account writes to it is compressed now, & whether they chose it where it is offered',
+  $zipListed['Squeezed'] === array('on', TRUE, FALSE) && $zipListed['Choosy'] === array('offered', TRUE, TRUE) && $zipListed['Raisable'] === array('offered', FALSE, FALSE)
+  && $zipListed['Bare'] === array('off', FALSE, FALSE) && $zipListed['Team'] === array('on', TRUE, FALSE), json_encode($zipListed));
+testRequest(array('StorageLibrary' => 'Choosy', 'StorageCompress' => 'off'));
+list ($offReply) = answerStorageAction($storageSettings, 'compress', $zipper);
+testRequest(array('StorageLibrary' => 'Choosy', 'StorageCompress' => 'On'));
+list ($casedReply) = answerStorageAction($storageSettings, 'compress', $zipper);
+testRequest(array('StorageLibrary' => 'Choosy'));
+list ($missingReply) = answerStorageAction($storageSettings, 'compress', $zipper);
+testRequest(array());
+check('a page turns it off & on with the compress action & StorageCompress, on or off, & anything else is refused & changes nothing', field($offReply, 'Outcome') === 'compression-set'
+  && field($offReply, 'Chosen') === 'off' && field($offReply, 'Compresses') === FALSE && (string)file_get_contents($choicePath) === "off\n" && field($casedReply, 'Outcome') === 'compression-refused'
+  && field($missingReply, 'Outcome') === 'compression-refused' && (string)file_get_contents($choicePath) === "off\n", json_encode(array($offReply, $casedReply, $missingReply)));
+writeScratchFile($choicePath.'.next', "maybe\n", 0600);
+if (!rename($choicePath.'.next', $choicePath)) testStop($choicePath.' could not be replaced.');
+$StorageCompressionWarned = array();
+$TestLog = array();
+list ($damagedChoiceReady, $zipChoosyDamaged) = storageSpace($storageSettings, 'Choosy', $zipper);
+list ($damagedChoiceAgain) = storageSpace($storageSettings, 'Choosy', $zipper);
+check('a choice that cannot be read is taken as off, which nobody chose to change, & is a warning once', field($zipChoosyDamaged, 'Compresses') === FALSE
+  && count(preg_grep('/Whether a space chose to be compressed, at '.preg_quote($choicePath, '/').', cannot be read, so what is written to it is not compressed\./', $TestLog)) === 1, implode("\n", $TestLog));
+chooseStorageCompression($storageSettings, $zipChoosy, 'on');
+// --storage --encrypt compresses what it encrypts in a space that compresses, & a page's walk compresses what it seals again.
+storageFile($squeezedTree.'/walked.txt', squeezable(150000));
+storageFile($squeezedTree.'/walked.png', squeezable(150000));
+list ($walkStatus, $walkSaid) = encryptLibraries('Squeezed');
+check('--storage --encrypt compresses each file it encrypts in a space that compresses, but one whose name says it is compressed already, & reads its name sealed',
+  $walkStatus === 0 && versionOf($squeezedTree.'/walked.txt') === 2 && versionOf($squeezedTree.'/walked.png') === 1 && openStored($squeezedTree.'/walked.txt') === squeezable(150000)
+  && openStored($squeezedTree.'/walked.png') === squeezable(150000) && preg_match('/^  Squeezed +2 file\(s\) encrypted, 4 already were, [0-9]+ name\(s\) sealed, 0 failed$/m', $walkSaid) === 1
+  && storedItemShownName($zipSqueezed, onDisk($squeezedTree), basename(onDisk($squeezedTree.'/walked.txt'))) === 'walked.txt'
+  && storedItemShownName($zipSqueezed, $squeezedTree, 'Item') === 'Item', $walkSaid);
+$choosyTree = $LibraryLoc.'/Choosy/dddddddddddddddddd/Files';
+recordStorageKeyId(storageKeyRecordPath($LibraryLoc.'/Choosy'), $testKeyId);
+storeEncrypted($choosyTree.'/old.txt', squeezable(140000), $testDataKey);
+storeEncrypted($choosyTree.'/old.zip', squeezable(140000), $testDataKey);
+forgetStorageConversion($zipChoosy);
+list ($choosyWalkReady, $zipChoosyWalk) = storageSpace($storageSettings, 'Choosy', $zipper);
+$choosyReplies = convertUntilDone($storageSettings, $zipChoosyWalk);
+check('a user\'s page sealing what the data key sealed with their key compresses it where they chose it, but a file whose name says it is compressed already',
+  field($choosyReplies[0], 'Outcome') === 'converted' && sealedBy($choosyTree.'/old.txt') === $zipUserId && versionOf($choosyTree.'/old.txt') === 2 && versionOf($choosyTree.'/old.zip') === 1
+  && sealedBy($choosyTree.'/old.zip') === $zipUserId && openStoredWith($choosyTree.'/old.txt', $zipUserKey) === squeezable(140000), json_encode($choosyReplies));
+list ($readState, $readHeader, $readKey, $readLength) = readAs($zipSqueezed, $squeezedTree.'/notes.txt');
+check('a compressed file is read as any other, as the length its user stored', $readState === 'encrypted' && $readLength === 200000 && field($readHeader, 'Version') === 2);
+list ($zipCopyMeasured, $zipCopyBytes) = storageCopyBytesAt($bareTree.'/Docs', 'install', TRUE);
+list ($plainCopyMeasured, $plainCopyBytes) = storageCopyBytes($bareTree.'/Docs', 'install');
+check('a copy that may be compressed is measured as the most each file of it takes compressed, & any other as it always was', $zipCopyMeasured === TRUE
+  && $zipCopyBytes === 2 * compressedFileBytesAtMost(70000) && $plainCopyMeasured === TRUE && $plainCopyBytes === 2 * encryptedFileBytes(70000), $zipCopyBytes.' '.$plainCopyBytes);
+$zipRows = array();
+foreach (array('Squeezed', 'Choosy', 'WrongWord', 'Loose') as $zipName) $zipRows[$zipName] = describeStorageLibrary($storageSettings, $storageSettings['Libraries'][$zipName], -1, -1, TRUE);
+check('-v says a library compresses what is written to it, or lets each user, or why it cannot, which fails nothing', strpos($zipRows['Squeezed'], 'OK, personal, encrypted, its names sealed, its files compressed as they are written, ') === 0
+  && strpos($zipRows['Choosy'], ', each user may have their files compressed as they are written, ') !== FALSE && strpos($zipRows['WrongWord'], 'OK, ') === 0
+  && strpos($zipRows['WrongWord'], ', its files not compressed, because its Compression is not off, on or offered, ') !== FALSE && strpos($zipRows['Loose'], 'compress') === FALSE, json_encode($zipRows));
+// Without zlib: the functions that ask whether this PHP can compress are lifted into a namespace where it cannot.
+liftFunctionsInto('nozip', $storageCoreFile, array('storedFileNeedsCompression', 'prepareStoredFileRead', 'storageCompressionIsLoaded', 'describeStorageLibrary', 'copyStorageFileAt'), array());
+standInFor('nozip', array('compressionIsAvailable'));
+setHooks(array('compressionIsAvailable' => function ($arguments) { return array('answer', FALSE); }));
+$StorageCompressionMissing = array();
+$TestLog = array();
+list ($nozipState) = readAs($zipSqueezed, $squeezedTree.'/notes.txt', 'nozip\prepareStoredFileRead');
+list ($nozipPlainState) = readAs($zipSqueezed, $squeezedTree.'/photo.jpg', 'nozip\prepareStoredFileRead');
+$nozipLoaded = nozip\storageCompressionIsLoaded('Squeezed');
+$nozipLoadedAgain = nozip\storageCompressionIsLoaded('Squeezed');
+$nozipRow = nozip\describeStorageLibrary($storageSettings, $storageSettings['Libraries']['Squeezed'], -1, -1, TRUE);
+list ($nozipCopied, $nozipFinding) = nozip\copyStorageFileAt(onDisk($squeezedTree.'/notes.txt'), $zipBare['Incoming'].'/nozip-copy', array('Level' => 'none', 'DataKey' => '', 'KeyId' => '',
+  'Known' => array($testKeyId), 'Keys' => array($testKeyId => $testDataKey)));
+list ($nozipBytesCopied) = nozip\copyStorageFileAt(onDisk($squeezedTree.'/notes.txt'), $zipLoose['Incoming'].'/nozip-bytes', array('Level' => 'install', 'DataKey' => $testDataKey, 'KeyId' => $testKeyId,
+  'Known' => array($testKeyId), 'Keys' => array($testKeyId => $testDataKey)));
+setHooks(array());
+check('without zlib a compressed file is unavailable, which is error 53008 & never said to be damaged, a file at version 1 is read as always, & one copied as its bytes is copied still',
+  $nozipState === 'unavailable' && $nozipPlainState === 'encrypted' && logHolds('ERROR!!! 53008, The file '.onDisk($squeezedTree.'/notes.txt').' is compressed, & PHP\'s zlib extension is not loaded, so it could not be read.')
+  && $nozipCopied === FALSE && $nozipFinding === 'unavailable' && !file_exists($zipBare['Incoming'].'/nozip-copy') && $nozipBytesCopied === TRUE
+  && (string)file_get_contents($zipLoose['Incoming'].'/nozip-bytes') === $squeezedNotesBytes && count(preg_grep('/damaged/', $TestLog)) === 0, implode("\n", $TestLog));
+setAside($zipLoose['Incoming'].'/nozip-bytes');
+check('without zlib nothing more is compressed, which is a warning once for each library, & -v fails a library that compresses, because a compressed file cannot be read',
+  $nozipLoaded === FALSE && $nozipLoadedAgain === FALSE && count(preg_grep('/What is written to the library Squeezed is not compressed, because PHP\'s zlib extension is not loaded\. Run -v to see what is missing\./', $TestLog)) === 1
+  && strpos($nozipRow, 'FAILED, its Compression is on, & PHP\'s zlib extension is not loaded, so nothing more is compressed, & a file compressed already cannot be read') === 0, $nozipRow);
 $TestSessionKeys = array();
 $TestSessionFolder = '';
 

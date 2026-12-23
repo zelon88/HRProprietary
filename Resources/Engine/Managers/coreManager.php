@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v4.1.3.
+// / v5.1.7.
 // / This file is the Core Manager. It is a manager subcomponent of the Engine.
 // / The Core Manager is the listener. It starts the other three, restarts one that dies & is
 // / the only role an operator starts directly.
@@ -32,7 +32,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, A m
 
 // / -----------------------------------------------------------------------------------
 // / The version of this manager. Read by the Engine WITHOUT executing this file.
-$ManagerVersion = 'v4.1.3';
+$ManagerVersion = 'v5.1.7';
 // / -----------------------------------------------------------------------------------
 
 
@@ -103,7 +103,9 @@ function runCoreManager() {
           if ($Verbose) logEntry('Core Manager routed a '.$managerMessages[$messageIndex]['RequestType'].' request to '.basename($targetSocket).'.');
           list ($replyWasDelivered, $routedReply) = sendManagerMessage($targetSocket, $managerMessages[$messageIndex], 'internal', (int)$ManagerSocketTimeout);
           if ($replyWasDelivered && !empty($routedReply)) $replyPayload = $routedReply;
-          else $replyPayload = array('Approved' => FALSE, 'Reason' => 'The responsible manager did not answer.'); }
+          // / A manager that did not answer is said so, & Approved is left out, from v5.1.7, so the job's own rule decides, as a job
+          // / with no listener does. Only an explicit answer refuses a job. Until then this refused it, NCR-0037.
+          else $replyPayload = array('Reason' => 'The responsible manager did not answer.'); }
         replyToManagerMessage($managerConnections[$messageIndex], $replyPayload, 'core');
         $messageIndex++; }
       // / Supervise. A subordinate that has died is replaced rather than mourned.
@@ -197,6 +199,7 @@ function spawnManagerProcess($managerRole) {
       .' nohup php '.escapeshellarg($InstLoc.$DirSep.engineApplicationEntryPoint())
       .' --start-manager '.escapeshellarg($cleanRole)
       .' > /dev/null 2>&1 & echo $!';
+    // / This does not use sandboxCommand(), because it starts one of the Engine's own managers, which is not a dependency.
     $spawnOutput = shell_exec($spawnCommand);
     $ManagerPid = (int)trim((string)$spawnOutput);
     if ($ManagerPid > 0) { 

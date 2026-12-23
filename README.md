@@ -5,12 +5,12 @@
 <h3 align="center">You write the part that makes your application yours.<br>The Engine does the rest.</h3>
 
 <p align="center">
-  A security-first engine for self-hosted PHP applications on Linux, on the web & the command line.<br>
+  An engine for self-hosted PHP applications on Linux, on the web & the command line.<br>
   Tools that read your users' files run in a sandbox. Parts are pinned to the exact versions they were tested with.
 </p>
 
 <p align="center">
-  No cookies &nbsp;&middot;&nbsp; No databases &nbsp;&middot;&nbsp; No third party connections &nbsp;&middot;&nbsp; No analytics &nbsp;&middot;&nbsp; No exceptions
+  No cookies &nbsp;&middot;&nbsp; No databases &nbsp;&middot;&nbsp; No analytics &nbsp;&middot;&nbsp; No third party connections unless you ask for one
 </p>
 
 <p align="center">
@@ -117,9 +117,9 @@ Something drifted? `sudo php yourApp.php -fp` puts the folders, the permissions 
 Three checkers ship with the Engine. They read your contract, so they check your application unchanged. Run them from your application's root:
 
 ```bash
-python3 -I Documentation/Build/hrconvert2-check.py     # The code. Authoritative.
-bash Documentation/Build/hrconvert2-check.sh           # A second opinion, in shell & awk.
-python3 -I Documentation/Build/hrconvert2-doccheck.py  # The documents.
+python3 -I Documentation/Build/engine-check.py     # The code. Authoritative.
+bash Documentation/Build/engine-check.sh           # A second opinion, in shell & awk.
+python3 -I Documentation/Build/engine-doccheck.py  # The documents.
 ```
 
 Both code checkers must agree, and a check is proven to catch its fault before it is trusted. [ABOUT_QUALITY_CONTROL.txt](Documentation/ABOUT_QUALITY_CONTROL.txt) says what each check is for and which fault it was written after.
@@ -149,7 +149,7 @@ Both code checkers must agree, and a check is proven to catch its fault before i
 
 ## 🧾 Requirements
 
-- Debian or Ubuntu, on anything from a Raspberry Pi Model B+ up.
+- A 64 bit Debian or Ubuntu, on x86_64 or arm64. Developed and tested on x86_64, on Ubuntu 24.04.
 - PHP 8.0 or newer.
 - Apache 2.4 with mod_php. PHP-FPM and nginx are not supported.
 - Bubblewrap for the sandbox, and curl.

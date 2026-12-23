@@ -71,7 +71,7 @@ See ABOUT_COMPONENTS.txt for what a Core is.
 
 A CONVERSION PIPELINE takes one file, returns the six value contract, & is dispatched by
 convert(). Every family is one of these except OCR, Identify, the Archiver, Scan, the Extractor,
-Metadata & PDF, which are operations, & ClamAV, ScanCore & Files, which are the scanner & file kinds.
+Metadata, PDF & Preview, which are operations, & ClamAV, ScanCore & Files, which are the scanner & file kinds.
 
 AN OPERATION PIPELINE takes a SELECTION of files, decides its own route per file, returns
 its own shape, & is dispatched from wherever the core handles that operation. OCR was the
@@ -95,6 +95,8 @@ mat2, beside the file, & returns the name of every copy. The PDF pipeline serves
 & the method it is handed says which. merge puts a selection of PDFs into one & split makes a PDF
 of each page. Each places what it makes through the core's placeSessionFile(), as the Extractor
 does, so nothing in the session is written over & every name is held to what an upload's is.
+The Preview pipeline, from v5.1.7, draws a picture of each model of a selection with Blender, & places
+each picture through placeSessionFile() as the Metadata pipeline places a copy.
 From v4.2.3 a placed file is given the time it was placed, as an upload is, & not the time an archive gave it.
 The Files pipeline, of kind file, renames a file as well as listing, placing & removing one, &
 Delete & Rename hand their work to it rather than to an operation pipeline of their own.
@@ -134,9 +136,23 @@ pins it exactly, from $EngineAcceptedGates, & runs it at dispatch. See ABOUT_THE
   Resources/Pipelines/Shared/index.html           Document root protection. Not optional.
   Resources/Pipelines/Gates/<name>.php            Gate program. Pinned EXACTLY by the Gate Core, from v5.1.0.
   Resources/Pipelines/Gates/index.html            Document root protection. Not optional.
+  Resources/Pipelines/UNAPPROVED/<Name>/          A parked pipeline, from v5.1.7. Never loaded. See below.
 
 Every file is UTF-8 with NO byte order mark. A BOM emits three bytes before any output.
 Every folder carries the stock index.html. Copy an existing one. Never write a new one.
+
+A PARKED PIPELINE IS KEPT WHOLE & NEVER RUNS, FROM v5.1.7.
+Resources/Pipelines/UNAPPROVED holds a pipeline that has no current approval: one that shipped & was
+retired, or one that was built & never approved. Its folder is kept as it last ran, with its record,
+& each of its files of PHP ends in .parked, so nothing reads it as PHP. Its REACTIVATE.md, or
+ACTIVATE.md for one never approved, names what brings it back: its folder, its pin, its manifest
+entries & its sandbox profile. Bringing one back does not approve it, & -v reports its dependencies
+as lapsed or never audited until it is.
+It cannot load. The Pipeline Core reads only the folders $EngineAcceptedPipelines names, & refuses a
+name with a slash in it, so neither UNAPPROVED nor a folder inside it is ever a pipeline. The code
+checkers, the message checker, the documentation checker & the approvals tool pass over it by name.
+Resources/Pipelines/UNAPPROVED/README.md lists what it holds. The Model pipeline of v5.1.6, which ran
+MeshLab & PyMeshLab, is the first, as ModelMeshLab.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -379,6 +395,11 @@ because it opens a document named by its name & nothing else. removeWorkFolder()
 folder away through the Engine's cleanFiles(), held to the folder that holds it. The module
 raises no error. A pipeline that cannot have a folder raises its own, because it knows what the
 folder was for.
+makeSessionWorkFolder() makes one beside the session's own folder, from v5.1.7, for a pipeline that
+works on a session's files where they are: Archive, Extractor, Identify, Metadata, OCR, PDF, Preview &
+Scad. OCR takes one for each file it reads, so no scan reads another's pages, & Scad one for each
+render. The folder both are in holds the sessions of one day. It is on the disk they are on, so a
+result is given its name in the session without being copied, & the sweep takes what is old in it.
 
 ffmpegDemuxers.php is the fourth module, from v4.3.0. The Video, Audio, Subtitle, Stream & Identify
 pipelines each run FFMPEG or FFprobe on a file a stranger gave. ffmpegDemuxerWhitelist() names the
@@ -389,7 +410,9 @@ segment needs. The module raises no error. FFMPEG refuses a file no named demuxe
 imageMagickDecoders.php is the fifth module, from v4.3.0. The Image & OCR pipelines hand ImageMagick
 a file a stranger gave. imageMagickDecoder() names the decoder it reads with, by what the file holds
 & by its extension where that says nothing, & refuses a file named pdf that holds no PDF, which the
-pipeline reports, as 8003 or 15015.
+pipeline reports, as 8003 or 15015. readPdfPageCount(), from v5.1.7, counts a PDF's pages with PDFInfo,
+in a sandbox alone. ImageMagick ends with 0 where it gave fewer pages than a PDF holds, so a pipeline
+that hands it a PDF holds what came to that count, as Image does with 8005 & OCR page by page.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -417,7 +440,10 @@ Contracts 1 through 3 are unchanged & still live in CREATING_CONVERSION_PIPELINE
         file is removed, anything that is not a file is left for the sweep, & a success that
         left nothing is named too. Each is a warning while another pipeline can still try the
         pair, & error 34010 once none can. Until v4.0.6 anything at the path was offered, an
-        empty icon & a folder included.
+        empty icon & a folder included. A file that opens may still not be the whole result, as
+        where a tool ran out of memory or room, so a pipeline takes its tool's exit status as well
+        where that says so. Image, Trace, OCR & Identify take what ImageMagick made only where it
+        ended with 0, from v5.1.7, because it may leave a black picture & end with 1.
     4k. Every pipeline that retries asks pipelineAttemptIsDue(), from v4.0.6, so every one
         makes --File Operation Retry Count-- attempts at most, & always one. Until v4.0.6 most
         made one attempt more than that & raised their error after the attempt that used it up,
@@ -427,8 +453,16 @@ Contracts 1 through 3 are unchanged & still live in CREATING_CONVERSION_PIPELINE
         runPipelineCommand() runs a command & returns its exit status, & pipelineCommandWasStopped()
         says whether KILL or TERM ended it, which a memory ceiling or a supervisor sends. A converter
         that crashed, with SEGV, ABRT, BUS, FPE or ILL, is not asked again either, because it would
-        crash again on the same file. HRConvert2's pipelines ask it. The library's still ask
-        pipelineAttemptIsDue() alone.
+        crash again on the same file. Every pipeline in the library that retries asks it, from
+        v5.1.7, when the library took HRConvert2 v4.4.8's. Until then they asked pipelineAttemptIsDue()
+        alone.
+    4l. What a converter left is taken only as a plain file, from v5.1.7. A pipeline that moves,
+        reads or hands on what a converter wrote holds it to one first, as pipelineOutputIsUsable()
+        does, & then copies, reads or writes it through the kernel's copyFileWithoutFollowing(),
+        readFileWithoutFollowing() & writeFileWithoutFollowing(), which take the file they examined.
+        The LaTeX & OCR pipelines do, & the shared LibreOffice module copies its input so, as the
+        Model pipeline's placeModelOutput() holds what it places. A converter writes in a folder a
+        file it reads can reach, so a name it leaves is not trusted to be what it says.
 
   5. A NON-ZERO $WorkerPID MEANS THE CORE MUST STAY ALIVE AFTER SERVING THE USER.
 
@@ -548,7 +582,8 @@ profile that confines OpenSCAD, because that profile is what governs a render.
 A policy a tool reads belongs to the pipeline that runs the tool, & travels with it. The Image,
 OCR, Identify & Trace pipelines each carry an ImageMagick policy in a Policy folder beside their
 converter. Trace's is from v4.2.5, & it also names the decoder ImageMagick reads an image with,
-so a file named as a PNG is read as a PNG or not at all.
+so a file named as a PNG is read as a PNG or not at all. Image carries a second, in PolicyWebp,
+from v5.1.7, for every webp but one made of an xpm, & hands a conversion the one that is its own.
 ImageMagick reads what a file holds before what it is called, so a policy decides what an upload
 named as an image may reach. From v4.2.7 the Image, Trace & OCR policies refuse to read SVG, which
 draws any image it names, & PostScript, which is a program Ghostscript runs. Image still writes PS

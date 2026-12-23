@@ -2,7 +2,7 @@
 
 The Quarantine pipeline performs operations that do not depend on what is inside a file.
 
-This file is written by `Documentation/Build/hrconvert2-approvals.py --readme`.
+This file is written by `Documentation/Build/engine-approvals.py --readme`.
 It is rewritten from the pipeline's own declarations & from the dependency manifest,
 so it cannot drift from either. Do not edit it by hand.
 

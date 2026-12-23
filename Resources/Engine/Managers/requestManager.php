@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v4.1.3.
+// / v5.1.7.
 // / This file is the Request Manager. It is a manager subcomponent of the Engine.
 // / The Request Manager owns the only socket a worker may address. It refuses a request a
 // / worker may not issue & forwards the rest, so a budget request reaches the Resource
@@ -33,7 +33,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, A m
 
 // / -----------------------------------------------------------------------------------
 // / The version of this manager. Read by the Engine WITHOUT executing this file.
-$ManagerVersion = 'v4.1.3';
+$ManagerVersion = 'v5.1.7';
 // / -----------------------------------------------------------------------------------
 
 
@@ -72,7 +72,9 @@ function runRequestManager() {
         if (isset($managerMessages[$messageIndex]['RequestType']) && in_array($managerMessages[$messageIndex]['RequestType'], array('budget', 'release', 'extend', 'convertloc', 'storage'), TRUE)) {
           list ($forwardWasDelivered, $forwardedReply) = sendManagerMessage($coreSocket, $managerMessages[$messageIndex], 'core', (int)$ManagerSocketTimeout * 2);
           if ($forwardWasDelivered && !empty($forwardedReply)) $replyPayload = $forwardedReply;
-          else $replyPayload = array('Approved' => FALSE, 'Reason' => 'The Core Manager did not answer.'); 
+          // / A Core Manager that did not answer is said so, & Approved is left out, from v5.1.7, so the job's own rule decides, as a
+          // / job with no listener does. Only an explicit answer refuses a job. Until then this refused it, NCR-0037.
+          else $replyPayload = array('Reason' => 'The Core Manager did not answer.');
           if ($Verbose) logEntry('Request Manager forwarded a '.$managerMessages[$messageIndex]['RequestType'].' request from worker '.(isset($managerMessages[$messageIndex]['WorkerPid']) ? (int)$managerMessages[$messageIndex]['WorkerPid'] : 0).'.'); }
         else {
           warningEntry('A worker submitted a request type it is not permitted to issue & it was refused.');

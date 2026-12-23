@@ -60,6 +60,7 @@ function sandboxIdentityFlags(...$arguments) { notHere('sandboxIdentityFlags'); 
 function sandboxProfileAsks(...$arguments) { notHere('sandboxProfileAsks'); }
 function sandboxAccountFlags(...$arguments) { notHere('sandboxAccountFlags'); }
 function sandboxProfileFlags(...$arguments) { notHere('sandboxProfileFlags'); }
+function sandboxScratchFlags(...$arguments) { notHere('sandboxScratchFlags'); }
 function sandboxOverlayFlags(...$arguments) { notHere('sandboxOverlayFlags'); }
 function sandboxIsRequired(...$arguments) { notHere('sandboxIsRequired'); }
 function sandboxRequiredProfiles(...$arguments) { notHere('sandboxRequiredProfiles'); }
@@ -67,11 +68,13 @@ function limitCommand(...$arguments) { notHere('limitCommand'); }
 function sandboxWasBuilt(...$arguments) { notHere('sandboxWasBuilt'); }
 
 liftFunctions($tree.'/Resources/Kernel/kernel.php', array('getChildFunction', 'purgeSensitiveMemory', 'redeclare', 'sanitizeString', 'sanitize', 'getExtension'), array());
-standInFor('rs', array('verifySandboxLauncher', 'sandboxIdentityFlags', 'sandboxProfileAsks', 'sandboxAccountFlags', 'sandboxProfileFlags', 'sandboxOverlayFlags', 'sandboxIsRequired', 'sandboxRequiredProfiles', 'limitCommand', 'sandboxWasBuilt'));
-liftFunctionsInto('rs', $engineFile, array('sandboxCommand'), array());
+standInFor('rs', array('verifySandboxLauncher', 'sandboxScratchFlags', 'sandboxIdentityFlags', 'sandboxProfileAsks', 'sandboxAccountFlags', 'sandboxProfileFlags', 'sandboxOverlayFlags', 'sandboxIsRequired', 'sandboxRequiredProfiles', 'limitCommand', 'sandboxWasBuilt'));
+// What a sandbox's scratch folders may hold is test_folders-cli.php's to ask, from v5.1.7, so its answer here is a stand-in's.
+liftFunctionsInto('rs', $engineFile, array('sandboxSealFlags', 'sandboxCommand'), array());
 // The launcher is this machine's bubblewrap, a sandbox is required, & the command comes back unlimited, so it is run as it was built.
 setHooks(array(
-  'verifySandboxLauncher' => function ($arguments, $count) use ($Bubblewrap) { return array('answer', array($Bubblewrap, escapeshellarg($Bubblewrap), FALSE, FALSE)); },
+  'verifySandboxLauncher' => function ($arguments, $count) use ($Bubblewrap) { return array('answer', array($Bubblewrap, escapeshellarg($Bubblewrap), FALSE, FALSE, 'size')); },
+  'sandboxScratchFlags' => function ($arguments, $count) { return array('answer', array($arguments[0], ' --tmpfs', 0)); },
   'sandboxIdentityFlags' => function ($arguments, $count) { return array('answer', array(FALSE, '')); },
   'sandboxProfileAsks' => function ($arguments, $count) { return array('answer', FALSE); },
   'sandboxAccountFlags' => function ($arguments, $count) { return array('answer', array(1000, '')); },

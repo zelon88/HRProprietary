@@ -188,7 +188,10 @@ WHETHER A TOOL MAY RUN WITHOUT ITS NAMESPACE IS NOT GUESSED EITHER, FROM v4.2.7.
 Each tool was handed an upload naming a file outside its folder & traced. One that read the file
 & wrote it into what it made, with nothing passed to it able to stop that, has a profile setting
 RequireSandbox, & the Engine never runs it without a sandbox, whatever --Require Sandbox-- says.
-That is the libreoffice, calibre, inkscape, resvg, dia, meshlab & ffmpeg profiles.
+In the kit's Example that is the libreoffice, calibre, inkscape, resvg, dia & ffmpeg profiles, & from v5.1.7
+the assimp, trimesh, blender & gxps profiles. The meshlab profile was one until v5.1.7. From v5.1.7 the
+imagemagick, tesseract & mat2 profiles set it too, though a policy or a command stops what each would read,
+because the approval records of ImageMagick, Tesseract & mat2 ask for a sandbox always.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------

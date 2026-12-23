@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v4.2.7.
+// / v5.1.7.
 // / This application's Engine settings, loaded after engineConfig.php, so anything it sets wins.
 // / A package ships a configuration with working defaults, & the thing being configured drops a file beside it that overrides what it needs, as Apache & PHP do.
 // / engineConfig.php belongs to the Engine & is replaced wholesale when a newer Engine arrives, while this file belongs to the application & survives that.
@@ -99,8 +99,9 @@ $EngineEnableAuthentication = TRUE;
 
 // /   The folders every session holds for this application's own tools, beside the Engine's StreamTemp.
 // /   The Engine makes each with the session, never sweeps one at the root of a data location, & gives each a global of the
-// /   same name holding its path. ScadTemp is where OpenSCAD writes as it renders a model.
-$EngineSessionFolders = array('ScadTemp');
+// /   same name holding its path. This application needs none from v5.1.7, because every operation that needs a folder is given one of its own
+// /   by the workFolder.php shared module. Until then ScadTemp was here, which is where OpenSCAD wrote as it rendered a model.
+$EngineSessionFolders = array();
 // / -----------------------------------------------------------------------------------
 
 
@@ -114,63 +115,72 @@ $EngineSessionFolders = array('ScadTemp');
 // / Accepting a pipeline, or moving one to a new version, is one line here, & no Engine version moves for it.
 // / The order is the order pipelines are enumerated & listed in.
 $EngineAcceptedPipelines = array(
-  'Stream' => 'v5.0.0',
-  'Scad' => 'v4.3.4',
-  'OCR' => 'v5.0.0',
-  'Document' => 'v4.3.4',
-  'Subtitle' => 'v4.3.0',
-  'SVG' => 'v4.3.4',
-  'Drawing' => 'v4.2.8',
-  'Image' => 'v4.3.0',
-  'Model' => 'v5.1.6',
-  'Video' => 'v4.3.0',
-  'Ebook' => 'v4.2.8',
-  'Audio' => 'v4.3.0',
-  'Archive' => 'v4.2.8',
+  'Stream' => 'v5.1.7',
+  'Scad' => 'v5.1.7',
+  'OCR' => 'v5.1.7',
+  'Document' => 'v5.1.7',
+  'Subtitle' => 'v5.1.7',
+  'SVG' => 'v5.1.7',
+  'Drawing' => 'v5.1.7',
+  'Image' => 'v5.1.7',
+  'Model' => 'v5.1.7',
+  // / A second implementation of the Model family, from v5.1.7. Blender converts what nothing else does, & keeps animation between glb,
+  // / gltf & fbx, & is asked before the Model pipeline for each pair it declares.
+  'ModelBlender' => 'v5.1.7',
+  'Video' => 'v5.1.7',
+  'Ebook' => 'v5.1.7',
+  'Audio' => 'v5.1.7',
+  'Archive' => 'v5.1.7',
   // / Five conversion families, from v4.2.5. Data converts between structured data formats, LaTeX typesets a LaTeX document,
   // / Trace traces an image into vector outlines, Email converts an Outlook message & Markup converts between markup & document formats.
-  'Data' => 'v4.3.4',
-  'LaTeX' => 'v4.3.4',
-  'Trace' => 'v4.2.7',
-  'Email' => 'v4.3.4',
-  'Markup' => 'v4.3.4',
+  'Data' => 'v5.1.7',
+  'LaTeX' => 'v5.1.7',
+  'Trace' => 'v5.1.7',
+  'Email' => 'v5.1.7',
+  'Markup' => 'v5.1.7',
   // / A sixth from v4.2.6. Graph draws a graph written in Graphviz's DOT language as a picture.
-  'Graph' => 'v4.3.4',
+  'Graph' => 'v5.1.7',
   // / The second operation pipeline. It reads every file & changes none.
-  'Identify' => 'v5.0.0',
+  'Identify' => 'v5.1.7',
   // / The third & fourth, from v4.1.6. The Archiver puts a selection of files into archives, & Scan scans the files a user asks it to.
   // / Each was code in convertCore.php until then.
-  'Archiver' => 'v4.2.1',
-  'Scan' => 'v4.2.3',
+  'Archiver' => 'v5.1.7',
+  'Scan' => 'v5.1.7',
   // / The fifth, from v4.1.7. The Extractor puts every file an archive holds into the session beside it.
-  'Extractor' => 'v4.2.1',
+  'Extractor' => 'v5.1.7',
   // / The sixth & seventh, from v4.1.8. The Metadata pipeline makes a copy of a file without its metadata, & the PDF pipeline merges PDFs & splits them into pages.
-  'Metadata' => 'v4.3.4',
-  'PDF' => 'v4.2.1',
+  'Metadata' => 'v5.1.7',
+  'PDF' => 'v5.1.7',
+  // / The eighth, from v5.1.7. Preview draws a picture of each model with Blender, beside it.
+  'Preview' => 'v5.1.7',
   // / Scanner pipelines. They declare no formats & are chosen by name.
   'ClamAV' => 'v4.3.1',
   // / The first pipeline of kind file. Operations that do not care what is in a file.
-  'Files' => 'v4.1.8',
+  'Files' => 'v5.1.7',
   'ScanCore' => 'v5.0.1');
 
 // / The shared modules a pipeline may load & the exact version each must report.
 // / libreOffice.php serves the Document & OCR pipelines alike, so neither of them owns it.
 // / archiveExtraction.php serves the Archive & Extractor pipelines alike, from v4.1.7, for the same reason.
-// / workFolder.php gives a conversion a folder of its own, & serves the Data, LaTeX & Trace pipelines alike, from v4.2.5.
-// / ffmpegDemuxers.php names the demuxers FFMPEG & FFprobe may read with, & serves the Video, Audio, Subtitle, Stream & Identify pipelines alike, from v4.3.0.
-// / imageMagickDecoders.php names the decoder ImageMagick reads an image with, & serves the Image & OCR pipelines alike, from v4.3.0.
+// / workFolder.php gives a conversion a folder of its own, & serves the Data, LaTeX & Trace pipelines alike, from v4.2.5, & the Model & ModelBlender
+// / pipelines. From v5.1.7 it serves the Archive, Extractor, Identify, Metadata, OCR, PDF, Preview & Scad pipelines as well.
+// / ffmpegDemuxers.php names the demuxers FFMPEG & FFprobe may read with, & serves the Video, Audio, Subtitle, Stream & Identify pipelines alike, from v4.3.0, & the Metadata pipeline from v5.1.7.
+// / imageMagickDecoders.php names the decoder ImageMagick reads an image with, & serves the Image & OCR pipelines alike, from v4.3.0. It counts a PDF's pages for both, from v5.1.7.
+// / blender.php builds the command Blender runs & reads a scene, & serves the ModelBlender & Preview pipelines alike, from v5.1.7.
 $EngineAcceptedSharedModules = array(
-  'libreOffice.php' => 'v5.0.0',
-  'archiveExtraction.php' => 'v4.1.7',
-  'workFolder.php' => 'v4.2.5',
-  'ffmpegDemuxers.php' => 'v4.3.0',
-  'imageMagickDecoders.php' => 'v4.3.0');
+  'libreOffice.php' => 'v5.1.7',
+  'archiveExtraction.php' => 'v5.1.7',
+  'workFolder.php' => 'v5.1.7',
+  'ffmpegDemuxers.php' => 'v5.1.7',
+  'imageMagickDecoders.php' => 'v5.1.7',
+  'blender.php' => 'v5.1.7');
 
 // / The gate programs a pipeline may name & the exact version each must report.
 // / A gate program judges what a file of one format holds before the pipeline that will read it opens it, & the Gate Core runs it.
 // / Each is a file in Resources/Pipelines/Gates. A pipeline names the program for each of its inputs in its own $PipelineGates, & a
 // / program not named here is never read, so the pipeline is never handed that input unjudged.
-// / The Model pipeline names all seven. See Documentation/ABOUT_THE_GATE.txt.
+// / The Model pipeline names five of them, & the ModelBlender & Preview pipelines five, 3ds.php among them, from v5.1.7. No pipeline
+// / names dae.php from v5.1.7, & it stays accepted, so an application's own pipeline may name it. See Documentation/ABOUT_THE_GATE.txt.
 $EngineAcceptedGates = array(
   'obj.php' => 'v5.1.6',
   'gltf.php' => 'v5.1.6',

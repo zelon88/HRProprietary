@@ -28,10 +28,10 @@ The two code checkers use the php binary for the syntax check and skip it with a
 --About Running Them--
 
   cd /var/www/html/HRProprietary/HRConvert2
-  python3 Documentation/Build/hrconvert2-check.py
-  bash Documentation/Build/hrconvert2-check.sh
-  python3 Documentation/Build/hrconvert2-doccheck.py
-  php Documentation/Build/hrconvert2-messages-cli.php
+  python3 Documentation/Build/engine-check.py
+  bash Documentation/Build/engine-check.sh
+  python3 Documentation/Build/engine-doccheck.py
+  php Documentation/Build/engine-messages-cli.php
 
 The first two check the code, the third the documentation, & the fourth each message the code
 can log against the error catalogue. All four are run from the installation root, beside
@@ -57,6 +57,13 @@ EXIT CODES.
 
 Nothing stops early. An operator wants every fault in one pass rather than the first one
 seven times.
+
+THE SHARED TOOLS HAVE THE ENGINE'S NAMES, FROM v5.1.7.
+engine-check.py, engine-check.sh, engine-doccheck.py, engine-messages-cli.php, engine-approvals.py &
+engine-release-fetch.sh were named hrconvert2- until v5.1.7, because HRConvert2 wrote them first, & every
+application the Engine runs carried another product's names for its own tools. Purple_Team ASP-0005.
+Each old name stays for one release, as a wrapper that runs its tool with the same arguments & exits as
+it does, so a command written with it still runs. The wrappers go in the release after v5.1.7.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -75,7 +82,7 @@ The checks marked PYTHON ONLY below do not run in the Bash, & the Bash reads the
 & the kernel more coarsely than the Python does. Its header & --About What They Do Not Do--
 say why. Any other difference is a bug in one of them & is worth ten minutes.
 
-hrconvert2-check.py IS AUTHORITATIVE.
+engine-check.py IS AUTHORITATIVE.
 The Bash tool is a second opinion. Where they differ & the difference is not a documented
 one, believe the Python until proven otherwise.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -110,9 +117,11 @@ one, believe the Python until proven otherwise.
   globals     No function destroys a global it declares. PYTHON ONLY.
   configs     No setting is set by the administrator & by the Engine. PYTHON ONLY.
   owner       An owner is changed only through changeOwnerWithoutFollowing().
+  sandbox     No dependency command runs unsandboxed without a written reason. Coarser in Bash.
   static      No function destroys a static it keeps. PYTHON ONLY.
   stray       Nothing ships that is not part of the application.
   logo        The Engine's own logo is the file the Engine was distributed with.
+  tools       Every PHP build tool refuses a request & gives root up. Coarser in Bash.
 
 This heading carried a count until v3.9.9 & the count was wrong by three. A number in a
 heading is a status sentence with nothing checking it, so there is no number.
@@ -120,7 +129,7 @@ heading is a status sentence with nothing checking it, so there is no number.
 Each one is described at length above the function that performs it, & each description
 says what it CANNOT see as well as what it can. Read those before chasing a finding.
 
-EVERY CHECK BUT TWO WAS WRITTEN AFTER A FAULT REACHED A RUNNING INSTALLATION.
+EVERY CHECK BUT FOUR WAS WRITTEN AFTER A FAULT REACHED A RUNNING INSTALLATION.
 None of them are hypothetical. Until v4.0.0 none of them were caught by reading the code.
 Two were, frame & globals, by a manual pass that read every line, & static was found by
 another at v4.2.4. Each exists so that the next fault of its kind does not wait for a pass.
@@ -196,6 +205,14 @@ another at v4.2.4. Each exists so that the next fault of its kind does not wait 
               An application whose contract forgot its name would have run as Application,
               & every unit & sandbox profile is named from that. A released application
               ships the setting FALSE, so the check holds every build to the six values.
+  sandbox     The third written first. Convention 22 is the boundary a stranger's file meets,
+              & until v5.1.7 it was held by hand at every call, 129 when AUD-0003 counted.
+              Run on v5.1.6 it reported 90 calls that came from no sandbox & said nothing in
+              words it could read. Each was a probe, a package manager, the host's service
+              manager or the application's own process, file or update, & each says so now.
+  tools       The fourth written first. The gates below were asked of every PHP build tool & no
+              check read Documentation/Build, so a wrapper written for v5.1.7 had none of them.
+              An inspection found it before a release did. Purple_Team NCR-0053.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -226,6 +243,14 @@ THE BASH TOOL DOES NOT IMPLEMENT undefined.
 Working out which names a function creates needs a pass per function over its whole body,
 & in awk on a file of seven thousand lines that took longer than everything else in the
 script put together. A check nobody waits for is a check nobody runs.
+
+sandbox CANNOT FOLLOW A COMMAND ACROSS FUNCTIONS, & IT TRUSTS THE PHRASE, NOT THE REASON.
+A command one function sandboxes & another runs is reported where it runs, & passes there only by
+the phrase or because the function running it is a runner the Python names with its reason. A
+comment holding  does not use sandboxCommand()  passes the calls below it whatever reason follows,
+so whether the reason is true is for whoever reads the code. It reads the last assignment above a
+call as the lines are written, & no branch. The Bash tool passes a variable any assignment above a
+call gives from a sandbox, & reads no string around the command, so it is coarser still.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -254,7 +279,7 @@ one will produce noise rather than silence, which is the safer failure.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --About The Documentation Checker--
 
-hrconvert2-doccheck.py READS THE DOCUMENTS THE WAY THE OTHER TWO READ THE CODE.
+engine-doccheck.py READS THE DOCUMENTS THE WAY THE OTHER TWO READ THE CODE.
 It judges every plain text & markdown file in Documentation & every pipeline's
 DEPENDENCY_APPROVALS.txt. It has no twin.
 
@@ -267,6 +292,9 @@ DEPENDENCY_APPROVALS.txt. It has no twin.
   messages    Every message the code raises is documented under its number, with a
               <PLACEHOLDER> for each part the code fills in, from v5.0.0.
   names       Every function & setting a document names still exists.
+  marks       No mark says what no release did, from v5.1.7: that something was so from a release
+              until the same one, that a message read two ways until one release, or that a release
+              corrected an advisory or an NCR the changelog gives to another.
 
 The layout it holds files to is the one ABOUT_DOCUMENTATION.txt describes. A changelog, the
 application's CHANGELOG.txt or the Engine's ENGINE_CHANGELOG.txt, is the project's record, so
@@ -282,7 +310,9 @@ It was written after the manual pass at v4.0.0 found what it looks for by readin
 document. Its first run then found five entries whose FATAL field said the opposite of what
 the code does, which nobody reading the documents alone could have seen. HRConvert2's v4.3.0
 QC pass found twenty messages the code raised that no entry documented, with a script of its
-own, which became HRConvert2's messages check at its v4.3.1, & the Engine's at v5.0.0.
+own, which became HRConvert2's messages check at its v4.3.1, & the Engine's at v5.0.0. The marks
+check came of v5.1.7's inspection, which found five such lines among some 380 marks canon had
+restamped, Purple_Team NCR-0052. README.txt says how a mark is chosen.
 What each check cannot see is written above it, as it is in the other two. None of them can
 tell whether a sentence is still true.
 
@@ -296,12 +326,12 @@ name in either passes as one that exists does. A name in neither still fails.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --About The Message Checker--
 
-hrconvert2-messages-cli.php HOLDS THE CODE & THE ERROR CATALOGUE TO EACH OTHER, FROM v4.3.1.
+engine-messages-cli.php HOLDS THE CODE & THE ERROR CATALOGUE TO EACH OTHER, FROM v4.3.1.
 Rule 17 has every warning & every error documented in ERROR_DESCRIPTIONS.txt. The code checkers
 hold an error to its number, & nothing held a warning to anything, or an error to its words, until
 this. It was HRProtect's tests/check_messages.php.
 
-  php Documentation/Build/hrconvert2-messages-cli.php
+  php Documentation/Build/engine-messages-cli.php
 
 It reads every warningEntry(), errorEntry(), quickDie() & refuseCommandForUser() in the entry
 point & in Resources, but ScanCore's own, with PHP's tokenizer, & runs none of it. Its header
@@ -435,6 +465,10 @@ exactly what is not wanted. Leave them relative.
 Anything new added to that directory in PHP carries the same line, & its filename ends in
 -cli so the constraint is visible in a directory listing. Reading a file to discover that
 it will not run over HTTP is a thing nobody should have to do twice.
+
+THE tools CHECK HOLDS EVERY ONE OF THEM TO THIS, FROM v5.1.7. It reads each file of PHP beneath
+Documentation/Build, whichever folder it is in. A suite keeps root, so it calls requireContainment()
+in the place of the second gate & the third, as --About The Engine's Tests-- says.
 
 Documentation/Build is inside the web root & is served like anything else there.
 A python file has no handler configured, so a web server hands back its source rather than

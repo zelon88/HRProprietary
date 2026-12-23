@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v4.2.8.
+// / v5.1.7.
 // / The SVG pipeline's converter. pipelineCore.php loads it only to dispatch an SVG conversion.
 // / Error block 25000 through 25002 belongs to this pipeline.
 // / Inkscape & Resvg come from verifiedToolPath().
@@ -57,15 +57,17 @@ function svgRenderWithResvg($pathname, $newPathname, $height, $width) {
   else {
     if (!empty($width) && is_numeric($width) && $width > 0) $sizeArgument = ' --width '.escapeshellarg((string)(int)$width);
     else if (!empty($height) && is_numeric($height) && $height > 0) $sizeArgument = ' --height '.escapeshellarg((string)(int)$height);
-    // / Build & sandbox the command once. It does not change between retries. A drawing that never finishes is stopped after 120 seconds.
-    $resvgCommand = 'timeout 120 '.escapeshellarg($resvgBinary).' --sans-serif-family '.escapeshellarg('DejaVu Sans').' --serif-family '.escapeshellarg('DejaVu Serif')
+    // / Build & sandbox the command once. It does not change between retries. A drawing that never finishes is stopped by the Engine's
+    // / time limit for SVG, from v5.1.7, which --Maximum Per Conversion Runtime-- sets. It was 120 seconds of this pipeline's own.
+    $resvgCommand = escapeshellarg($resvgBinary).' --sans-serif-family '.escapeshellarg('DejaVu Sans').' --serif-family '.escapeshellarg('DejaVu Serif')
       .' --monospace-family '.escapeshellarg('DejaVu Sans Mono').' --font-family '.escapeshellarg('DejaVu Sans').$sizeArgument.' '.escapeshellarg($pathname).' '.escapeshellarg($newPathname);
     list ($commandMayRun, $resvgCommand) = sandboxCommand($resvgCommand, $pathname, $newPathname, FALSE, 'resvg');
     // / Where no sandbox may be built, Inkscape is asked, & refuses with this pipeline's own error.
     if ($commandMayRun) {
       if ($Verbose) logEntry('Rendering SVG with Resvg.');
-      // / Attempt the render as many times as --File Operation Retry Count-- allows, & stop at the first attempt that leaves a file.
-      while (pipelineAttemptIsDue($newPathname, $stopper)) {
+      // / Attempt the render, & stop at the first attempt that leaves a file. From v5.1.7 a converter that ran to its end
+      // / & left none is not asked again, because it would leave none again, & one a signal stopped is, as pipelineRetryIsDue() decides.
+      while (pipelineRetryIsDue($newPathname, $stopper, $exitStatus)) {
         // / If the last attempt failed, wait a moment before trying again.
         if ($stopper !== 0) sleep($sleepTime++);
         redeclare($commandOutput, array());
@@ -103,7 +105,7 @@ function convertSVG($pathname, $newPathname, $extension, $height, $width) {
   $ConversionSuccess = $ConversionErrors = $commandMayRun = $renderedByResvg = FALSE;
   $svgBinary = FALSE;
   $returnData = $argEcho = $inkscapeCommand = $inputExtension = '';
-  $stopper = 0;
+  $stopper = $exitStatus = 0;
   $sleepTime = $SleepTimer;
   // / Build the export sizing arguments. A dimension of zero is not passed at all.
   if (!empty($width) && $width > 0) $argEcho = '--export-width='.escapeshellarg($width);
@@ -127,12 +129,12 @@ function convertSVG($pathname, $newPathname, $extension, $height, $width) {
       errorEntry('Bubblewrap is missing or non functional, so this SVG conversion cannot be isolated!', 25002, FALSE); }
     else {
       if ($Verbose) logEntry('Converting SVG.');
-      // / Attempt the conversion as many times as --File Operation Retry Count-- allows, & stop at the
-      // / first attempt that leaves a file.
-      while (pipelineAttemptIsDue($newPathname, $stopper)) {
+      // / Attempt the conversion, & stop at the first attempt that leaves a file. From v5.1.7 a converter that ran to its end
+      // / & left none is not asked again, because it would leave none again, & one a signal stopped is, as pipelineRetryIsDue() decides.
+      while (pipelineRetryIsDue($newPathname, $stopper, $exitStatus)) {
         // / If the last conversion attempt failed, wait a moment before trying again.
         if ($stopper !== 0) sleep($sleepTime++);
-        $returnData = (string)shell_exec($inkscapeCommand.' 2>&1');
+        list ($returnData, $exitStatus) = runPipelineCommand($inkscapeCommand);
         // / Count the number of conversions to avoid infinite loops.
         $stopper++; }
       // / Log the output of the operation to the logfile, if it is not blank.
@@ -145,7 +147,7 @@ function convertSVG($pathname, $newPathname, $extension, $height, $width) {
       // / The output file is the only verdict on whether the conversion produced anything.
       if (file_exists($newPathname)) $ConversionSuccess = TRUE; } }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $returnData, $stopper, $pathname, $height, $width, $sleepTime, $argEcho, $svgBinary, $inkscapeCommand, $commandMayRun, $renderedByResvg, $inputExtension);
+  purgeSensitiveMemory($EnableMemoryProtection, $returnData, $stopper, $exitStatus, $pathname, $height, $width, $sleepTime, $argEcho, $svgBinary, $inkscapeCommand, $commandMayRun, $renderedByResvg, $inputExtension);
   return array($ConversionSuccess, $ConversionErrors, $newPathname, $extension, $OutputFilename, $WorkerPID); }
 // / -----------------------------------------------------------------------------------
 

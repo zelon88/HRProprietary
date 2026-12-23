@@ -7,7 +7,7 @@
 // The Dependency Core's reading of a record, namesInSentence(), approvalRecordLabels(), stripApprovalText(), readApprovalDate(),
 // parseApprovalRecord(), approvalState(), readApprovalRecord(), applicationApprovalRecordPath(), checkApprovals() &
 // showApprovalFindings(), is lifted out of the tree exactly as the tree has it, & reads records this suite writes beneath its scratch
-// folder, each written to be hard to read in its own way. The approvals tool, Documentation/Build/hrconvert2-approvals.py, is run as a
+// folder, each written to be hard to read in its own way. The approvals tool, Documentation/Build/engine-approvals.py, is run as a
 // program with --states on the same records & on every record in the tree, & the two must judge every approval alike. Its labels,
 // its reading of a date & Python's str.strip() are held to the Engine's the same way.
 // The Pipeline Core's pipelineApprovalsAreCurrent(), pipelineMayBeOffered(), approvalsLetPipelineRun(), loadPipelineCore(),
@@ -41,8 +41,8 @@ $TestLog = array();
 $dependencyFile = $tree.'/Resources/Engine/Cores/dependencyCore.php';
 $pipelineFile = $tree.'/Resources/Engine/Cores/pipelineCore.php';
 $engineFile = $tree.'/Resources/Engine/engine.php';
-$approvalsTool = $tree.'/Documentation/Build/hrconvert2-approvals.py';
-if (!is_file($approvalsTool)) testStop($tree.' holds no Documentation/Build/hrconvert2-approvals.py, so the Engine\'s reading has nothing to be held to.');
+$approvalsTool = $tree.'/Documentation/Build/engine-approvals.py';
+if (!is_file($approvalsTool)) testStop($tree.' holds no Documentation/Build/engine-approvals.py, so the Engine\'s reading has nothing to be held to.');
 $today = date('Y-m-d');
 $timeZone = date_default_timezone_get();
 
@@ -457,7 +457,7 @@ check('7.4 a record whose every approval is current has no line, & no line says 
 // A refresh there dropped every such section & the approval in it, & HRCloud3 lost 27 records' sections that way. This tree is made up.
 $refreshTree = scratchPath('refresh-tree');
 foreach (array('Documentation/Build', 'Resources/Engine', 'Resources/Contract', 'Resources/Pipelines/Known', 'Resources/Pipelines/Carried') as $refreshFolder) makeFolder($refreshTree.'/'.$refreshFolder, 0755);
-writeScratchFile($refreshTree.'/Documentation/Build/hrconvert2-approvals.py', (string)file_get_contents($approvalsTool), 0644);
+writeScratchFile($refreshTree.'/Documentation/Build/engine-approvals.py', (string)file_get_contents($approvalsTool), 0644);
 writeScratchFile($refreshTree.'/Resources/Engine/depends.php', (string)file_get_contents($tree.'/Resources/Engine/depends.php'), 0644);
 writeScratchFile($refreshTree.'/Resources/Contract/depends.php', "<?php\n\$DependsManifest = array(\n  array('Name' => 'Known Tool', 'Binary' => 'knowntool', 'Type' => 'apt', 'Package' => 'knowntool', 'MinimumVersion' => '',\n"
   ."    'VersionCommand' => 'knowntool --version', 'Subsystem' => 'Suite Things', 'Required' => FALSE, 'License' => 'MIT',\n    'Source' => 'https://example.com/known', 'Purpose' => 'Is known to this tree.'));\n", 0644);
@@ -469,7 +469,7 @@ $carriedRecord = recordText(array('Absent Tool' => approvalLines('ADOPTED', $fut
 $knownRecord = str_replace('Does what the test needs.', 'A fact the manifest no longer says.', recordText(array('Known Tool' => approvalLines('ADOPTED', $future))));
 writeScratchFile($refreshTree.'/Resources/Pipelines/Carried/DEPENDENCY_APPROVALS.txt', $carriedRecord, 0644);
 writeScratchFile($refreshTree.'/Resources/Pipelines/Known/DEPENDENCY_APPROVALS.txt', $knownRecord, 0644);
-list ($refreshStatus, $refreshSaid) = runCommand(array('python3', '-I', '-B', $refreshTree.'/Documentation/Build/hrconvert2-approvals.py', '--refresh'));
+list ($refreshStatus, $refreshSaid) = runCommand(array('python3', '-I', '-B', $refreshTree.'/Documentation/Build/engine-approvals.py', '--refresh'));
 $carriedAfter = (string)file_get_contents($refreshTree.'/Resources/Pipelines/Carried/DEPENDENCY_APPROVALS.txt');
 $knownAfter = (string)file_get_contents($refreshTree.'/Resources/Pipelines/Known/DEPENDENCY_APPROVALS.txt');
 check('8.1 a refresh leaves byte for byte a record that names a dependency the manifest does not hold, & says which', $refreshStatus === 0 && $carriedAfter === $carriedRecord
@@ -477,7 +477,7 @@ check('8.1 a refresh leaves byte for byte a record that names a dependency the m
 check('8.2 a record whose every dependency the manifest holds is rewritten from it, & keeps its approval', $knownAfter !== $knownRecord && strpos($knownAfter, 'Is known to this tree.') !== FALSE
   && strpos($knownAfter, 'A fact the manifest no longer says.') === FALSE && engineStates($refreshTree.'/Resources/Pipelines/Known/DEPENDENCY_APPROVALS.txt') === array('Known Tool' => array('current', $future)),
   json_encode(engineStates($refreshTree.'/Resources/Pipelines/Known/DEPENDENCY_APPROVALS.txt')));
-list ($readmeStatus, $readmeSaid) = runCommand(array('python3', '-I', '-B', $refreshTree.'/Documentation/Build/hrconvert2-approvals.py', '--readme'));
+list ($readmeStatus, $readmeSaid) = runCommand(array('python3', '-I', '-B', $refreshTree.'/Documentation/Build/engine-approvals.py', '--readme'));
 check('8.3 --readme leaves the README of a pipeline that declares a dependency the manifest does not hold, & says so, & writes the other',
   $readmeStatus === 0 && (string)file_get_contents($refreshTree.'/Resources/Pipelines/Carried/README.md') === "A README written by hand for Carried.\n"
   && (string)file_get_contents($refreshTree.'/Resources/Pipelines/Known/README.md') !== "A README written by hand for Known.\n"

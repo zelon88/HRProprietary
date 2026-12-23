@@ -9,7 +9,8 @@
 // folder is handed to gateUpload() for the Model pipeline, as the Pipeline Core hands one over, & the suite reads the file the pipeline
 // would read. Part 2 is the OBJ program's mtllib lines: which library is kept, which is left out of the copy, & how many the gate says
 // it left out. Part 3 is the Model pipeline's $PipelineGates, each program it names, & each opened directly, which must refuse & name
-// the application as an error does. A tree whose library carries no OBJ program stops.
+// the application as an error does. From v5.1.7 the Model pipeline reads no 3ds or dae, so the inputs ModelBlender & Preview name are
+// held to their programs too, & every program in the folder is opened directly. A tree whose library carries no OBJ program stops.
 // test_gate-cli.php tests the Gate Core itself, over programs it writes.
 //
 // It writes only beneath its scratch folder, & removes nothing there but the folders the Gate Core makes & takes away itself.
@@ -57,7 +58,7 @@ function gateAnObj($caseName, $objText) {
 // Says what a case did, for a check that failed.
 function caseDetail($gateAnswer) { return json_encode(array($gateAnswer[0], $gateAnswer[1], $gateAnswer[2], $gateAnswer[3]), JSON_INVALID_UTF8_SUBSTITUTE); }
 // Reads a pipeline's configuration, which assigns variables & does nothing else, in a function of its own, & gives back its $PipelineGates.
-function readPipelineGatesOf($configPath) { global $CoreLoaded; $PipelineGates = NULL; require $configPath; return $PipelineGates; }
+function readPipelineGatesOf($configPath) { global $CoreLoaded; $PipelineGates = NULL; if (is_file($configPath)) require $configPath; return $PipelineGates; }
 // Runs a second PHP & hands back its exit status & everything it printed. The command is a list, so no shell reads it.
 function runSecondPhp($arguments) { return runCommand(array_merge(array(PHP_BINARY), $arguments)); }
 // Opens a gate program directly in a second PHP, after the code given, & gives back what it printed. LOADED is printed only where it ran on.
@@ -125,16 +126,21 @@ foreach ($keptCases as $caseLabel => $keptCase) {
 
 
 // Part 3. The Model pipeline names a program for each input it judges, & each loads at the version it reports & judges that input.
+// From v5.1.7 it reads no 3ds or dae, so ModelBlender's & Preview's inputs are held to their programs too, where the tree has them.
 $modelGates = readPipelineGatesOf($tree.'/Resources/Pipelines/Model/pipelineConfig.php');
-check('3.1 the Model pipeline names a program for each of the eight inputs the library\'s seven judge', $modelGates === array('obj' => 'obj.php', 'gltf' => 'gltf.php', 'glb' => 'gltf.php', 'stl' => 'stl.php', 'ply' => 'ply.php', 'off' => 'off.php', '3ds' => '3ds.php', 'dae' => 'dae.php'), json_encode($modelGates));
-foreach ((is_array($modelGates) ? $modelGates : array()) as $inputExtension => $programName) {
+check('3.1 the Model pipeline names a program for each of the six inputs it reads that the library\'s programs judge, & none for 3ds or dae', $modelGates === array('obj' => 'obj.php', 'gltf' => 'gltf.php', 'glb' => 'gltf.php', 'stl' => 'stl.php', 'ply' => 'ply.php', 'off' => 'off.php'), json_encode($modelGates));
+$judgedInputs = is_array($modelGates) ? $modelGates : array();
+foreach (array('ModelBlender', 'Preview') as $otherPipeline) {
+  $otherGates = readPipelineGatesOf($tree.'/Resources/Pipelines/'.$otherPipeline.'/pipelineConfig.php');
+  foreach ((is_array($otherGates) ? $otherGates : array()) as $inputExtension => $programName) if (!isset($judgedInputs[$inputExtension])) $judgedInputs[$inputExtension] = $programName; }
+foreach ($judgedInputs as $inputExtension => $programName) {
   list ($programVersion) = readGateDeclarations((string)@file_get_contents($tree.'/Resources/Pipelines/Gates/'.basename((string)$programName)));
   $EngineAcceptedGates[(string)$programName] = (string)$programVersion;
   list ($programIsReady, $programRecord) = loadGateProgram((string)$programName);
   check('3.2 '.$programName.' loads at the version it reports, '.$programVersion.', & judges '.$inputExtension, $programIsReady === TRUE && is_array(field($programRecord, 'Formats')) && in_array((string)$inputExtension, field($programRecord, 'Formats'), TRUE), implode(' | ', warningsIn(takeLog()))); }
 // Each program opened directly stops before it does anything, & names the application as an error does, which is Application where
 // nothing has named it.
-foreach (array_unique(array_values(is_array($modelGates) ? $modelGates : array())) as $programName) {
+foreach (array_map('basename', glob($tree.'/Resources/Pipelines/Gates/*.php')) as $programName) {
   $printed = openDirectly($tree.'/Resources/Pipelines/Gates/'.basename((string)$programName), '');
   check('3.3 '.$programName.' opened directly stops, & says Application-34000, because nothing has named the application', $printed === 'ERROR!!! Application-34000, A pipeline component cannot be loaded directly!', $printed); }
 $printed = openDirectly($tree.'/Resources/Pipelines/Gates/obj.php', '$DefaultApplicationName = " Declared ";');

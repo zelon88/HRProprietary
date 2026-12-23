@@ -14,7 +14,9 @@ v4.2.0.
 This file documents accounts. Signing in, the key a signed in page holds, registering, confirming an address, recovering an
 account, changing a password or an address while signed in, each user's own encryption key & recovery key, from v5.1.0,
 the terms of service & the privacy policy a user may be asked to agree to, from v5.1.0, the files a signed in user keeps,
-the emails, the administrator's commands & the settings.
+the emails, the administrator's commands & the settings. From v5.1.7 it documents an administrator's page too, & --disable
+& --enable ending every sign in, the appearance a signed in user keeps in their account, & a pass that keeps the encryption
+keys its sign in keeps, which HRCloud3 brought to its copy of the Engine.
 It describes the Authentication Core, the Email Core & the Authentication Manager, which are the Engine's, & the sign in pages
 of both interfaces. For the requests, see ABOUT_REST_API.txt. For the commands, see ABOUT_COMMAND_LINE_ARGUMENTS.txt.
 For what another application must supply, see ABOUT_ENGINE_CONTRACT.txt. For each warning & error, see ERROR_DESCRIPTIONS.txt.
@@ -82,6 +84,22 @@ on a page reached from one of this site's own pages, & never in a tab a page of 
 from or still holds, & it forgets any other. A key a tab holds there can still be read by a page of
 another site the tab goes to or that holds it. Serve accounts over HTTPS.
 
+NO PAGE OF ANOTHER SITE MAY FRAME A PAGE, FROM v5.1.1.
+Cross-Origin-Opener-Policy does nothing for a frame, & a frame keeps the name a page gives it
+across every page it shows. Until v5.1.1 a page of another site could frame a page of this site
+two ways. A user who signed in inside the frame left the key in the frame's window.name, & that
+site sent the frame to a page of its own, which read the key. Or that site named the frame with
+a key of an account of its own, which the framed page took up, so whatever the visitor sent
+went to that account.
+While accounts are on, every response carries Content-Security-Policy frame-ancestors 'self' &
+X-Frame-Options SAMEORIGIN beside Cross-Origin-Opener-Policy, from sendFramingPolicy() in the
+Authentication Core, so a browser draws a page of this site in a frame of this site alone. A
+page sent after something was written before its headers goes without them, & a WARNING says
+so. A response that sends a policy of its own later, as a download does, replaces the first
+header & keeps the second. It was published on 12/09/2026 as GHSA-m3wr-pvgw-v8p9. An
+administrator who cannot update an older Engine yet sends both headers from the web server's
+configuration, or turns accounts off.
+
 THE KEY IS PRESENTED WITH EVERY REQUEST & TRADED ON A TIMER.
 Every request the page sends to its own core carries the key, a form, a script's request & an
 upload alike. A request presenting the current key inside its life is signed in, & so is one
@@ -147,7 +165,23 @@ presents a pass & is signed in by neither it nor its key is refused with 403 & a
 nothing of it is kept, & a WARNING says so. A copy of an upload sent again is refused that way, & so
 is a request held open from before its pass was given. Nothing about how a key is judged changes.
 Where PHP is run another way that takes the time a request began once its body has arrived, a long
-upload is refused, & the page says the upload failed.
+upload is refused, & the page says the upload failed. So is a long upload that reaches Apache
+through a proxy that holds the whole of an upload before it passes it on, as nginx does by default,
+because Apache then reads the request's first line only once the body has come. In nginx,
+proxy_request_buffering off;  in the location that passes requests to the application stops it, &
+so does the setting that turns request buffering off in any other proxy.
+
+A PASS KEEPS THE KEYS ITS SIGN IN KEEPS, FROM v5.1.7.
+The keys a sign in keeps for a library at the user level open only with a key the sign in still
+honours, so an upload a pass signed in once its key was spent could not be sealed with its user's key,
+& was refused, & its page asked to sign in again. From v5.1.7 a pass keeps them too. They are
+opened with the key that asks for the pass & wrapped again for the pass's own secret, as each trade
+wraps them for a new key, so the upload the pass signs in opens them with the pass it presents. The
+sign in keeps only a hash of the pass's secret, so a copy of the accounts folder opens none of them,
+& they leave the record with the pass, as it is spent or let go among the newest 16. A sign in that
+keeps no keys gives a pass that keeps none. Keys that cannot be wrapped for a pass are a WARNING, & the
+pass is given without them, & keys a pass keeps that cannot be opened are a WARNING, & the page is
+asked to sign in again. Nothing about how a pass is judged changes.
 
 A PAGE LEFT AS ITS KEY IS TRADED STAYS SIGNED IN, FROM HRConvert2 v4.4.4.
 Until v4.4.4 a page left while a trade was in flight lost the answer with the page, & the next
@@ -191,9 +225,19 @@ A PASSWORD is at least --Minimum Password Length-- characters, which is 12 & nev
 most 1024 bytes. Any character may be used. It is never sanitized, written, logged or shown. It is
 hashed with Argon2id where PHP has it, & with bcrypt over an HMAC-SHA256 of the password where it
 does not, because bcrypt reads only the first 72 bytes. A record names the scheme it was hashed
-with. A username no account has is checked against a hash made from the parameters a new hash is
-made with, & nothing is hashed to make it, so a wrong username takes as long to refuse as a wrong
-password. Until v4.2.1 one was hashed first, which took as long again & said the username was free.
+with. The command line's PHP hashes with bcrypt over an HMAC always, from v5.1.7, because the web
+server's PHP checks what it hashes & may be another PHP, built without Argon2id. Until v5.1.7 an
+account made or given a password at the command line by a PHP with Argon2id could not sign in where
+the web server's PHP had none, & was told its credentials were wrong. Such an account still cannot,
+& a warning now says why. An administrator's --account --password gives it one every PHP can check.
+A WRONG PASSWORD TAKES AS LONG TO REFUSE WHATEVER THE ACCOUNT KEEPS, & a username no account has
+takes as long as both. Every check does the same work: one check with Argon2id, wherever PHP has
+it, & bcrypt's at a cost of 12, from v5.1.7. The scheme that keeps the account's password is
+checked against the hash it keeps, & the other against a hash made from the parameters a new one is
+made with. Nothing is hashed to make that, & no password opens it. A username no account has is
+checked against two such hashes. Until v4.2.1 one was hashed first, which took as long again & said
+the username was free. A bcrypt hash made at a lower cost, as PHP before 8.4 made one, is checked
+with the work it lacks added, & where PHP has no Argon2id it is replaced as its user signs in.
 
 AN ADDRESS is never said to be in use. An address may hold several accounts, & nothing tells a
 visitor whether an address is known here.
@@ -258,6 +302,37 @@ WARNING. Neither change touches the files the account keeps.
 The outcomes a page names are password-changed, address-code-sent, address-unsent &
 address-changed, beside the outcomes signing in already names. Any interface may offer both
 changes. HRCloud3's settings page does.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--The Appearance A Signed In User Keeps--
+
+A SIGNED IN USER MAY KEEP THE INTERFACE, THE LANGUAGE & THE COLOR THEIR PAGES ARE DRAWN IN, FROM
+v5.1.7. Their own page sends the action appearance with its key, & any of SignInInterface,
+SignInLanguage & SignInColor. Each is kept in the account's record, as Appearance, under the
+record's lock, & a choice the page leaves out is kept as it was, so a page may send one choice at a
+time & two sent at once are both kept. It asks for no password, because it changes only how the
+user's own pages look. It is answered
+  appearance-saved      The account keeps every choice the page sent.
+  appearance-invalid    The page sent none, or one that is not a choice beside any that are. Nothing
+                        of any is kept, so a choice is never kept in part.
+  signed-out            The page sent no key, or one that signs nobody in.
+  unavailable           The account could not be read or written, which is a WARNING.
+Each kept is logged as an Op-Act line naming the account & what it keeps.
+
+A CHOICE is 1 to 64 letters, digits, underscores & dashes, sanitized & refused where sanitizing would
+change it. Every name of an interface, code of a language & name of a color the Page Core takes is
+within that, & the Page Core holds each to its own pattern as it draws a page. Whether a choice is
+offered is not judged as it is kept, so the Authentication Core never needs the Page Core. A choice
+an administrator stops offering is passed over without a word, as one a request asks for is, & is
+kept meanwhile, so it is used again once it is offered again.
+
+EVERY PAGE A SIGNED IN USER IS SHOWN IS DRAWN WITH WHAT THEIR ACCOUNT KEEPS, where users may choose
+& it is offered, in place of whatever the request carries, on every tab & device they sign in on. A
+choice the account does not keep is the request's, so a page carries its choices from page to page
+as it always has until its user keeps one. A visitor's page is drawn with what its request carries
+alone. $SignedInAccount names them as Appearance, as accountAppearance() reads them. See ABOUT_PAGES.txt.
+An application whose pages send no appearance draws every page as before.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -333,7 +408,9 @@ Failures are counted for each kind of attempt & each address a request comes fro
 kind is refused from that address until the oldest is that old. The defaults are 5 & 900.
 
   signin    A wrong password. Counted for the account as well, so one account's password cannot be
-            guessed from many addresses at once.
+            guessed from many addresses at once. From v5.1.0 a password a signed in page gives again,
+            to change its own keys, is counted here too, & from v5.1.7 one an administrator's
+            page gives to change an account.
   register  Every account asked for with a usable username, address & password, made or not.
   code      A wrong code, confirming an address or recovering an account.
   resend    Every code sent again.
@@ -399,8 +476,9 @@ START OVER IS NOT OFFERED TO A SIGNED IN USER, from v4.2.3. Start Over deletes e
 lists, & a signed in user's files are kept for them on purpose, so only a visitor who has not signed
 in is offered it. A file's own Delete still deletes it, & so does a workflow's Delete step.
 
-Removing an account removes its folder & every file in it, & where the application offers libraries,
-its space in every personal library, from v5.0.0. What it wrote in a shared library is kept.
+Removing an account removes its folder & every file in it, what the Engine keeps about its workflow, &
+where the application offers libraries, its space in every personal library, from v5.0.0. What it
+wrote in a shared library is kept.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -506,8 +584,12 @@ in & its address. It never shows a password, a hash or a key.
 --add makes an account that is confirmed already, & shows a password of 20 characters once.
 --password gives an account a new password, shows it once & ends every sign in made with the old.
 From v5.1.0 it locks the account's encryption keys first, as a reset does.
---disable ends every sign in the account has from its next request, & --enable undoes it.
---admin & --user set the account's role.
+--disable ends every sign in the account has from its next request, & --enable undoes it. From
+v5.1.1 each moves the account's Generation on, as --password does, so a sign in --disable
+ended stays ended once the account is enabled again. Until then a key that was still in its life
+signed its page in again.
+--admin & --user set the account's role. Neither ends a sign in, so a page signed in before is told
+the role the account has now with its next request.
 --remove asks first, & removes the account & every file its user kept. -y answers yes. From
 v5.1.0 it takes the account's encryption keys away too.
 
@@ -519,7 +601,62 @@ The commands work while accounts are off, so an administrator may prepare accoun
 
 A ROLE is user or admin. A page is told the role of the user it was drawn for. From v4.2.2 an admin's
 page may stage a workflow for every user, with a description in each language, which root installs.
-See --Staging For Every User-- in ABOUT_WORKFLOWS.txt.
+See --Staging For Every User-- in ABOUT_WORKFLOWS.txt. From v5.1.7 an admin's page may see
+every account & change one that is not an admin's, as --An Administrator's Page-- says.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--An Administrator's Page--
+
+From v5.1.7 a page signed in as an admin may see every account & confirm, disable or enable one, or
+end every sign in it has, which HRCloud3's Admin page does. Adding & removing an account, its role & a new
+password stay with --account, which root runs.
+
+WHAT IT SEES. describeAccountsForAdministrator() describes every account for the page an application draws
+for a signed in admin, & hands nothing to any other request, which is a WARNING. Each account is
+  Username    As it was made.
+  Role        user or admin.
+  State       active, unconfirmed or disabled, as --account --list says.
+  Address     The address the account keeps.
+  LastSignIn  When it last signed in, 0 for never.
+  Keys        How many encryption keys it has.
+  Locked      How many of them a password it did not choose locked.
+  Recovery    Whether a recovery key could unlock them.
+  KeysRead    Whether its record of keys could be read.
+  You         Whether it is the admin's own.
+in the order of the usernames. Nothing else of a record is handed back: no hash, no sign in, no key, no
+seal, no folder & no record's name. At most 1000 are described, & how many there are is said beside
+them. A record that cannot be read is left out & is a WARNING naming it. The records are listed by the
+Authentication Manager, which the core loads where it is not loaded, & one that cannot be loaded is a
+WARNING, & nothing is shown.
+
+WHAT IT CHANGES. Each change is an action a page sends, with the page's key as SignInKey, the admin's own
+password as SignInPassword & the username of the account it changes as SignInAccount.
+  account-confirm    Confirms the account's address, because the admin vouches for it.
+  account-disable    Disables it, & ends every sign in it has.
+  account-enable     Lets it sign in again. Every sign in it had stays ended.
+  account-signout    Ends every sign in it has. It signs in again with its password.
+disable, enable & signout move the account's Generation on, as a new password does, which is what ends a
+sign in. Nothing is sent to the account's address, as --account sends nothing.
+
+EACH IS CHECKED IN THIS ORDER, & the first that fails is the answer.
+  signed-out           No key, or a key that signs nothing in.
+  credentials-wrong    No password.
+  account-unknown      SignInAccount is not a username.
+  admin-only           The page's account is not an admin's, as its record says now. It is a WARNING, &
+                       the password is never checked or counted, so the page learns nothing of it.
+  too-many             Too many wrong passwords for the account or the address. See --Too Many Attempts--.
+  credentials-wrong    The password is not the admin's. It is counted as signing in counts one.
+  account-unknown      There is no such account.
+  account-self         It is the admin's own account. Their own sign ins end when they change their password.
+  account-admin        It is another admin's, read again under the lock its change is made under. So no page
+                       can lock an admin out, & a page whose password somebody learned cannot lock out the rest.
+  account-unchanged    It already was as asked, & nothing is written. signout always changes an account.
+  account-confirmed, account-disabled, account-enabled & account-signed-out   The change was made.
+  unavailable          The account could not be opened or written, which is a WARNING, or a sanity check failed.
+A reply that names the account changed, or already as asked, carries it as Account, as WHAT IT SEES describes
+one, so the page shows it as it is now. Each change made is a WARNING naming the account, the admin & the
+change, as --account's is.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -528,13 +665,15 @@ See --Staging For Every User-- in ABOUT_WORKFLOWS.txt.
   Accounts/salt.php           The accounts salt, made once.
   Accounts/Users/<NAME>.php   One account. Its username, address, password hash & scheme, role,
                               whether it is confirmed or disabled, when it was made & last signed
-                              in, its folder, its generation & how long its files are kept.
+                              in, its folder, its generation & how long its files are kept, & from
+                              v5.1.7 the appearance it keeps for its pages.
   Accounts/Codes/<NAME>.php   One code. Its purpose, a hash of it, when it expires & its tries.
   Accounts/SignIns/<ID>.php   One sign in. Its account & generation, a fingerprint of the install
                               secret, when it was made & ends, hashes of its current & previous
                               keys & when each was issued, & the last eight keys it spent. From
                               v5.1.5 the random bytes its last trade made its key with, & a
-                              hash of each pass it gave & when, its newest 16.
+                              hash of each pass it gave & when, its newest 16, & from v5.1.7
+                              the encryption keys each keeps, wrapped for that pass.
   Accounts/Limits/<NAME>.php  The recent failures of one kind of attempt from one subject, & from
                               v5.1.5 each attempt of that kind still being judged.
   Accounts/Keys/<NAME>.php    One account's encryption keys, from v5.1.0. Each wrapped
@@ -543,6 +682,7 @@ See --Staging For Every User-- in ABOUT_WORKFLOWS.txt.
                               changed in place. Named as the account is.
   Accounts/swept              The time of the last sweep.
   Users/<FOLDER>/             The files one user keeps.
+  Users/.workflow-<FOLDER>/   What the Engine keeps about that user's workflow, from v5.1.7.
 
 A RECORD IS READ AS TEXT & NEVER RUN. Its first line ends any attempt to run it as PHP, & its second
 holds the record as JSON. A record is changed in place under a lock, so two requests never write
@@ -653,6 +793,8 @@ IT DEFENDS AGAINST
   says a username is taken, & a fifth wrong code says a code was sent, & both are limited.
   A page of another site naming a tab with a key of its own, or holding a tab & reading its key,
   over HTTPS & on localhost. See --Signing In & The Key A Page Holds--.
+  A page of another site holding one of these pages in a frame, from v5.1.1, which could
+  read its key, or sign its user in as somebody else, until then. GHSA-m3wr-pvgw-v8p9.
   A key leaking through a log, an address, a Referer header or a cookie, because it is in none.
   A copied key, which ends the sign in the first time both copies are traded. From v5.1.5 a trade
   asked again with its number is answered with the key it was answered with, & only a holder of

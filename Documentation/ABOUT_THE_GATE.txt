@@ -159,6 +159,10 @@ A pipeline that declares nothing has every input open. One whose declaration is 
 input open too, with a warning, as a requirement that cannot be read requires nothing.
 
 The Model pipeline names a program for every input but fbx.
+The ModelBlender & Preview pipelines, from v5.1.7, name obj.php, gltf.php, stl.php, ply.php & 3ds.php,
+& leave x3d, wrl, dxf & fbx open, so Blender reads each of those as it arrives, inside the sandbox. Preview
+is an operation, which convert() never dispatches, so it asks the gate itself, through judgeInputAtGate(), before
+Blender reads each model, & draws nothing of a model the gate refused or could not judge.
 
   $PipelineGates = array(
     'obj' => 'obj.php', 'gltf' => 'gltf.php', 'glb' => 'gltf.php',
@@ -217,7 +221,7 @@ block that holds what a file holds weighs it first.
 --The Gate Programs--
 
 The pipeline library carries seven gate programs in Resources/Pipelines/Gates, from v5.1.6, & the
-Model pipeline names them in $PipelineGates, a program for each input it judges. HRConvert2 wrote
+Model, ModelBlender & Preview pipelines name them in $PipelineGates, a program for each input each judges. HRConvert2 wrote
 them, & canon takes them as HRConvert2 v4.4.8 has them, with comments that name no application.
 They are also the example to write one from.
 
@@ -225,8 +229,15 @@ An application that accepts the Model pipeline accepts the seven in $EngineAccep
 its version, & pins the Gate Core in $RequiredGateCoreVersion, as Example/HRConvert2 does. Without
 both the gate fails closed, & the Model pipeline converts no input it names a program for.
 
-Each reads its format as the reader behind the Model pipeline reads it, MeshLab's for stl, ply, off,
-3ds & dae, & Assimp's for obj, gltf & glb, & passes only a file whose structure is what it says it is.
+Each reads its format as the reader it was written for reads it, MeshLab's for stl, ply, off, 3ds &
+dae, & Assimp's for obj, gltf & glb, & passes only a file whose structure is what it says it is. Until
+v5.1.7 this said the reader behind the Model pipeline, which was true of HRConvert2's Model pipeline
+from its v4.3.9 until its v4.4.6 & never of canon's, which chose its reader by the output as well as
+the input. From v5.1.7 trimesh reads stl, ply & off in MeshLab's place, & the three programs still
+judge each file as MeshLab's readers would, so they may refuse a file trimesh would read, & pass
+three kinds of file it refuses, which DEVELOPMENT_NOTES.txt names. The Model pipeline reads neither
+3ds nor dae from v5.1.7, so it names five programs. Blender reads 3ds for the ModelBlender & Preview
+pipelines, judged by 3ds.php, & dae.php judges nothing until a reader of dae comes back.
 
   obj.php    An OBJ names its material libraries on mtllib lines, & a reader opens each from beside
              the OBJ. A plain file name finds nothing there but the OBJ, which is alone in its

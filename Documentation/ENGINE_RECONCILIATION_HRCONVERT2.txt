@@ -75,6 +75,9 @@ FROM v4.3.8 THE BASELINE IS THE HRPROPRIETARY ENGINE v5.0.1 STARTER KIT, canon e
 HRConvert2's changes through its v4.3.5, & the one line v4.3.6 changed was canon's already, so HRConvert2's
 copy differs from the kit by its lineage marks alone, as the v4.3.8 section says, & the two commands above
 print nothing else.
+
+FROM v4.4.3 THE BASELINE IS CANON v5.1.1, zelon88/hrproprietary da37f77 with drop in 42. Canon's v5.1.0 took HRConvert2's
+changes through its v4.4.2, so HRConvert2's copy is canon's byte for byte, unmarked, as the v4.4.3 section says.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1379,4 +1382,423 @@ are in that record alone. A setting that refused the application itself would be
 
 A WARNING ONCE A REQUEST IS ONCE A WORKER. A workflow's worker is one request, so it warns once for each pipeline however
 many files it converts, & a page that converts files one request at a time warns for each.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--v4.4.3--
+
+HRCONVERT2 TAKES CANON v5.1.1 WHOLE. NO ENGINE FILE CARRIES A CHANGE OF HRCONVERT2'S, & EVERY STAMP IS CANON'S.
+
+Canon v5.1.0 reconciled HRConvert2's Engine to its v4.4.2 & HRCloud3's to its v1.1.0, & v5.1.1 adds two security fixes HRCloud3
+found, in the Authentication Core & the Authentication Manager. HRConvert2 v4.4.3 took Resources/Kernel & Resources/Engine whole,
+& canon's approvals tool, release fetch script & suites, test_encryption, test_gate & test_userkeys among them. Its copy carries
+canon's stamps unmarked, as canon's v5.1.0 asked, so the two commands under The Baseline print nothing. HRConvert2 pins the kernel
+at v5.1.0, the Engine & the Authentication Core at v5.1.1, the Setup, Dependency, Pipeline & Gate Cores at v5.1.0, & the Email,
+Event & Workflow Cores at canon's stamps. It pins no Encryption, Page or Storage Core, so none is loaded. The approval records were
+refreshed by canon's v5.1.0 tool, which writes PHP Sodium into each record that holds PHP, & PHP's minimum is 8.1.
+
+--What HRConvert2 did not take--
+
+CANON'S REWORDING OF THE LINES HRCONVERT2 GAVE IT. Canon renumbered HRConvert2's v4.3.9 to v4.4.2 work as v5.1.0 & said what is
+true of its own library where HRConvert2's text described HRConvert2's pipelines. HRConvert2's documents keep its own numbers & its
+account of its own pipelines, as v4.3.8 kept them, & take everything else canon added since v5.0.1.
+
+ENGINE_RECONCILIATION_HRCLOUD3.txt & ENGINE_RECONCILIATION_HRPROTECT.txt, the Quarantine pipeline, Example/, the kit's README files &
+Documentation/Logos, as before.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--v4.4.4--
+
+ONE ENGINE FILE CHANGED, & FOUR OF THE ENGINE'S DOCUMENTS. -h IS ONE TABLE, BY SECTION, & --help-all IS NEW.
+
+  Resources/Engine/engine.php                     v5.1.1 to v5.1.1ur
+  Documentation/ABOUT_COMMAND_LINE_ARGUMENTS.txt  the help & --help-all
+  Documentation/ABOUT_AUTHENTICATION.txt          the account of GHSA-m3wr-pvgw-v8p9, & HRC2-SignIn.js from HRConvert2 v4.4.4
+  Documentation/ABOUT_QUALITY_CONTROL.txt         a section on HRConvert2's own tools
+  Documentation/ERROR_DESCRIPTIONS.txt            one warning
+
+The kernel is canon v5.1.1's, unchanged, so the first command under The Baseline still prints nothing & the second prints
+engine.php alone. engine.php is the only file stamped ur. Canon's v5.1.2, v5.1.3 & v5.1.4 are not on GitHub as this is written,
+so HRConvert2 is still on v5.1.1, & takes them at its next sync, v5.1.4's approval records by section.
+
+--The help--
+
+WHAT CHANGED. showHelpInfo() takes $showEveryOption, FALSE by default, so every existing caller prints what -h prints. It prints
+the Engine's commands as one table by section, Information, Installation, Updates, Sessions, Listener, Accounts, Pipelines &
+workflows, Storage where encryptionIsOffered() & Development, each command in a column 30 characters wide with what it does
+beside it, & the targets of -u, -c & -k beneath each. The application's Arguments from $EngineHelpProvider are a section of their
+own, named after the application, & its Sections follow the Notes. It returns whether it printed any row.
+  New engineHelpSections($showEveryOption) returns the sections & whether every row holds an option & a description. showHelpInfo()
+  warns where one does not & prints the table anyway.
+  New engineSetupOptionRows(), engineConfigOptionRows() & enginePipelineOptionRows() give each command's options as rows.
+  New indentHelpRows() indents them beneath their command, & printHelpRows() prints rows & returns how many lines it printed.
+  dispatchEngineCommand() answers --help-all for any user with showHelpInfo(TRUE), which adds the three commands' options beneath
+  them. -h names --help-all in its Usage.
+  --setup with no option prints its options with printHelpRows(engineSetupOptionRows()), & an option --pipeline does not know
+  prints Unrecognized. --pipeline accepts these. & the rows of enginePipelineOptionRows(), & exits 2.
+  The Notes add that an option of --setup, --config or --pipeline is used with its command & never on its own.
+The kernel is unchanged. Without an Engine, --help-all is refused as every Engine command is.
+
+WHY. The help listed the Engine's commands & then the application's, each with notes of its own, & the options of --setup,
+--config & --pipeline in sentences, so an option was found by reading. HRConvert2's next releases list named this rework. The
+duplicate --check-depends it named was fixed by canon v5.1.0.
+
+NEW WARNING. The help holds a row with no option or nothing to describe it, & is printed as it is.
+
+HOW TO TAKE IT. Copy engine.php's seven functions & dispatchEngineCommand()'s --help-all line & the two printHelpRows() calls, &
+the hunks of ABOUT_COMMAND_LINE_ARGUMENTS.txt & ERROR_DESCRIPTIONS.txt. test_kernel's -h checks pass unchanged. HRConvert2's
+hrconvert2-test-e2e.py Part 1 holds -h to its sections in order, --help-all to every row of -h & the options of the three, & an
+unknown --pipeline option to exit 2, & a canon suite could take those checks.
+
+--GHSA-m3wr-pvgw-v8p9 in ABOUT_AUTHENTICATION.txt--
+
+WHAT CHANGED. A paragraph, NO PAGE OF ANOTHER SITE MAY FRAME A PAGE, FROM v5.1.1, gives the full account Purple_Team NCR-0001
+asks each product's ABOUT_AUTHENTICATION.txt for, now that the advisory is published: the two attacks, sendFramingPolicy()'s two
+headers, the warning where headers were already sent, & the workaround for an Engine before v5.1.1. Two more say what
+HRC2-SignIn.js does from HRConvert2 v4.4.4: it takes up & keeps no key in a page another site frames, & a page left as its key is
+traded stays signed in. The worker sentence adds a worker that cannot start.
+
+HOW TO TAKE IT. The first paragraph is canon's to word. The two on HRC2-SignIn.js describe HRConvert2's interfaces, as the
+paragraphs around them already do, & canon takes them where its Example carries HRConvert2's v4.4.4 interfaces. HRCloud3's
+HRC3-SignIn.js carries the same trade fix from its v1.1.0, & not the framed refusal.
+
+--HRConvert2's own tools in ABOUT_QUALITY_CONTROL.txt--
+
+A section, About HRConvert2's Own Tools, lists the runner, the end to end, drop in, sign in & egress tests & the fault planter
+Purple_Team NCR-0010 asked HRConvert2 to commit. It is HRConvert2's own, as the Example's, & canon need not take it. Canon's own
+runner & planter, which NCR-0010 asks of canon, could be listed beside it the same way.
+
+--For canon's Example, outside the Engine--
+
+convertCore.php's comment at getSandboxProfiles() describes bisect.sh as canon v5.1.3 asked: its stages each add to a narrow base,
+are not in order of width, & each says whether the conversion worked, so the least permissive profile is read from those lines.
+
+--Seen, & left for the Engine's maintainer--
+
+A PASSWORD HASHED BY ONE PHP IS CHECKED BY ANOTHER. hashAccountPassword() uses Argon2id where the PHP that runs it has it, &
+bcrypt over an HMAC otherwise, & verifyAccountPassword() checks with the scheme the record names. --account --add & --account
+--password run under the command line PHP, & a sign in under the web server's. Where the two differ, as a CLI PHP with Argon2 &
+a web PHP built without it do here, an account made or given a password at the command line cannot sign in on the web, & is told
+its credentials are wrong. A distribution's packages build both PHPs alike, so it is met where one PHP was built by hand, as the
+web server's was here. One way out is for --account to hand itself to the web server's PHP, as it hands itself to the web
+server's account, or for -v to say when the two PHPs differ in what they hash with.
+
+--What HRConvert2 did not take--
+
+Canon v5.1.2, v5.1.3 & v5.1.4, which are not on GitHub as this is written, & ENGINE_RECONCILIATION_HRCLOUD3.txt,
+ENGINE_RECONCILIATION_HRPROTECT.txt, the Quarantine pipeline, Example/, the kit's README files & Documentation/Logos, as before.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--v4.4.5--
+
+HRCONVERT2 TAKES CANON v5.1.2 TO v5.1.4. engine.php IS v5.1.2ur, BECAUSE v4.4.4'S HELP IS STILL HRCONVERT2'S.
+
+  Resources/Engine/engine.php                     v5.1.1ur to v5.1.2ur
+  Resources/Engine/Cores/environmentCore.php      v4.3.3 to v5.1.2, canon's
+  Resources/Engine/Cores/setupCore.php            v5.1.0 to v5.1.2, canon's
+  Resources/Engine/config-template.php            v5.1.0 to v5.1.2, canon's
+  Documentation/Build/Tests/README.txt, test_install-cli.php & test_starter-cli.php, canon's
+  28 DEPENDENCY_APPROVALS.txt records, with canon v5.1.4's renewals
+
+convertCore.php requires the Setup Core at v5.1.2 & the Engine at v5.1.2ur. The kernel is unchanged.
+
+--How it was taken--
+
+FILES HRCONVERT2 HELD AS CANON'S BASE ARE CANON'S NOW, BYTE FOR BYTE: the two cores & the template above, the Tests
+README, test_install & test_starter, the application's record & 13 pipeline records.
+
+engine.php IS A THREE WAY MERGE OVER CANON v5.1.1. It takes canon's stamp, the Environment Core's pin & the -u=edge wording.
+Its only conflicts were the stamp & the old -h block, which v4.4.4 replaced, so the -u=edge row in engineHelpSections() says
+the default branch instead. What differs from canon v5.1.2's engine.php is v4.4.4's help rework, the same 311 lines as before,
+& nothing else.
+
+THE DOCUMENTS TOOK CANON'S HUNKS WITHOUT A CONFLICT: ABOUT_COMMAND_LINE_ARGUMENTS.txt, ABOUT_NETWORK_ISOLATION.txt,
+ERROR_DESCRIPTIONS.txt & DEVELOPMENT_NOTES.txt. HRConvert2's own ABOUT_COMMAND_LINE_ARGUMENTS.md says the default branch too,
+& names master as HRConvert2's.
+
+THE 14 RECORDS THAT DIFFERED FROM CANON'S TOOK THE RENEWALS BY THEIR ANSWERS. Each dependency canon v5.1.4 renewed took
+canon's answers whole, & each record was rendered by the tree's own approvals tool from HRConvert2's manifest, so its facts are
+HRConvert2's. 13 still differ. The Image record differed only in ImageMagick's answers, which the renewal replaced, so it is
+canon's byte for byte now. Where those facts differ from canon's, they are HRConvert2's on purpose: Calibre, its own copy,
+with no package & needing libEGL & libOpenGL; Assimp, its own build of 6.0.6; PyMeshLab, its fork's build, needing libGL &
+libOpenGL; & the purposes of Python 3.14 & Poppler Utils, whose XPS work went to GXPS Utils at v4.4.0. Canon's answers for
+Assimp, PyMeshLab & Calibre name HRConvert2's artifacts, as Purple_Team NCR-0016 notes, so they fit these facts.
+  Every other section, every facts block & every header is byte for byte. A --refresh changes none of the 29 records. --states
+  gives canon's state, section by section, for all 66 dependencies the two name.
+
+--What HRConvert2's records hold that canon's do not--
+
+PHP XML, libGL & libOpenGL in the 3D Model record, & XZ Utils, libEGL & libOpenGL in the E-Book record, all never audited.
+They are HRConvert2's own, from v4.3.8 to v4.4.1, & go with WO-0003's never audited dependencies to the Q1 triage.
+MeshLab & Xvfb are in canon's Model record & not in HRConvert2's, which retired meshlabserver at v4.3.7.
+
+--What HRConvert2 did not take--
+
+Canon's README.txt, ENGINE_CHANGELOG.txt & Example/, as before. The Example's convertCore.php pins are HRConvert2's to set,
+& are set above. Documentation/Build/bisect.sh was canon's already, byte for byte.
+
+--Still HRConvert2's--
+
+Everything under v4.4.4: the help rework, the account of GHSA-m3wr-pvgw-v8p9 & HRC2-SignIn.js in ABOUT_AUTHENTICATION.txt,
+HRConvert2's own tools in ABOUT_QUALITY_CONTROL.txt, the help's warning in ERROR_DESCRIPTIONS.txt & the note on Argon2.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--v4.4.6--
+
+NO ENGINE FILE CHANGES. engine.php IS STILL v5.1.2ur, & THE CORE STILL PINS IT.
+
+--What v4.4.6 corrects above--
+
+v4.4.5's section said three cores & the template are canon's now, & that the 14 records that differed from canon's carry
+HRConvert2's own facts. Two cores & the template are, & 13 records do: the Image record differed only in ImageMagick's answers,
+& is canon's byte for byte. Both are corrected in place, Purple_Team REL-HRConvert2-v4.4.5 finding 4.
+
+--The Engine's documents--
+
+ABOUT_AUTHENTICATION.txt says a form sent out of the page carries no key wherever its target sends it, which is HRC2-SignIn.js,
+HRConvert2's own. ABOUT_QUALITY_CONTROL.txt lists hrconvert2-test-html.py, new in v4.4.6, & says what each of HRConvert2's own
+tools leaves behind, & that the egress test answers --help. ABOUT_ENGINE_CONTRACT.txt & ABOUT_NETWORK_ISOLATION.txt name the
+trimesh profile in the pymeshlab profile's place. Each keeps canon's stamp, as before. ABOUT_THE_GATE.txt, already HRConvert2's
+at v5.0.1ur, says its stl, ply & off programs still judge a file as MeshLab's readers would, & that 3ds.php & dae.php judge
+nothing now.
+
+--A convention for canon to take: UNAPPROVED--
+
+At the Owner's request, HRConvert2 keeps a pipeline with no current approval whole beneath Resources/Pipelines/UNAPPROVED, with
+what it last ran on & a REACTIVATE.md that puts back its pin, its manifest entries & its sandbox profile. HRConvert2 builds it
+first, as an Engine convention every application may keep, & the Model pipeline that ran PyMeshLab is the first in it, as
+UNAPPROVED/ModelMeshLab. No Engine file changed for it. The Pipeline Core loads only a name $EngineAcceptedPipelines pins & refuses
+a name with a slash, so nothing there loads. hrconvert2-check.py & hrconvert2-check.sh walk every .php file, so each parked PHP
+file ends in .parked, or it would be reported as functions defined twice & a version nothing pins. The approvals tool &
+hrconvert2-doccheck.py read a record one folder down, so a parked record is neither refreshed nor checked. Canon is asked to take
+the folder & its README as a convention, to have its checkers & the approvals tool pass over UNAPPROVED by name, so a parked file
+may keep its own name, & to say what a parked pipeline is in ABOUT_PIPELINE_COMPONENTS.txt. Until canon does, .parked stays.
+
+--Seen, & left for the Engine's maintainer--
+
+The Engine judges an approval's day in PHP's zone & the approvals tool in the host's, Purple_Team NCR-0017. Until the two agree,
+INSTALLATION_INSTRUCTIONS names the zone in which PyMeshLab's approval lapses.
+test_events failed one of 50 runs on v4.4.6's tree, the second of ten rounds, & passed the other 49. Its four writers begin a new
+day's record at once, & one of the 1000 events was not kept: writer b's first, so b said kept 249. openFileWithoutFollowing() in
+the kernel calls lstat(), finds no file & creates it with x, & where another writer made it in between, that fopen() fails, & the
+event is lost. A writer whose x finds the name taken should open the file as an existing one, by the same lstat() & r+ & the same
+device & inode check. The kernel is canon's, v5.1.0 & unchanged here, so HRConvert2 leaves it for the Engine's maintainer.
+Canon's own Model pipeline, v4.2.1, still runs PyMeshLab, & Purple_Team WO-0007 is canon's as well as HRConvert2's. HRConvert2's
+Model pipeline at v4.4.6, the trimesh profile & the manifest's trimesh entry are there to take, once trimesh is approved.
+
+--Still HRConvert2's--
+
+Everything under v4.4.4 & v4.4.5. The Model pipeline at v4.4.6 & its pin, the trimesh profile in getSandboxProfiles(), the
+manifest's trimesh entry, libOpenGL declared under Ebooks, & the UNAPPROVED folder.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--v4.4.7--
+
+THE AUTHENTICATION CORE IS v5.1.1ur. A TRADE ASKED AGAIN IS ANSWERED WITH THE SAME KEY, AN UPLOAD IS SIGNED IN BY A PASS, & THE
+LIMIT ON ATTEMPTS IS HARDENED.
+
+  Resources/Engine/Cores/authenticationCore.php   v5.1.1 to v5.1.1ur
+  Resources/Engine/engine.php                     v5.1.2ur, changed again
+  Resources/Engine/config-template.php            v5.1.2 to v5.1.2ur
+  Documentation/Build/Tests/test_userkeys-cli.php changed
+  Documentation/Build/Tests/README.txt            changed
+
+convertCore.php requires the Authentication Core at v5.1.1ur, & the contract maps the new setting. The kernel is unchanged, & so
+is the Authentication Manager, v5.1.1. Every change in the core is marked from v5.1.1ur. The Owner had all three built here first,
+& takes them to canon as his quota allows.
+
+--The limit on attempts--
+
+WHAT CHANGED. New claimAttempt() counts an attempt under its record's lock before it is judged, & refuses it once the limit is
+reached. New withdrawAttempt() takes back that one claim where the attempt did not fail. registerAccount(), confirmAccount(),
+resendAccountCode(), requestAccountRecovery(), resetAccountPassword(), checkKeyPassword(), signInAccount(),
+changeAccountPassword(), requestAddressChange() & confirmAddressChange() each claim before they judge. attemptIsAllowed() &
+recordFailedAttempt() are kept: registerAccount() still reads the first, so too-many is said before anything else, &
+unlockAccountKeys() counts a recovery key that unlocks nothing with the second. An attempt whose record cannot be opened or
+written is refused, answered too-many & warned of, by the Owner's decision.
+
+WHY. Purple_Team SOP-002. The account of what it fixes is the Owner's, kept privately until he sets a date. Canon & HRCloud3 carry
+the code it replaces until they take it.
+
+NEW WARNING. An attempt that could not be counted, & so was refused.
+
+HOW TO TAKE IT. Copy the two functions & each caller's hunks. test_userkeys Part 13 holds the core to it.
+
+--A trade asked again--
+
+WHAT CHANGED. exchangeSignInKey() takes the trade's number as a second argument, $tradeNonce, & returns a sanity check as a third
+value. A trade presenting the current key with a usable number makes the new secret with new tradeSecret(), an HMAC-SHA256 of the
+spent secret & the number, keyed with 32 random bytes the sign in keeps as TradeSalt. The previous key with the same number, while
+the new key lives & has not been traded, is answered with that key, & nothing changes. Once that key's life is over it is
+signed-out, & the record is removed with no warning, because the sign in lapsed. The previous key with any other number, or none,
+ends the sign in with the warning, as before. A trade with no number keeps no salt & cannot be asked again. authenticationInput()
+reads a new kind, nonce, 32 lowercase hexadecimal digits, & answerAuthenticationAction() reads SignInNonce & answers a failed sanity
+check unavailable, with a new warning.
+
+WHY. A trade whose answer was lost, to the network, to a proxy's error or to a page left during it, ended the sign in with the
+warning that somebody else held a copy. Honouring a spent key for a grace was ruled out, because a copy could trade it in that
+grace too. The number is never kept, & neither is the new secret, so a copy of the accounts folder works out no key.
+
+NEW WARNING. A trade answered with an outcome no page names, or a key that is not one.
+
+HOW TO TAKE IT. Copy the hunks & tradeSecret(). EVERY CALLER OF exchangeSignInKey() PASSES TWO ARGUMENTS NOW. HRCloud3's suites
+call it with one, which PHP refuses with an ArgumentCountError, so each passes '' where it means a trade with no number.
+HRC2-SignIn.js is HRConvert2's own, & HRCloud3's HRC3-SignIn.js gains nothing until it makes & keeps a number as HRC2-SignIn.js
+does. A page that sends none is answered as before. test_userkeys Part 14 holds the core to it.
+
+--A pass for an upload--
+
+WHAT CHANGED. A new action, pass, is answered by new issueUploadPass(): the sign in's identifier & 64 random hexadecimal digits,
+the sign in keeping the hash of the secret & when it was given, to the millisecond, as Passes, its newest 16. The key that asks
+must be the current or the previous one, under the record's lock. adoptAuthenticationIdentity() reads SignInPass, & where the
+request carries an upload, by new requestCarriesUpload(), spends the pass with new spendUploadPass(): it is removed under the lock
+whether or not it signs in, & signs in where the sign in is live & the request began no earlier than the pass was given & no
+later than PassWindow seconds after. A request whose key signs it in spends its pass too. An upload that presents a pass & ends
+up not signed in is answered 403 with a SignIn reply of signed-out, nothing reaches the application, & a new warning says so.
+New setting $SignInUploadPassWindow, --Sign In Upload Pass Window--, 5 by default, in the template & in engineConfigModel().
+authenticationSettings() holds it to at least 1 & at most a key's life, as PassWindow.
+
+WHY. An upload is judged once the whole of it has arrived, & its page trades its key while it is sent, so an upload longer than a
+trade or two was judged by a spent key, & kept as a visitor's or refused. Honouring the key an upload began with was ruled out,
+because a key honoured as long as an upload takes is one a copy could use as long. The window covers the pass reaching the page &
+the upload's first line reaching the server, & none of the upload, because when a request began is REQUEST_TIME_FLOAT, which
+Apache's own PHP module takes as it reads the request's first line. The Owner made it a setting, 5 seconds by default.
+
+NEW WARNING. An upload that presented a pass & was refused.
+
+HOW TO TAKE IT. Copy the hunks, the three functions, the template's setting & the model's line. An application reads the setting
+only where its contract maps SignInUploadPassWindow in $EngineSettingNames, & is given 5 otherwise, so the Example & HRCloud3 map
+it. Every command refuses with 28000 until config.php holds it, so each installation runs --config --repair once. test_userkeys
+Part 14 holds the core to it.
+
+--The Engine's documents--
+
+ABOUT_AUTHENTICATION.txt says the grace of a spent key ends at the next trade, & describes a trade asked again, the pass, the
+refusal of an attempt that cannot be counted, the records' new fields & the setting. ABOUT_REST_API.txt & .md give SignInNonce,
+the pass action & SignInPass. ERROR_DESCRIPTIONS.txt has three new warnings & two changed. Tests/README.txt describes Parts 13 &
+14. ABOUT_QUALITY_CONTROL.txt says what the sign in test checks & leaves from v4.4.7, in HRConvert2's own section. Each keeps
+canon's stamp, as before.
+
+--Seen, & left for canon--
+
+A LIBRARY UPLOAD AT THE USER LEVEL. signedInUserKeys() opens a sign in's keys with the key the request presents, & answers
+signed-out for an upload signed in by its pass, whose key no longer signs in. So an application that seals an upload at the user
+level, as HRCloud3 does, has no keys to seal a long upload with. HRConvert2 seals nothing, so it is not met here. issueUploadPass()
+could wrap the sign in's keys for the pass's secret, as exchangeKeyRing() wraps them for a new key, & signedInUserKeys() open
+them with the pass.
+PHP RUN ANOTHER WAY. Where PHP is handed a request only once its body has arrived, as PHP-FPM is behind a proxy that buffers an
+upload, REQUEST_TIME_FLOAT is that moment, & a long upload presenting a pass is refused. HRConvert2 runs under Apache's own PHP
+module. ABOUT_AUTHENTICATION.txt & ERROR_DESCRIPTIONS.txt say so.
+askWithKey() in HRC2-SignIn.js, which sends a sign out & a save of how long files are kept only once a trade under way is
+answered, is HRCloud3 v1.1.4's changeKeys, & the pass is asked for through it.
+
+--Still HRConvert2's--
+
+Everything under v4.4.4 to v4.4.6, & HRC2-SignIn.js's sign out, save, number & pass.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--v4.4.8--
+
+NO ENGINE CODE CHANGED. EIGHT OF THE ENGINE'S DOCUMENTS & ONE OF ITS SUITES CHANGED, & CODING_CONVENTIONS.TXT IS CANON'S AGAIN.
+
+  Documentation/Build/Tests/test_userkeys-cli.php changed again
+  Documentation/Build/Tests/README.txt            changed again
+  Documentation/ABOUT_AUTHENTICATION.txt          changed again
+  Documentation/ERROR_DESCRIPTIONS.txt            changed again
+  Documentation/ABOUT_QUALITY_CONTROL.txt         changed again
+  Documentation/DEVELOPMENT_NOTES.txt             changed
+  Documentation/ABOUT_WORKFLOWS.txt               changed again
+  Documentation/ABOUT_PIPELINE_COMPONENTS.txt     changed again
+  Documentation/ABOUT_THE_GATE.txt                changed again
+  Documentation/CODING_CONVENTIONS.txt            canon's
+
+The Authentication Core stays v5.1.1ur, engine.php v5.1.2ur & config-template.php v5.1.2ur. Each document keeps canon's stamp, as
+before.
+
+--A proxy that holds an upload--
+
+WHAT CHANGED. ABOUT_AUTHENTICATION.txt, & the entry in ERROR_DESCRIPTIONS.txt for an upload that presented a pass & was refused,
+name a proxy in front of Apache that holds the whole of an upload before it passes it on, as nginx does by default, & nginx's
+proxy_request_buffering off;  which stops it. The core is unchanged.
+
+WHY. Purple_Team REL-HRConvert2-v4.4.7 finding 2. nginx 1.24.0's defaults in front of Apache had a long signed in upload refused
+with 403 on the sound core, because Apache reads the request's first line only once nginx has passed the whole body on, & the
+documents named only PHP run another way.
+
+HOW TO TAKE IT. Copy the two paragraphs.
+
+--Two more checks of a pass--
+
+WHAT CHANGED. test_userkeys Part 14 gives a pass, disables its account with changeAccountByAdministrator(), which Part 11 lifts, &
+spends it, & gives another, changes its account's password with changeAccountPassword() & spends that. Neither signs an upload in,
+& each is spent. The suite has 85 checks, where it had 83, & the tests' README says what Part 14 holds.
+
+WHY. Purple_Team REL-HRConvert2-v4.4.7 finding 6. The check that a pass signs nothing in once its sign in is over signed out
+first, which removes the sign in's record, so the pass was never found. A sign in ended by a disabled account or a new password
+keeps its record, & is the one spendUploadPass() hands to signInIsLive().
+
+HOW TO TAKE IT. Copy the two checks & the README's line. They need Part 11's lift of changeAccountByAdministrator().
+
+--CODING_CONVENTIONS.txt--
+
+WHAT CHANGED. HRConvert2's copy is canon's, byte for byte, from zelon88/hrproprietary 5775f81. Its lines 313 to 315 had kept
+v4.3.5's words on pipeline timeouts after canon v5.0.0 rewrote them, & no section here named that.
+
+WHY. Purple_Team NCR-0024 correction 2 & REL-HRConvert2-v4.4.7 finding 1.
+
+HOW TO TAKE IT. Nothing to take. CODING_CONVENTIONS.md was canon's already.
+
+--ABOUT_QUALITY_CONTROL.txt--
+
+HRConvert2's own section says the planter fills {version} in a fault's command in from the tree, & what the end to end test's
+Part 3 tests of Blender, from v4.4.8. Nothing of canon's changed.
+
+--UNAPPROVED, a pipeline built & never approved--
+
+WHAT CHANGED. Resources/Pipelines/UNAPPROVED/README.md names a second folder, ModelMeshLab2, the Model pipeline with MeshLab 2 in
+trimesh's place, built in v4.4.8 & never approved. A pipeline built & never approved carries an ACTIVATE.md, from what it would
+add to the contract, the manifest, the profiles & the documents, where a retired one carries a REACTIVATE.md. No Engine file
+changed for it, & nothing in it loads.
+
+WHY. The Owner asked for MeshLab 2 to be built into UNAPPROVED, not offered, with what turns it on.
+
+HOW TO TAKE IT. Canon takes the README's rule with the convention the v4.4.6 section asks it to take. The folder is HRConvert2's.
+
+--Blender, & the Preview operation--
+
+WHAT CHANGED. ABOUT_WORKFLOWS.txt names Preview among HRConvert2's operations, its step & its tab. ABOUT_PIPELINE_COMPONENTS.txt
+names Preview among the operation families, & says it places each picture through placeSessionFile(). ABOUT_THE_GATE.txt says
+which inputs the ModelBlender & Preview pipelines have judged, & that Preview, an operation, asks the gate itself through
+judgeInputAtGate(). ERROR_DESCRIPTIONS.txt gains 37, 9100 to 9107, 9200 to 9208 & WARNINGS ABOUT DRAWING A MODEL. The two
+pipelines, Shared/blender.php, the blender profile, the manifest's 3D Scenes & the contract's pins are HRConvert2's. No Engine
+code changed.
+ABOUT_THE_GATE.txt's lines for obj.php & gltf.php, which are v4.4.8 & judge as Blender reads as well, & the sentence under
+WARNINGS ABOUT THE GATE in ERROR_DESCRIPTIONS.txt on the OBJ program's copy, are HRConvert2's own lines in two Engine documents,
+as the v4.4.2 kit left them. The warning's reason names a library the program may not read, where it named a path. The Gate
+Core is unchanged. The Preview operation is dispatched by runOperationPipeline() & asks judgeInputAtGate(), as any operation pipeline
+may.
+
+WHY. The Owner asked for Blender to convert 3D scenes, keeping their animation, & to draw a picture of a model with Workbench or
+Cycles, with every importer it carries.
+
+HOW TO TAKE IT. Nothing to take unless an application of canon's runs Blender. The lines are HRConvert2's.
+
+--DEVELOPMENT_NOTES.txt--
+
+v4.4.8 adds a note on the README & the instructions, one on a proxy that holds an upload, one on MeshLab 2, one on
+CODING_CONVENTIONS.txt, three on the tools, eight on Blender: its profile, 3D Scenes, the ModelBlender pipeline, its Python,
+NumPy's verdict, which testing found, the Preview operation, the memory it needs & the interfaces, & one on the gltf & obj gate
+programs. v4.4.7 added six that its
+section above did not name: three on the core's changes, the limit on attempts, a trade asked again & the pass, one on the grace
+of a spent key, one on the sign out & the save, which are HRC2-SignIn.js's, & one on the sign in test. Purple_Team
+REL-HRConvert2-v4.4.7 finding 5. It keeps canon's stamp.
+
+--Still HRConvert2's--
+
+Everything under v4.4.4 to v4.4.7, & the changes above.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
