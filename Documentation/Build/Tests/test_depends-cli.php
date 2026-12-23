@@ -17,6 +17,8 @@
 // From v5.1.0 subsystemInstallNames() is lifted with them, & the real refreshSandboxBinary() is lifted on its own, with a
 // stand-in for installSandboxBinary(), so what a subsystem's install covers is tested too.
 // From v5.1.0 namesInSentence() is lifted with them, because resolveDependencyState() & installDepends() name a list with it.
+// From v5.1.7 installOneDependency() is held to install the entry this host has, with an architecture's override applied, which needs
+// no machine of that architecture: an override that names this host's architecture is enough.
 // The dependency approval records are test_approvals-cli.php's.
 //
 // It installs, upgrades & removes nothing, runs no package manager, & writes & removes nothing.
@@ -501,6 +503,27 @@ foreach (array('' => 1, 'Sand' => 1, 'Books' => 1, 'Models' => 0) as $filterText
   $refreshed = \sbx\refreshSandboxBinary($sandboxManifest, (string)$filterText);
   check('the copy of bubblewrap is refreshed '.($refreshCount === 1 ? '' : 'not ').'for '.((string)$filterText === '' ? 'every subsystem' : (string)$filterText),
     $refreshed === TRUE && (int)field(array_merge(array('installSandboxBinary' => 0), $TestHookCalls), 'installSandboxBinary') === $refreshCount, json_encode($TestHookCalls)); }
+setHooks(array());
+
+
+// Part 12. installOneDependency() installs the entry this host has, from v5.1.7, with its architecture's overrides applied, as every
+// function that probes or settles one applies them. Its build command is the override's where this host's architecture names one, &
+// the manifest's first where it names another. Until v5.1.7 it ran the first everywhere, & no suite installed from an override.
+$architectureEntry = array_merge(fakeEntry('Rebuilt', 'source', FALSE, 'absent'), array('BuildCommand' => 'echo first', 'ArchitectureOverrides' => array(
+  'arm' => array('BuildCommand' => 'echo for arm'))));
+foreach (array('x86_64' => 'echo second', 'arm64' => 'echo first') as $overriddenOn => $expectedCommand) {
+  $hostEntry = $architectureEntry;
+  $hostEntry['ArchitectureOverrides'][$overriddenOn] = array('BuildCommand' => 'echo second');
+  if ($overriddenOn !== 'x86_64') unset($hostEntry['ArchitectureOverrides']['x86_64']);
+  $TestLog = array();
+  $commandsRun = array();
+  setHooks(array(
+    'dependencyEnvironmentPrefix' => function ($arguments) { return array('answer', ''); },
+    'resolveTargetVersion' => function ($arguments) { return array('answer', array('', 'This entry names no version source, so its build command decides.')); },
+    'runInstallCommand' => function ($arguments) use (&$commandsRun) { $commandsRun[] = (string)$arguments[0]; return array('answer', array(TRUE, array('built'), 0)); }));
+  list ($installResult, $installText) = printedBy(function () use ($hostEntry) { return \deps\installOneDependency($hostEntry, 'testpm'); });
+  check('12.'.($overriddenOn === 'x86_64' ? '1' : '2').' on an x86_64 host, an entry whose override names '.$overriddenOn.' is built by '.($overriddenOn === 'x86_64' ? 'the override\'s' : 'the manifest\'s first').' command',
+    field($installResult, 0) === TRUE && $commandsRun === array('('.$expectedCommand.')'), json_encode($commandsRun).' '.$installText); }
 setHooks(array());
 
 finish('test_depends');

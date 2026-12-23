@@ -14,8 +14,8 @@ v4.3.2.
 This plain text file says what the Engine starter kit holds & what a new application supplies to run on it.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+This application requires a 64 bit Debian or Ubuntu, on x86_64 or arm64.
+It is developed & tested on x86_64, on Ubuntu 24.04.
 
 DEPENDENCY REQUIREMENTS ...
 What the Engine itself needs is Resources/Engine/depends.php, & --setup installs it with the application's own half. Run  php <entry point> -v  to see what an installation has.
@@ -29,8 +29,8 @@ What the Engine itself needs is Resources/Engine/depends.php, & --setup installs
 Every file here is from the HRConvert2 v4.3.0 release tree but those Documentation/ENGINE_CHANGELOG.txt
 names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an application keeps them.
 
-  Resources/Kernel/              The kernel, v5.1.0. Copied into every application unchanged.
-  Resources/Engine/              The Engine, v5.1.6. engine.php, engineConfig.php, the Engine's half
+  Resources/Kernel/              The kernel, v5.1.7. Copied into every application unchanged.
+  Resources/Engine/              The Engine, v5.1.7. engine.php, engineConfig.php, the Engine's half
                                  of config.php in config-template.php, the Engine's half of the
                                  dependency manifest in depends.php, every Core, every Manager,
                                  Sandbox/, the passwd, group & machine-id a sandbox shows, & UI/, the
@@ -58,7 +58,7 @@ names under v4.3.1. ScanCore/ & Pipelines/ moved into Resources/, where an appli
   Documentation/Logos/           The logos README.md shows. An application does not copy them.
   Documentation/Build/           The two code checkers, the documentation & message checkers, the
                                  approvals tool, which writes & checks every dependency approval
-                                 record, hrconvert2-release-fetch.sh, which fetches & checks the
+                                 record, engine-release-fetch.sh, which fetches & checks the
                                  release binary a manifest entry names, as four pipeline tools'
                                  entries do, & bisect.sh, which shows which of a series of
                                  sandboxes a conversion still runs in, from v5.1.3.
@@ -75,7 +75,7 @@ order to do it in.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --This Kit's Engine--
 
-THIS ENGINE IS CANON, v5.1.6, & IT RECONCILES EVERY APPLICATION'S COPY.
+THIS ENGINE IS CANON, v5.1.7, & IT RECONCILES EVERY APPLICATION'S COPY.
 Every application carries its own copy of the Engine, & each may change its copy & record the change
 in its own reconciliation file. The Engine's maintainer merges the copies into one Engine by hand.
 This one is the v4.2.4 kit's Engine with HRConvert2's changes to its v4.3.0, which
@@ -102,10 +102,36 @@ v5.1.4 changes no part of the Engine. It renews the dependency approvals of Purp
 v5.1.5 hardens the limit on attempts, answers a trade asked again with the same key & signs an upload in by a pass.
 v5.1.6 shows /proc/sys read only to a tool in a sandbox root builds. The library carries seven gate programs, & the Model
 pipeline names them.
+v5.1.7 holds convention 22 to a check, sandbox, in both checkers, & every command that is not sandboxed says why.
+v5.1.7 also takes HRConvert2 v4.4.8's library & help, & its Model pipeline runs trimesh in MeshLab's place. The
+ModelBlender & Preview pipelines convert & draw models with Blender. Purple_Team WO-0012.
+LibreOffice never runs without a sandbox, a password the command line hashes is one every PHP can check, the Example
+pins Python, pip & NumPy, & the shared tools take the Engine's names, Purple_Team ASP-0005.
+v5.1.7 also takes HRCloud3 v1.1.1 to v1.1.5's changes to the Engine: a library that compresses what it encrypts, an
+administrator's page, the appearance a user keeps in their account, apps, through a new App Core, & a pass that keeps the
+keys its sign in keeps.
+v5.1.7 also takes HRConvert2 v4.4.9's OCR pipeline & its Image pipeline's pages. Every page of a PDF is read, or an error says
+why none was, & a scan is read by itself alone. The Example builds ImageMagick 7.1.2-38, because 7.1.2-36 reads one page of a
+PDF, & its manifest names Ghostscript. Purple_Team HOLD-0009. An iso_mbr-boot & an iso_gpt-boot image the Archive pipeline
+makes boot by BIOS, & a UEFI one is made only of an archive that brings its loader. Purple_Team NCR-0062. OpenSCAD is shown the
+Engine's own accounts, as every other tool is. Purple_Team NCR-0063.
 Canon is stamped plainly. An application's copy is v4.3.1r where it is canon's unchanged, & v4.3.1ur
 where the application has changed it. CODING_CONVENTIONS.txt says how a mark is compared.
 
-  The kernel                 v5.1.0     HRProtect's sanitizePath(), printableText() &
+A MARK TAKES THE CANON RELEASE THAT FIRST DID WHAT ITS LINE SAYS, FROM v5.1.7. Purple_Team NCR-0052.
+An application marks a line with a release of its own, as from HRConvert2 v4.3.2, & canon never had that
+release. When canon takes the line, ask what follows of the line, & not of the merge:
+  1. Did canon do this already? The mark is the release that began it, which ENGINE_CHANGELOG.txt says.
+     A correction both had, because one found it for the other, is the usual case.
+  2. Does canon do it from this release? The mark is this release.
+  3. Did the application change its mind between two of its releases? Canon has neither, so the sentence
+     says what canon did before & what it does now, & what lay between is left out.
+  4. Are the words around the mark true of canon? They may describe a version, a setting or a tool of the
+     application's that canon never had. Read the sentence beside the file canon had before.
+engine-doccheck.py's marks check finds a line that gives one release as the start & the end of something, &
+one that dates a correction by a release that did not make it. It finds no other wrong mark, so read them.
+
+  The kernel                 v5.1.7     HRProtect's sanitizePath(), printableText() &
                                         enterFolderWithoutFollowing(). An --app handler sets the exit
                                         status, & a file the kernel opens is never handed to a command.
                                         From v4.3.3 identifyRunningAccount() names the account running
@@ -113,7 +139,12 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         v5.0.1 corrects a comment, & changes nothing it does.
                                         From v5.1.0 it keeps the folder a command was started in, &
                                         works from / where that folder is gone, as HRConvert2 made it.
-  The Engine                 v5.1.6     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
+                                        From v5.1.7 every command it runs unsandboxed says why, &
+                                        copyFileWithoutFollowing() copies a file as
+                                        readFileWithoutFollowing() reads one.
+                                        createFileWithoutFollowing() makes one only where
+                                        nothing has its name.
+  The Engine                 v5.1.7     HRConvert2's sandbox, to v4.3.0. HRProtect's worker & timers of
                                         an application's own. One protection page, built from UI/. From
                                         v4.3.2 -v says NONE for an application that accepts no pipeline.
                                         From v4.3.3 a sweep that cannot identify its account sweeps
@@ -137,7 +168,10 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         bootstrap script the application does not ship.
                                         From v5.1.6 a sandbox root builds shows its tool /proc/sys read
                                         only, as HRProtect made it.
-  The Setup Core             v5.1.2     HRConvert2's repair of a displayed section, & HRProtect's
+                                        From v5.1.7 it reads the newest warnings & errors back for an
+                                        administrator's page, & loads the App Core where an application
+                                        pins it, as HRCloud3 made them.
+  The Setup Core             v5.1.7     HRConvert2's repair of a displayed section, & HRProtect's
                                         timers & the folders an application declares. From v4.3.2 -fp
                                         removes the installation it replaces only once the new one is
                                         in place, & puts it back where the new one cannot be. From
@@ -148,10 +182,11 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         expression as it is typed, takes a second backup in one second,
                                         & installs over an installation that holds what the contract
                                         retires.
-  The Workflow Core          v4.3.1     HRProtect's printing of text nobody vetted.
+  The Workflow Core          v5.1.7     HRProtect's printing of text nobody vetted. From v5.1.7 what it
+                                        keeps about a workflow is beside the session's folder.
   The Event Core             v4.3.1     HRProtect's, & the Engine's from here. It keeps the record of
                                         what an application did & found.
-  The Dependency Core        v5.1.0     A Fallback may fetch a release binary, & a program that cannot
+  The Dependency Core        v5.1.7     A Fallback may fetch a release binary, & a program that cannot
                                         say its version is given its own copy. From v4.3.3 it asks the
                                         kernel who is running, & not id. From v4.3.4 it knows Type
                                         system & Programs, & its report counts a problem as its verdict
@@ -160,7 +195,7 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         it. From v5.1.0 it asks APT what it offers first, installs what a
                                         subsystem requires with it, & reads & judges every dependency
                                         approval record.
-  The Environment Core       v5.1.2     Pinned by the Engine, which does not start without it. Its copies
+  The Environment Core       v5.1.7     Pinned by the Engine, which does not start without it. Its copies
                                         of three kernel functions, which never loaded, are gone, & it
                                         builds no protection page of its own. From v4.3.3 it reads the
                                         web server account's group without id, & its curl reads no
@@ -178,46 +213,66 @@ where the application has changed it. CODING_CONVENTIONS.txt says how a mark is 
                                         handed it. ABOUT_THE_GATE.txt describes it. From v5.1.6
                                         Example/HRConvert2 pins it, because the Model pipeline names
                                         gate programs.
-  The Authentication Core    v5.1.5     From v5.0.0 a user changes their own password & address, & an
+  The Authentication Core    v5.1.7     From v5.0.0 a user changes their own password & address, & an
                                         application names the file lifetimes it offers. From v5.1.0 it
                                         keeps each user's own encryption key, & the recovery key an
                                         administrator allows, & offers a terms of service & a privacy
                                         policy a user may be asked to agree to, as HRCloud3 made it.
                                         From v5.1.5 an attempt is counted before it is judged.
+                                        From v5.1.7 a password the command line hashes is one
+                                        every PHP can check. An administrator's page may confirm,
+                                        disable, enable or sign out an account, a user keeps the
+                                        appearance of their pages in their account, & a pass keeps
+                                        the keys its sign in keeps, as HRCloud3 made them.
   The Email Core             v5.0.0     From v5.0.0 it sends an address change & a notice.
-  The Page Core              v5.0.0     HRCloud3's. It draws every page from an interface's components.
-                                        No example pins it yet.
-  The Storage Core           v5.1.0     HRCloud3's. It keeps each user's files in libraries, each with
+  The Page Core              v5.1.7     HRCloud3's. It draws every page from an interface's components.
+                                        From v5.1.7 a signed in user's pages are drawn with what their
+                                        account keeps. No example pins it yet.
+  The Storage Core           v5.1.7     HRCloud3's. It keeps each user's files in libraries, each with
                                         a trash. From v5.1.0 a library may keep its files & its names
                                         encrypted, at the install or the user level, & a user may search
-                                        & organize files by rules. No example pins it yet.
-  The Encryption Core        v5.1.0     New, & HRCloud3's. It encrypts what a library keeps & seals its
+                                        & organize files by rules. From v5.1.7 a library may compress
+                                        what it keeps encrypted, & a page may write a file in a personal
+                                        space, new or over one it names. No example pins it yet.
+  The Encryption Core        v5.1.7     New, & HRCloud3's. It encrypts what a library keeps & seals its
                                         names, with PHP's sodium. ABOUT_ENCRYPTION.txt describes it. No
-                                        example pins it.
-  The Authentication Manager v5.1.1     From v5.0.0 an account an administrator removes takes its
-                                        libraries with it, & from v5.1.0 its encryption keys. A new
-                                        password an administrator gives locks them.
+                                        example pins it. From v5.1.7 it compresses each chunk where a
+                                        library asks, with PHP's zlib, as the format's second version.
+  The App Core               v5.1.7     New, & HRCloud3's. It serves the apps an application accepts,
+                                        each a folder of files a browser runs, held in a sandbox.
+                                        ABOUT_APPS.txt describes it. No example pins it.
+  The Authentication Manager v5.1.7     From v5.0.0 an account an administrator removes takes its
+                                        libraries with it, from v5.1.0 its encryption keys, & from
+                                        v5.1.7 what is kept about its workflow. A new password an
+                                        administrator gives locks its keys.
   The Resource Manager       v5.0.0     From v5.0.0 its scheduled sweep keeps files forever where --File
                                         Deletion Age Threshold-- is 0.
-  Every other manager        As the v4.2.4 kit's.
+  The Core & Request Managers
+                             v5.1.7     From v5.1.7 each says a manager did not answer, & refuses
+                                        nothing for it, so the job's own rule decides.
+  The Worker Manager         v5.1.7     From v5.1.7 the command it runs unsandboxed says why.
+  The Environment Manager    v4.2.4     As the v4.2.4 kit's.
   engineConfig.php           v5.0.0. --Engine Strict Contract-- is read, & names the six values it
                              requires. v4.3.1 added $EngineTimerProvider & $EngineProtectionLogo, &
                              removed five gates nothing read. v5.0.0 added $EngineEnableStorage,
                              $EngineFileLifetimes, the five values the Page Core reads, & the texts
                              of the address & notice emails.
-  The Engine's settings      config-template.php v5.1.5. --Record Events-- moved into it from
+  The Engine's settings      config-template.php v5.1.7. --Record Events-- moved into it from
                              HRProtect's half. v4.2.7 changed only the comments on --Require Sandbox--
                              & --Require Sandbox On Docker--. From v5.0.0 it holds --Maximum Per
                              Conversion Runtime--, --Default Per Conversion Runtime-- & four email
                              settings, & an application takes them with --config --repair.
                              From v5.1.0 it holds --Require Current Dependency Approvals-- &
                              --Recovery Keys--, & an application takes them with --config --repair.
-  The Engine's manifest      v5.1.0. Every program the Engine runs, the shell, coreutils, findutils,
+                             v5.1.7 changed only the comment on --Enable Per Conversion Limits--.
+  The Engine's manifest      v5.1.7. Every program the Engine runs, the shell, coreutils, findutils,
                              util-linux, procps, e2fsprogs, systemd, the package managers & tar
                              among them. Git is the application's, where ScanCore is. From v5.0.0
                              it declares Prlimit, which is not required. From v5.1.0 it names
                              apt-cache among APT's programs, declares PHP Sodium for encryption, &
-                             requires PHP 8.1, which the Encryption Core's fsync() needs.
+                             requires PHP 8.1, which the Encryption Core's fsync() needs. From v5.1.7
+                             it declares PHP Zlib for encryption, which the Example declared for
+                             ScanCore until then.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -309,7 +364,7 @@ Example/Starter supplies the least of each of these, from v4.3.2, & is the copy 
   $EngineSandboxProvider            The sandbox profile of each tool it runs, as getSandboxProfiles(). A profile
                                     sets RequireSandbox TRUE where its tool reads a file an upload names.
   $EngineSessionFolders             The folders every session holds beyond StreamTemp. Each is a global of its
-                                    own name holding its path. HRConvert2 names ScadTemp.
+                                    own name holding its path. HRConvert2 names none from v4.4.9.
   $EngineApplicationArgumentHandler Every command beginning --app. HRConvert2 names none.
   $EnginePolicyChecks               The policies it keeps on the host, each checked & repaired with the Engine's.
   $EngineRepairProvider             A repair of anything else it keeps.
@@ -360,14 +415,19 @@ ScanCore, Stream & SVG. Each folder's DEPENDENCY_APPROVALS.txt & README.md were 
 ScanCore was v5.0.0 because the ScanCore program moved into its folder, & it runs the copy beside it.
 It is v5.0.1 because it names PHP Zlib, which the ScanCore v2.0.0 it carries reads compressed members
 & png chunks with, & reports them as incomplete without.
-Identify, OCR & Stream are v5.0.0, & so is the shared LibreOffice module. Identify's shell gives way to
-the command it runs, so killing it stops the sandbox now that timeout is bubblewrap's parent. OCR refuses
-a page split where a sandbox is required & none can be built, as its other commands are refused. Stream's
-comments name timeout. The LibreOffice module asks sandboxWasBuilt() whether it was sandboxed, & limits
-the command it builds again where it was not.
-Model is v5.1.6, because it names a gate program for each input it judges, in $PipelineGates. The
-seven programs are in Resources/Pipelines/Gates, each v5.1.6, from HRConvert2 v4.4.8, with comments
-that name no application. ABOUT_THE_GATE.txt describes each.
+Stream is v5.0.0. Its comments name timeout, which is bubblewrap's parent from v5.0.0, & HRConvert2 v4.4.8's
+differs from it in stamps & marks alone.
+From v5.1.7 every other conversion & operation pipeline in the library, & the FFMPEG demuxer, LibreOffice
+& archive extraction modules, are HRConvert2 v4.4.8's, with canon's own lines kept, & each is v5.1.7. A
+converter that ran to its end & left nothing is asked once, every converter runs through
+runPipelineCommand(), & no pipeline carries a timeout of its own. Purple_Team WO-0012.
+Model reads obj, fbx, gltf & glb with Assimp's own build, & stl, ply & off with trimesh. Its v5.1.6, which
+ran MeshLab & PyMeshLab, is parked in Resources/Pipelines/UNAPPROVED/ModelMeshLab, & nothing loads it.
+ModelBlender converts scenes & models with Blender, & Preview, an operation, draws a picture of each
+model of a selection. Both use the shared module blender.php. Model, ModelBlender & Preview name a gate
+program for each input they judge, in $PipelineGates. The seven programs are in Resources/Pipelines/Gates,
+each v5.1.6, from HRConvert2 v4.4.8, with comments that name no application. ABOUT_THE_GATE.txt
+describes each.
 
 An application adopts a pipeline in seven steps.
 
@@ -388,12 +448,13 @@ An application adopts a pipeline in seven steps.
      An entry built by a script is adopted with the script. 7-Zip's, FFMPEG's & FFprobe's,
      ImageMagick's & Python's are in Example/HRConvert2/Documentation/Build, where ffmpeg-build.sh
      runs ffmpeg-build2.sh beside it. Dasel's, yq's, Pandoc's & Resvg's run
-     Documentation/Build/hrconvert2-release-fetch.sh.
+     Documentation/Build/engine-release-fetch.sh.
   4. Give it its sandbox profiles, below, in the function $EngineSandboxProvider names.
      Example/HRConvert2's getSandboxProfiles() holds every one. libreoffice, calibre, inkscape, resvg,
-     dia, meshlab & ffmpeg set RequireSandbox, because each tool reads a file an upload names, so a
-     conversion that runs one is refused where no sandbox can be built. calibre shows /opt/calibre,
-     where Calibre's own installer puts it, because a sandbox does not show /opt.
+     dia, ffmpeg, assimp, trimesh, blender & gxps set RequireSandbox, because each tool reads a file an
+     upload names, & imagemagick, tesseract & mat2 because their approval records ask for a sandbox
+     always, so a conversion that runs one is refused where no sandbox can be built. From v5.1.7
+     calibre is the application's own copy, beneath /usr/local/libexec, which the base sandbox shows.
   5. Supply the application's functions it calls, below. Each is in Example/HRConvert2's convertCore.php.
   6. Declare the application's settings it reads, below, in config-template.php & the configuration
      model, & set the globals it reads, below, as convertCore.php sets them.
@@ -409,7 +470,7 @@ is named as config.php names it, a global the application sets carries its $, & 
 
   Pipeline   Profiles                   Functions                         Settings & globals
   Archive    archive                    findFreeOutputName                AllowBootableIsoImage, MaxExtractedSize,
-                                                                          MaxExtractedFiles, $BootableIsoArray &
+                                        placeSessionFile                  MaxExtractedFiles, $BootableIsoArray &
                                                                           $BootloadersDir
   Archiver   archive                    verifyFile                        VirusScan
   Audio      ffmpeg
@@ -422,22 +483,24 @@ is named as config.php names it, a global the application sets carries its $, & 
   Extractor  archive                    placeSessionFile verifyFile       VirusScan, MaxExtractedSize, MaxExtractedFiles
                                                                           & $DearchiveArray
   Files
-  Graph      graphviz                                                     GraphConversionTimeout
+  Graph      graphviz
   Identify   imagemagick ffmpeg archive coverResolvedImageMagickPolicy
              poppler generic            findFreeOutputName verifyFile
-  Image      imagemagick                coverResolvedImageMagickPolicy
-  LaTeX      xelatex                                                      LaTeXConversionTimeout
-  Markup     pandoc                                                       MarkupConversionTimeout
+  Image      imagemagick poppler        coverResolvedImageMagickPolicy
+  LaTeX      xelatex
+  Markup     pandoc
   Metadata   mat2                       metadataOperationFormats          VirusScan
                                         placeSessionFile verifyFile
-  Model      meshlab                                                      UsePyMeshLab
+  Model      assimp trimesh             findFreeOutputName
+  ModelBlender
+             blender                    findFreeOutputName
   OCR        tesseract libreoffice      coverResolvedImageMagickPolicy    VirusScan
-                                        verifyFile
+             poppler                    verifyFile
   PDF        poppler                    placeSessionFile verifyFile       VirusScan, MaxExtractedSize, MaxExtractedFiles
+  Preview    blender                    previewOperationFormats           VirusScan
+                                        placeSessionFile verifyFile
   SVG        inkscape resvg
-  Scad       openscad                   getFiles                          SCADConversionTimeout,
-                                                                          AllowSCADIncludeResolution & $ScadTemp, a
-                                                                          folder $EngineSessionFolders names
+  Scad       openscad                   getFiles                          AllowSCADIncludeResolution
   Scan                                  verifyFile                        VirusScan
   ScanCore   scancore                                                     ScanCoreChunkSize, ScanCoreMemoryLimit,
                                                                           ScanCoreDebug & ScanCoreVerbose
@@ -462,9 +525,10 @@ The stream settings, the default virus scanner & the per conversion limits, whos
 HRConvert2's conversion families. An application gives its own value in $EngineSettingDefaults, a setting
 written across several lines included, & the prose is shared.
 
-THE CHECKERS CARRY HRCONVERT2'S NAME. They are hrconvert2-check.py, hrconvert2-check.sh,
-hrconvert2-doccheck.py & hrconvert2-messages-cli.php, & they check whichever application the contract
-describes. See --The Checkers--.
+SIX WRAPPERS CARRY HRCONVERT2'S NAME, UNTIL THE RELEASE AFTER v5.1.7. The shared tools took names of the
+Engine's own at v5.1.7, engine-check.py among them, & each old name, as hrconvert2-check.py, runs the new
+tool for one release. A new application copies the six engine- tools & leaves the six wrappers. The
+checkers check whichever application the contract describes. See --The Checkers--.
 
 THE PIPELINES ARE HRCONVERT2'S. Each file's header names HRConvert2, & each guard dies with
 HRConvert2-34000, or HRConvert2-2 in the Files pipeline, when a file is loaded directly. Their code names
@@ -477,10 +541,10 @@ application keeps the headers, & may give the guards its own name with the same 
 
 Each is run from the application root, & each says what it cannot see above the function that checks.
 
-  python3 -I Documentation/Build/hrconvert2-check.py     The checks of the code. Authoritative.
-  bash Documentation/Build/hrconvert2-check.sh           The second opinion, written in shell & awk.
-  python3 -I Documentation/Build/hrconvert2-doccheck.py  The documents, in the house layout.
-  php Documentation/Build/hrconvert2-messages-cli.php    Each warning & error, held to its line in the catalogue.
+  python3 -I Documentation/Build/engine-check.py     The checks of the code. Authoritative.
+  bash Documentation/Build/engine-check.sh           The second opinion, written in shell & awk.
+  python3 -I Documentation/Build/engine-doccheck.py  The documents, in the house layout.
+  php Documentation/Build/engine-messages-cli.php    Each warning & error, held to its line in the catalogue.
 
 Each reads the entry point & the application's model from the contract, $EngineEntryPoint &
 $EngineConfigModelProvider, so a new application runs them unchanged. The documentation checker holds
@@ -492,7 +556,7 @@ which carries a consistency check & a behaviour test of its own in its Documenta
 ABOUT_QUALITY_CONTROL.txt says how each is run, & contained.sh keeps either in bubblewrap.
 Documentation/ABOUT_QUALITY_CONTROL.txt says what each check is for & which fault it was written after.
 The Engine's tests are in Documentation/Build/Tests, & its README.txt says how to run them.
-Two tools ship beside the checkers from v4.3.2. hrconvert2-approvals.py writes the approval record &
+Two tools ship beside the checkers from v4.3.2. engine-approvals.py writes the approval record &
 the README beside every pipeline from the dependency manifest, & --check reports what a person has
 still to audit, as ABOUT_DEPENDENCIES.txt says. add_to_engine_documents.py writes an application's
 own lines into its copies of the Engine's documents from an additions file, so an application adds
@@ -601,6 +665,25 @@ Engine & the Authentication Core at v5.1.5 by hand, maps SignInUploadPassWindow 
 v5.1.6 changed the Engine. An application on v5.1.5 takes engine.php & pins the Engine at v5.1.6 by hand. One that accepts the
 Model pipeline also takes its folder & Resources/Pipelines/Gates, accepts the seven programs at v5.1.6 in $EngineAcceptedGates,
 pins the Gate Core at v5.1.0 where it does not, & raises the Model pipeline's pin to v5.1.6.
+
+v5.1.7 changed the kernel, the Engine & its half of the manifest, the Setup, Dependency, Environment, Workflow, Authentication, Page,
+Storage & Encryption Cores, the Core, Request, Worker & Authentication Managers & every shared tool, & added the App Core, with HRCloud3's changes.
+An application on v5.1.6 takes Resources/Kernel, Resources/Engine & Documentation/Build whole, & by hand raises to v5.1.7 its pins of
+the kernel, the Engine & each core named here that it pins. The Pipeline, Gate, Event & Email Cores did not move, so their pins stay
+as they are, & the Engine pins its managers, its manifest & the Environment Core itself.
+Every pipeline in the library is v5.1.7 but ClamAV, ScanCore & Quarantine, & so is every shared module. An application takes the folder
+or the file of each it accepts, & raises its pin. Archive, Extractor, Identify, Metadata, OCR, PDF, Preview & Scad load workFolder.php
+now, so one that accepts any of them accepts it too. One that accepts Archive, Extractor, Metadata, PDF or Preview takes the Example's
+placeSessionFile() whole, & one that accepts Scad takes ScadTemp out of $EngineSessionFolders.
+One that accepts Image or OCR also takes the Example's entries for Ghostscript, PDFInfo & ImageMagick, & its build script. Its
+installations run --setup --install-depends --subsystem=Images, or OCR, where -v misses Ghostscript or PDFInfo, & the script once
+where magick -version says 7.1.2-36, because the manifest counts that one as current. Ghostscript has to be 10.0 or later, which
+Debian 12 & Ubuntu 24.04 have, & Debian 11 & Ubuntu 22.04 do not. One that accepts Image takes the Example's
+verifyImageMagickPolicy() too, which looks for both of the policies that pipeline carries.
+What they ask of the application is in the Example: the sandbox profiles in convertCore.php, the entries in depends.php, & the
+settings that left config-template.php. One that names PHP Zlib in its own half of the manifest takes it out, because a name is in one
+half only. One that offers apps pins the App Core at v5.1.7 in $RequiredAppCoreVersion & names each app in $EngineAcceptedApps, as
+ABOUT_APPS.txt says. Nothing in the Engine's settings changed.
 
 The rest of what follows is HRConvert2's.
 

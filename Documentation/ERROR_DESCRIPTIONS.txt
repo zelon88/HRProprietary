@@ -1057,7 +1057,7 @@ LOGGED
 
 ERROR DESCRIPTION
   A selection of files was sent to have their metadata stripped & no clean copy was made of any of them.
-  The Metadata pipeline raised one of 41000 through 41008, or a warning names each file & why it was refused.
+  The Metadata pipeline raised one of 41000 through 41009, or a warning names each file & why it was refused.
   No Metadata pipeline could be reached. ERROR 34006 precedes this one.
   A clean copy is made beside each file, so nothing a user holds is changed when this error fires.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1104,6 +1104,27 @@ ERROR DESCRIPTION
   A PDF that is damaged or locked with a password has no pages that can be counted, & a warning before this one names it.
   The PDF pipeline raised one of 42000 through 42008.
   No PDF pipeline could be reached. ERROR 34006 precedes this one.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-37, <SESSION_IDENTIFIER>: Preview Failed!
+
+FILE
+  convertCore.php
+
+FATAL
+  YES
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. A selection of models was sent to have a picture drawn of each, & no picture was drawn of any of them.
+  The Preview pipeline raised one of 9200 through 9208, or a warning names each file & why it was refused.
+  No Preview pipeline could be reached. ERROR 34006 precedes this one.
+  A picture is drawn beside each model, so nothing a user holds is changed when this error fires.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -1499,6 +1520,9 @@ ERROR DESCRIPTION
   From v4.2.7 the libreoffice sandbox profile sets RequireSandbox, so --Require Sandbox-- &
   --Require Sandbox On Docker-- do not decide this. Until then it occurred only where the one that
   applies was TRUE, & setting it to FALSE ran documents unprotected.
+  From v5.1.7 the shared LibreOffice module refuses a conversion no sandbox was built for itself, whatever
+  the application's profile says, so an application whose libreoffice profile sets no RequireSandbox is
+  refused too. Until then it ran LibreOffice unsandboxed there, limited & with a private profile.
   A WARNING!!! above it, from the sandbox, names the profile. Install bubblewrap, or repair it.
   Run  php convertCore.php -v  as root & read the Sandbox line.
   This error is not fatal but the file that causes it will be skipped.
@@ -1532,31 +1556,6 @@ ERROR DESCRIPTION
   Install bubblewrap, or set the relevant setting to FALSE to run conversions unprotected.
   This error is not fatal but the file that causes it will be skipped.
   From v4.2.8 the Document pipeline does not try a refused conversion again, so this is written once & 7001 does not follow it.
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
-ERROR MESSAGE
-  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-2006, <SESSION_IDENTIFIER>: A document conversion was refused because no private LibreOffice profile could be made!
-
-FILE
-  /Resources/Pipelines/Shared/libreOffice.php
-
-FATAL
-  NO
-
-LOGGED
-  YES
-
-ERROR DESCRIPTION
-  No sandbox could be built, running without one is permitted, & the private folder LibreOffice is
-  given for its profile on that path could not be made in the temporary directory.
-  A conversion without a sandbox is never run on a shared profile path, because any account on the
-  host could make that folder first & a LibreOffice profile can carry macros. That document is
-  refused & nothing else changes.
-  The temporary directory, or the one TMPDIR names, may be missing, full, or not writable by the
-  account running the conversion.
-  Building the sandbox removes the need for the folder entirely. Run -v, which reports it.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -2222,6 +2221,29 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-7002, <SESSION_IDENTIFIER>: GXPS Utils is missing, unidentifiable, or unusable, so this XPS conversion cannot run!
+
+FILE
+  Resources/Pipelines/Document/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. An XPS or OXPS file is converted by xpstopdf, which is GXPS Utils, & the Document pipeline asks the Dependency
+  Core for it before the conversion, as every pipeline asks for its tools. The tool was not usable, so nothing was attempted,
+  & 7001 does not follow it. Until v5.1.7 xpstopdf was run by name, & a missing one ended in 7001.
+  Run  sudo php convertCore.php --setup --install-depends --subsystem=Documents  to install libgxps-utils, & then
+  php convertCore.php --setup --check-depends --subsystem=Documents  to see that GXPS Utils is ok.
+  This error is not fatal but the file that causes it will be skipped.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
   ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-8000, <SESSION_IDENTIFIER>: The image converter produced no file after <ADDITIONAL_DATA> attempt(s)!
 
 FILE
@@ -2234,7 +2256,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  ImageMagick ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  ImageMagick ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The image converter timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what ImageMagick printed, which usually names the cause.
   A file ImageMagick cannot read, a format this build does not write & a coder the policy the pipeline carries refuses are the usual causes.
@@ -2242,7 +2265,10 @@ ERROR DESCRIPTION
   libheif has an encoder for them, & until v4.2.8 a server without one wrote a png under the name asked for.
   A conversion that runs with no sandbox is under the host's ImageMagick policy too, & from v4.3.0 build-imagemagick-v7.sh installs
   ImageMagick's secure policy, which reads no PDF, & no image over 8000 pixels wide or high or 32 frames long, so each of those ends here.
-  A converter its memory ceiling killed ends the same way. With --Enhanced Logging Verbosity-- on, the Conversion Limit entry names that ceiling, & --Maximum Per Conversion Resources-- in config.php sets the most each type may be given.
+  An image that takes more than the memory its type is allowed ends here too, or with 8007 where ImageMagick had begun to write it, &
+  ImageMagick says its cache resources are exhausted. A converter its memory ceiling killed ends the same way. With --Enhanced Logging Verbosity-- on, the Conversion Limit entry names that ceiling, & --Maximum Per Conversion Resources-- in config.php sets the most each type may be given.
+  From v5.1.7 a webp of several pictures ends here where they take more than half of that memory, each as large as the whole is & 4
+  bytes to a pixel, & ImageMagick says a width or height exceeds a limit.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -2340,6 +2366,122 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-8004, <SESSION_IDENTIFIER>: The pages of a PDF could not be counted, so no picture of every page was made! <ADDITIONAL_DATA>
+
+FILE
+  Resources/Pipelines/Image/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 a PDF made into a gif, tif, tiff, webp or ico is held to every page, & PDFInfo counts them first, in the sandbox.
+  What follows says why there is no count: PDFInfo is missing, no sandbox could be built, or the PDF is damaged or locked with a
+  password. PDFInfo comes in the same package as Poppler Utils. Nothing was converted, so no picture short of a page was handed over.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-8005, <SESSION_IDENTIFIER>: ImageMagick held <NUMBER> of the <NUMBER> pages of the PDF & ended with <STATUS>, so no picture of it was handed over!
+
+FILE
+  Resources/Pipelines/Image/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 ImageMagick says how many pages it held before it writes a picture of a PDF, & the picture is handed over only where
+  that is every page PDFInfo counted & ImageMagick ended with 0. What it wrote was removed otherwise. Purple_Team NCR-0046.
+  Where it held fewer it still ends with 0. A page Ghostscript could not draw does this, & so does a PDF of more than 128 pages on
+  ImageMagick 7.1.2-36, which reads one page of a PDF read whole. Documentation/Build/build-imagemagick-v7.sh builds one that does not.
+  Where it held none & ended with 1 it stopped before it had read them all, & where it held every page & ended with 1 it could not
+  write them all. The usual cause of either is that the pages take more than the memory an image is allowed, & its cache resources
+  are exhausted, as it says, or that a webp's take more than half of it, as 8000 has it, & it says a width or height exceeds a limit.
+  Under the stock Image ceiling of 1024M a PDF of Letter pages becomes a tif or a webp of up to about 120
+  pages & a gif of up to about 60. Raise the Image entry of --Maximum Per Conversion Resources--, or split the PDF.
+  The storage may be full as well, a page may be larger than the format allows, or a gif may have 128 pages or more, whose pictures
+  ImageMagick leaves black under the pipeline's policy, so make a tif of that. The converter's own words are in the log, with
+  --Enhanced Logging Verbosity-- on.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-8006, <SESSION_IDENTIFIER>: The installed Ghostscript version is missing, unidentifiable, or too old, & ImageMagick reads a PDF through it!
+
+FILE
+  Resources/Pipelines/Image/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  ImageMagick reads no PDF itself & runs Ghostscript to read one. From v5.1.7 the manifest declares it, for the Image & OCR subsystems,
+  & a PDF is not handed to ImageMagick without it. Until then the conversion left nothing, & only ImageMagick's own line in the log
+  said why. Purple_Team NCR-0047. Install it with --setup --install-depends --subsystem=Images, & -v names it. It has to be 10.0 or
+  later, which Debian 12 & Ubuntu 24.04 have, & Debian 11 & Ubuntu 22.04 do not. Every other image is still converted, because only a
+  PDF needs it. Error 15017 says the same of a scan.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-8007, <SESSION_IDENTIFIER>: ImageMagick ended with <STATUS>, so the picture it left was not handed over!
+
+FILE
+  Resources/Pipelines/Image/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 a picture is handed over only where ImageMagick ended with 0, & what it left was removed otherwise. It ends with 1
+  where it could not make or write all of a picture, & what it leaves then may open & be black. A picture it only had a warning
+  about, such as a photo that ends early or a tag it does not know, is handed over, because it ends with 0 for those.
+  The usual cause is a picture that takes more than the memory an image is allowed, & its cache resources are exhausted, as it says.
+  Under the stock Image ceiling of 1024M a photo of 48 megapixels becomes a jpg, a webp or a tif, & not a png or a gif, which hold it
+  more than once as they are written. Raise the Image entry of --Maximum Per Conversion Resources--, ask for another format, or give a
+  smaller size with the conversion. The storage may be full as well. The converter's own words are in the log, with --Enhanced Logging
+  Verbosity-- on.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-8008, <SESSION_IDENTIFIER>: The PDF holds <NUMBER> pages & a webp is made of <NUMBER> at most, so none was made!
+
+FILE
+  Resources/Pipelines/Image/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 a webp is made of a PDF of 128 pages at most, which is the most ImageMagick reads by their numbers under the pipeline's
+  policy. PDFInfo counted more, so ImageMagick was not run & nothing was converted. Split the PDF, or make a tif of it, which holds as
+  many pages as the memory an image is allowed has room for.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
   ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9000, <SESSION_IDENTIFIER>: The model converter produced no file after <ADDITIONAL_DATA> attempt(s)!
 
 FILE
@@ -2352,12 +2494,30 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Assimp or MeshLab, by the route the pipeline chose, ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  Assimp or trimesh, by the route the pipeline chose, ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped
+  it, as a memory ceiling or a supervisor stops a converter. One that crashed, with SEGV, ABRT, BUS, FPE or ILL, is not asked again,
+  because it would crash again on the same file. Until then it was asked as many times as --File Operation Retry Count-- allows
+  whatever happened.
   Until v4.0.6 this read The model converter timed out! No time limit ever caused it, & one more attempt was made after it.
-  With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what Assimp or MeshLab, by the route the pipeline chose, printed, which usually names the cause.
-  A model neither can read is the usual cause.
+  With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what Assimp or trimesh, by the route the pipeline chose, printed, which usually names the cause.
+  A model neither can read is the usual cause. On a two stage route the second converter runs only where the first left a model for it.
+  From v5.1.7 trimesh writes nothing where the model it read holds no face, & says The model holds no face, so nothing was written.
+  A cloud of points is read as a mesh of no faces. MeshLab ran where trimesh does until v5.1.7.
+  trimesh also fails on three kinds of file MeshLab read & the gate still passes: a ply whose header holds text that is not UTF-8,
+  an off or a text stl that holds any, & a binary stl that is not exactly as long as its triangles take. It reads a ply's header as
+  UTF-8 alone, guesses another encoding for the rest with charset_normalizer, which is not installed, & reads a binary stl as text
+  where its length is not exact.
   A converter its memory ceiling killed ends the same way. With --Enhanced Logging Verbosity-- on, the Conversion Limit entry names that ceiling, & --Maximum Per Conversion Resources-- in config.php sets the most each type may be given.
-  The warning below this names the command that was run, so it can be run again by hand.
+  From v5.1.7 Assimp is also held to an address space of the Model type's memory, by the assimp sandbox profile, & a model that asks for
+  more fails at once, & Assimp's output says std::bad_alloc. A 20 byte glb asked for 4.1 GiB before it failed.
+  The warning below this names the command that was run, so it can be run again by hand. It names the conversion's own folder, which is
+  taken away when the conversion ends, so the input must be put back in its in folder to run it.
+  A model the gate refused is not this error. From v5.1.6 a model is judged before the Model pipeline is handed it, by the gate program
+  the pipeline names for its format, & from v5.1.7 every format it reads but fbx has one. A refusal is a warning, in WARNINGS ABOUT THE
+  GATE, with no number after it, because an upload caused it & it was handled. The warning says the Model pipeline never opened it. An
+  OBJ that names a material library by a path is converted from a copy without that line, & a warning counts the lines left out.
+  ABOUT_THE_GATE.txt says what each program refuses.
+
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -2375,21 +2535,24 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Assimp is one of the engines behind every 3D model geometry optimization, rectification, & format conversion.
-  The Model Conversion Engine passes work to them, so no model conversion can succeed without them.
-  MeshLab or Assimp may not be installed, or may not be reachable on the system path used by the web server user.
-  The installed Assimp may be older than the MinimumVersion of its entry in Resources/Contract/depends.php.
-  This minimum exists for broad format export array coverage & topological mesh cleaning stabilization & is not a security control.
-  HRConvert2 compares these values numerically down to the minor release branch depth, so all releases are ranked correctly.
-  HRConvert2 refuses any build it cannot positively identify, because an unknown build cannot be cleared.
-  Check the installed versions by running 'assimp version' as the web server user.
-  The conversion sequence is aborted to protect the processing pipeline from invalid command parameters or missing dependencies.
+  Assimp is one of the engines behind every 3D model format conversion, & a route that reads or writes obj, fbx, gltf, glb, 3ds, dae,
+  x3d, 3mf, x, assbin or json cannot run without it. A route trimesh alone runs never asks for it. Until v5.1.7 every route did.
+  From v5.1.7 the Assimp used is HRConvert2's own build alone, which Documentation/Build/build-assimp.sh makes under
+  /usr/local/libexec/hrconvert2/builds/assimp, because its Fallback in Resources/Contract/depends.php says 'Always' => TRUE. The package
+  manager's Assimp is never run, whatever version it is, so this is raised where the own build has not been made, & installing
+  assimp-utils does not clear it. Run  sudo php convertCore.php --setup --install-depends --subsystem="3D Models"  to build it. It
+  installs a compiler, CMake & git where there are none, needs a route to GitHub, & takes about a minute & a half on two x86 cores.
+  The own build reports 6.0.6, from its patch 0008, & its entry's MinimumVersion is 6.0.6, so a build that reports less is built again.
+  HRConvert2 compares these values numerically, so all releases are ranked correctly, & refuses any build it cannot positively
+  identify, because an unknown build cannot be cleared.
+  Run  php convertCore.php -v  to see what this installation has, & --setup --check-depends to see whether the own build is in service.
+
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
-  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9002, <SESSION_IDENTIFIER>: The installed MeshLab version is missing, unidentifiable, or too old & PyMeshLab is not usable!
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9002, <SESSION_IDENTIFIER>: trimesh is not usable, so no model it reads or writes can be converted! <REASON>.
 
 FILE
   Resources/Pipelines/Model/pipeline.php
@@ -2401,18 +2564,22 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  MeshLab normalizes mesh formats before Assimp writes the output & could not be verified.
-  Install it with  sudo apt install meshlab
-  The minimum is the MinimumVersion of its entry in Resources/Contract/depends.php.
-  MeshLab uses date style version numbers such as 2020.09, so the minor part is compared
-  numerically & a build reporting 2020.9 satisfies a minimum of 2020.09.
-  A build that reports no parseable version is refused, because an unknown build cannot be
-  cleared against a minimum.
-  This check is SKIPPED when --Use PyMeshLab Python Bindings-- is TRUE, because the bundled python module
-  is used instead of the meshlabserver binary & has no version to interrogate.
-  Assimp is checked separately as error 9001, because every model route uses Assimp while
-  only the mesh routes use MeshLab.
-  Run  php convertCore.php -v  to see the detected version.
+  A model conversion that needs trimesh to read or to write was refused before anything ran. From v5.1.7 trimesh reads stl, ply &
+  off, & writes stl, ply & off, & it could not be verified. A route Assimp alone runs never asks for it.
+  <REASON> says which was not usable, as Python 3.14 is <STATUS>, or trimesh is <STATUS>, & said: <OUTPUT>, where the status is
+  the Dependency Core's & the output is the last line trimesh's version command printed. absent with No module named 'trimesh'
+  means none is installed for Python 3.14, & absent with No module named 'numpy' means NumPy is missing, which trimesh imports first.
+  trimesh is the release its entry in Resources/Contract/depends.php pins, 5.2.4, installed from PyPI as its one wheel, which is pure
+  Python, & checked against the SHA-256 the entry pins before anything is installed. The entry refuses a trimesh older than 5.2.4,
+  & 5.3 & later, which no audit has seen.
+  Run  sudo php convertCore.php --setup --install-depends --subsystem="3D Models"  to install it. It builds Python 3.14 where there
+  is none, & installs pip & NumPy into it from PyPI, & then the pinned trimesh.
+  Until v5.1.7 this read The installed MeshLab version is missing, unidentifiable, or too old & PyMeshLab is not usable! It was raised
+  where neither PyMeshLab nor meshlabserver could run, because MeshLab read & wrote what trimesh does now. The Owner did not renew
+  MeshLab or PyMeshLab, & that pipeline is kept, unloaded, in Resources/Pipelines/UNAPPROVED/ModelMeshLab, with what brings it back.
+  Assimp is checked separately as error 9001.
+  Run  php convertCore.php -v  to see whether trimesh is in service, & --setup --check-depends to see what was found.
+
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -2431,20 +2598,21 @@ LOGGED
 
 ERROR DESCRIPTION
   A 3D model conversion was refused because the server could not build a sandbox for it.
-  Assimp & MeshLab both parse complex binary scene formats & both carry CVE histories.
-  Neither offers a native restriction on what it may read, so the sandbox is the only
+  Assimp parses complex binary scene formats & carries a CVE history, & trimesh, from v5.1.7, reads a model's buffers from the
+  paths a glTF names. Neither offers a native restriction on what it may read, so the sandbox is the only
   boundary available & the conversion is refused rather than run without one.
-  Assimp reads a glTF's buffer from wherever the glTF names it & writes it into the model it
-  makes. From v4.2.7 the meshlab sandbox profile, which Assimp runs under too, sets
-  RequireSandbox, so --Require Sandbox-- & --Require Sandbox On Docker-- do not decide this.
+  Assimp reads a glTF's buffer from wherever the glTF names it & writes it into the model it makes. The assimp & the trimesh sandbox
+  profiles, from v5.1.7, both set RequireSandbox, so --Require Sandbox-- & --Require Sandbox On Docker-- do not decide this. Until then
+  Assimp & MeshLab both ran under the meshlab profile, which set it from v4.2.7.
   See error 8002 for the full list of reasons a sandbox may be unavailable & how to fix it.
   Run  php convertCore.php -v  to confirm whether this server has a working sandbox.
+
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
-  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9004, <SESSION_IDENTIFIER>: Neither Assimp nor MeshLab can write the <FILE_TYPE> format!
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9004, <SESSION_IDENTIFIER>: Neither Assimp nor trimesh can write the <FILE_TYPE> format!
 
 FILE
   Resources/Pipelines/Model/pipeline.php
@@ -2457,15 +2625,490 @@ LOGGED
 
 ERROR DESCRIPTION
   A model conversion was requested into a format that no installed utility can produce.
-  The two utilities cover different sets & neither covers the whole of --Supported Model Formats-- in config.php on its own.
-  Assimp writes obj, stl, ply, 3ds, dae, x3d, fbx, gltf, glb and 3mf.
-  MeshLab writes ply, stl, obj, off, dae, x3d, dxf, wrl, ctm and u3d.
-  A format in neither list cannot be produced, however the conversion is routed.
-  This is reported before the retry loop is entered, because retrying a command that cannot succeed only delays the same failure.
+  From v5.1.7 Assimp writes obj, 3ds, dae, x3d, fbx, gltf, glb, 3mf, x, assbin & json, & trimesh writes stl, ply & off.
+  Until then MeshLab wrote off, dxf, wrl & ctm. Nothing writes wrl or ctm now, & Blender alone writes dxf, in the ModelBlender pipeline.
+  A config.php written before v5.1.7 keeps wrl & ctm in --Supported Model Output Formats--, & a request for one is refused here. Remove
+  them by hand.
+  Until v5.1.7 Assimp wrote stl & ply too, through its PreTransformVertices, which a crafted model makes crash.
+  A format in neither list cannot be produced by the Model pipeline, however the conversion is routed. u3d is one.
+  This is reported before anything runs, because retrying a command that cannot succeed only delays the same failure.
   READING A FORMAT IS NOT THE SAME AS WRITING IT.
-  Assimp reads OFF perfectly well and has no OFF exporter at all.
+  Assimp reads more formats than it writes, & trimesh writes formats Assimp cannot. Error 9005 is the same refusal for a format
+  neither reads.
   An earlier version routed on the input extension alone, so an obj to off conversion reached Assimp, which answered that it could not guess the output format, and the retry loop repeated the identical command until it timed out with error 9000.
-  Remove the format from --Supported Model Formats-- in config.php, or install a utility that can write it.
+  Remove the format from --Supported Model Output Formats-- in config.php, or install a utility that can write it.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9005, <SESSION_IDENTIFIER>: Neither Assimp nor trimesh reads the <FILE_TYPE> format here!
+
+FILE
+  Resources/Pipelines/Model/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  A model was uploaded in a format neither of the two reads, from v5.1.7, & nothing was run.
+  Each upload is read by one program, from v5.1.7. HRConvert2's own Assimp reads obj, fbx, gltf & glb, with the three importers it is
+  built with, & trimesh reads stl, ply & off. Until then MeshLab read stl, ply, off & 3ds, & whatever became a format it alone wrote, &
+  Assimp read every other model, with every importer a distribution builds. It chose an importer by what a file holds where none
+  claimed its extension, so any of seventy was reachable from an upload.
+  dae, 3mf, x & ctm are read by nothing from v5.1.7, & leave the stock --Supported Model Input Formats-- & --Supported Model Formats--.
+  Assimp still writes dae, 3mf & x, so they are still offered as outputs. A config.php written before v5.1.7 keeps the four, & a model
+  in one is refused here, as shipped, or by error 34005 where --Supported Format Detection Type-- is detected-restrictive or
+  detected-additive, which hold the pipeline to what it declares. Remove them from the two settings by hand. Under the stock lists a
+  request for one ends with 5006.
+  x3d, wrl, 3ds & dxf are read by Blender alone, in the ModelBlender pipeline, which converts them to the formats it writes, & a dxf is
+  read by the Drawing pipeline too, as a drawing. A request to make one of the four a format only the Model pipeline writes, such as
+  3mf or off, is refused by the ModelBlender pipeline with 9104 & then here, or by error 34005, as above.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9006, <SESSION_IDENTIFIER>: Could not stage <FILE_NAME> for conversion!
+
+FILE
+  Resources/Pipelines/Model/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 a model is converted in a folder of the conversion's own, which the workFolder.php shared module makes beside the staged
+  input, & a converter is shown a copy of the upload, read only, & an empty folder to write into, & never the user's own folder.
+  The folder could not be made, the copy could not be made in it, or no free name was left for a gltf's buffer, & nothing was run.
+  The temporary location may be full or read only, or the account running the conversion may not write to it.
+  Run  sudo php convertCore.php -fp  to repair the data location's folders & their permissions.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9007, <SESSION_IDENTIFIER>: Could not move the converted model to <FILE_NAME>! <REASON>
+
+FILE
+  Resources/Pipelines/Model/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  The converter wrote the model in the conversion's own folder, & it could not be moved into the user's folder, from v5.1.7.
+  Only the output leaves that folder, & a gltf's buffer with it. Each must be a plain file, because a link moved into the user's
+  folder would be followed when it is downloaded, & a buffer takes its name by a link, which fails rather than replaces a name taken
+  since the conversion began. The reason says which of these it was. Nothing of the user's was written over, & the conversion's
+  folder was taken away with what the converter wrote in it.
+  Until v5.1.7 a converter wrote straight into the user's folder, & a gltf's buffer replaced a file of the same name there.
+  The user's folder may be full, or the account running the conversion may not write to it. -fp repairs the permissions.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9008, <SESSION_IDENTIFIER>: The Assimp in use reads <FORMATS> besides obj, fbx, gltf & glb, so it was not used!
+
+FILE
+  Resources/Pipelines/Model/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 the Model pipeline runs only an Assimp that reads what the own build reads, obj, fbx, gltf & glb, & vrm, which is glTF 2.0 by
+  another name. The pipeline asks the Assimp the manifest names for the extensions it imports, with  assimp listext , before it
+  converts anything, & an Assimp with any other importer is refused here, & nothing was run.
+  Assimp chooses an importer by what a file holds where none claims its extension, so every importer it carries is reachable from an
+  upload, & a distribution's Assimp carries seventy. HRConvert2's own build carries three, which HRConvert2 v4.3.2's review covered.
+  Dependency Core never uses a package manager's Assimp, because its Fallback says 'Always' => TRUE. This is raised where an operator
+  named another program in the Binary of the Assimp entry in Resources/Contract/depends.php, or the own build was replaced by hand.
+  Put the Binary back to assimp & run  sudo php convertCore.php --setup --install-depends --subsystem="3D Models" .
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9100, <SESSION_IDENTIFIER>: Blender produced no file after <ADDITIONAL_DATA> attempt(s)! Blender said: <REASON>
+
+FILE
+  Resources/Pipelines/ModelBlender/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. Blender ran in the ModelBlender pipeline & left no file. A run that ended by itself is not asked again, because it
+  would leave none again, & one a signal stopped is, as pipelineRetryIsDue() decides.
+  <REASON> is the last line Blender printed that is neither its banner nor a notice from Mesa's EGL, & the error ends Blender said
+  nothing. where it printed none. The scene holds no model, so nothing was written. means the file held nothing that can be
+  written as a model, as a scene of cameras & lights alone. Blender reads no <FORMAT> here. & Blender writes no <FORMAT> here.
+  mean the pipeline asked for a format blenderFormats() does not list, which is a fault in the pipeline. An error of Python's,
+  such as RuntimeError, names what the importer or the exporter could not do with this file.
+  A run that ended with status 139 crashed, & one that ended with 124 reached its time limit. Blender needs more than 256 MiB of
+  memory to start, so a Model figure in --Maximum Per Conversion Resources-- scaled below that ends every run.
+  With --Enhanced Logging Verbosity-- on, the entry after this one carries all Blender printed.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9101, <SESSION_IDENTIFIER>: The installed Blender version is missing, unidentifiable, too old or too new! It is <STATUS>: <REASON>
+
+FILE
+  Resources/Pipelines/ModelBlender/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. The ModelBlender pipeline converts with Blender, & the manifest could not verify it. Nothing was run.
+  <STATUS> is the status the Dependency Core gave Blender, & <REASON> the line of its output that says the most. absent means
+  Blender is not installed, outdated means it is older than 4.0, & a Blender of 4.1 or later is refused too, because a release the
+  audit has not seen is never run. Debian 12 carries 3.4.1 & Ubuntu 22.04 carries 3.0.1, & both are refused.
+  Run  sudo php convertCore.php --setup --install-depends --subsystem="3D Scenes"  to install it.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9102, <SESSION_IDENTIFIER>: NumPy is not usable, so Blender reads & writes no glb, no gltf & no fbx! It is <STATUS>, & said: <REASON>.
+
+FILE
+  Resources/Pipelines/ModelBlender/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. A conversion that reads or writes a glb, a gltf or an fbx was refused before anything ran, because Blender's glTF &
+  FBX importers & exporters import NumPy before they do anything, & the manifest could not verify it.
+  NumPy is asked of Blender itself, so the NumPy found is the one Blender loads. absent, where it said numpy is not importable: No
+  module named 'numpy', means the python3-numpy package is not installed. Run
+  sudo php convertCore.php --setup --install-depends --subsystem="3D Scenes" , which installs it, & the conversion goes on.
+  Every other pair Blender converts goes on without it. Where NumPy is installed, --setup --check-depends says ok beside it, &
+  this error is not raised. Its version command exits 1 where Blender's program fails, from v5.1.7, so a NumPy that will not import
+  reads as absent & not as present with no version, Purple_Team HOLD-0005.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9103, <SESSION_IDENTIFIER>: Bubblewrap is missing or non functional, so this Blender conversion cannot be isolated!
+
+FILE
+  Resources/Pipelines/ModelBlender/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. The blender sandbox profile sets RequireSandbox, so Blender never runs without a sandbox, whatever --Require
+  Sandbox-- & --Require Sandbox On Docker-- say, because a scene names other files by a path & Blender's readers of obj & ply are
+  C++. Nothing was run.
+  In Docker, start the container with  --cap-add SYS_ADMIN  so it can build the sandbox. Run  php convertCore.php -v  to see
+  whether the sandbox works, & -fp to repair it.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9104, <SESSION_IDENTIFIER>: Blender cannot write the <FILE_TYPE> format here!
+
+FILE
+  Resources/Pipelines/ModelBlender/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. The ModelBlender pipeline was asked for a format blenderFormats() does not list as one Blender writes, which are
+  blend, obj, ply, stl, fbx, gltf, glb, x3d, 3ds & dxf. Nothing was run.
+  dispatch hands the pipeline only a pair its pipelineConfig.php declares, so this means the two lists differ, which is a fault in
+  the pipeline.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9105, <SESSION_IDENTIFIER>: Blender does not read the <FILE_TYPE> format here!
+
+FILE
+  Resources/Pipelines/ModelBlender/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. The ModelBlender pipeline was handed a format blenderFormats() does not list as one Blender reads, which are obj,
+  ply, stl, fbx, gltf, glb, x3d, wrl, 3ds & dxf. Nothing was run. blend is written & never read, because a blend is trusted as a
+  script is, so a blend is refused here, & Blender's own program refuses one before it opens it, with Blender reads no blend here.
+  dispatch hands the pipeline only a pair its pipelineConfig.php declares, so this means the two lists differ, which is a fault in
+  the pipeline. Blender reads no off, & the Model pipeline reads it with trimesh.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9106, <SESSION_IDENTIFIER>: Could not stage <FILE_NAME> for conversion!
+
+FILE
+  Resources/Pipelines/ModelBlender/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. The ModelBlender pipeline converts in a folder of its own beside the staged upload, with an in folder Blender reads
+  & an out folder it writes, & one of them could not be made, or the upload could not be linked or copied into it. Nothing was
+  run.
+  It is raised too where a gltf was asked for & no free name could be found for the buffer written beside it.
+  The session folder is full, or not writable by the web server's account. Run  sudo php convertCore.php -fp .
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9107, <SESSION_IDENTIFIER>: Could not move the converted model to <FILE_NAME>! <REASON>
+
+FILE
+  Resources/Pipelines/ModelBlender/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. Blender wrote the model, & it could not be placed in the session under the name the core chose. <REASON> says why:
+  what was written is not a plain file, the buffer written beside a gltf is not a plain file or its name was taken, or the model
+  could not be written there. Nothing the user held was written over.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9200, <SESSION_IDENTIFIER>: Blender is missing, unidentifiable, too old or too new, so no picture was drawn! It is <STATUS>: <REASON>
+
+FILE
+  Resources/Pipelines/Preview/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. The Preview pipeline draws with Blender, & the manifest could not verify it, so no model of the selection was
+  drawn.
+  <STATUS> is the status the Dependency Core gave Blender, & <REASON> the line of its output that says the most. Blender 4.0 is
+  the floor, & 4.1 the first version refused. Run  sudo php convertCore.php --setup --install-depends --subsystem="3D Scenes"  to
+  install it.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9201, <SESSION_IDENTIFIER>: Could not sanitize the input file!
+
+FILE
+  Resources/Pipelines/Preview/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. A file named in a request for a picture could not be sanitized.
+  The user submitted a request that was incorrect, malformed, or corrupt.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9202, <SESSION_IDENTIFIER>: Could not verify the input file.
+
+FILE
+  Resources/Pipelines/Preview/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. A model named in a request for a picture is not in the session, or could not be staged.
+  The user asked for a picture of a file that does not exist, or one deleted for exceeding the --File Deletion Age Threshold--
+  specified in config.php.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9203, <SESSION_IDENTIFIER>: Could not perform a virus scan of <FILE_NAME>, so no picture was drawn!
+
+FILE
+  Resources/Pipelines/Preview/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. --Virus Scanning-- is on, & the scan of the model did not complete, so Blender never read it. The rest of the
+  selection goes on.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9204, <SESSION_IDENTIFIER>: A folder to draw <FILE_NAME> in could not be made, so no picture was drawn!
+
+FILE
+  Resources/Pipelines/Preview/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. Each picture is drawn in a folder of its own beside the session's, with an in folder Blender reads & an out folder it
+  writes, & one of them could not be made, or the model could not be copied into it.
+  Sessions in the data location is full, or not writable by the web server's account. Run  sudo php convertCore.php -fp .
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9205, <SESSION_IDENTIFIER>: Bubblewrap is missing or non functional, so no picture can be drawn in isolation!
+
+FILE
+  Resources/Pipelines/Preview/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. The blender sandbox profile sets RequireSandbox, so Blender never runs without a sandbox, whatever the settings
+  say. Nothing was run.
+  In Docker, start the container with  --cap-add SYS_ADMIN  so it can build the sandbox. Run  php convertCore.php -v  to see
+  whether the sandbox works, & -fp to repair it.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9206, <SESSION_IDENTIFIER>: Blender drew no picture of <FILE_NAME>! Blender said: <REASON>
+
+FILE
+  Resources/Pipelines/Preview/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. Blender ran & wrote no picture. Where Workbench was asked for, Cycles was asked too, after a warning, so both drew
+  nothing.
+  <REASON> is the last line Blender printed that is neither its banner nor a notice from Mesa's EGL, & the error ends Blender said
+  nothing. where it printed none. The scene holds no model, so no picture was drawn. means the file held nothing that can be
+  drawn, as a scene of cameras & lights alone. An error of Python's names what the importer could not do with this file.
+  A run that ended with status 124 reached its time limit, which a large model drawn with Cycles can. --Maximum Per Conversion
+  Runtime-- sets it, by the Model figure.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9207, <SESSION_IDENTIFIER>: Could not place the picture <FILE_NAME> in the session!
+
+FILE
+  Resources/Pipelines/Preview/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. Blender drew the picture, & placeSessionFile() could not place it beside the model under its name or the next free
+  one.
+  The session folder is full, or not writable by the web server's account. Nothing the user held was written over.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-9208, <SESSION_IDENTIFIER>: NumPy is not usable, so Blender draws no glb, no gltf & no fbx! It is <STATUS>, & said: <REASON>.
+
+FILE
+  Resources/Pipelines/Preview/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. A picture of a glb, a gltf or an fbx was refused before anything ran, because Blender's glTF & FBX importers import
+  NumPy before they read anything, & the manifest could not verify it. The rest of the selection goes on.
+  Run  sudo php convertCore.php --setup --install-depends --subsystem="3D Scenes" .
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -2483,7 +3126,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Dia ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  Dia ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The drawing converter timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what Dia printed, which usually names the cause.
   A drawing Dia cannot read & a format it does not write are the usual causes.
@@ -2566,7 +3210,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  FFMPEG ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  FFMPEG ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The video converter timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what FFMPEG printed, which usually names the cause.
   A file FFMPEG cannot read & a codec this build does not carry are the usual causes.
@@ -2641,7 +3286,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  FFMPEG ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  FFMPEG ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The audio converter timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what FFMPEG printed, which usually names the cause.
   A file FFMPEG cannot read & a codec this build does not carry are the usual causes.
@@ -2748,7 +3394,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  7-Zip ran as many times as --File Operation Retry Count-- allows, & no attempt left an archive.
+  7-Zip ran & left no archive. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The archiver timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what 7-Zip printed, which usually names the cause.
   Error 13000 follows it, because the operation produced nothing.
@@ -2770,7 +3417,9 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  mkisofs ran as many times as --File Operation Retry Count-- allows, & no attempt left an archive.
+  mkisofs ran & left no archive. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
+  From v5.1.7 mkisofs that ends with a status other than 0 made no image, & what it had written is removed. Until then it was handed over.
   Until v4.0.6 this read The archiver timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what mkisofs printed, which usually names the cause.
   Error 13000 follows it, because the operation produced nothing.
@@ -2792,7 +3441,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  7-Zip ran as many times as --File Operation Retry Count-- allows to write a zip archive, & no attempt left an archive.
+  7-Zip ran to write a zip archive & left no archive. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The archiver timed out! No time limit ever caused it, & one more attempt was made after it.
   Until v4.1.7 Zip wrote it, & dropped every folder the archive held.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what 7-Zip printed, which usually names the cause.
@@ -2815,7 +3465,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Tar ran as many times as --File Operation Retry Count-- allows, & no attempt left an archive.
+  Tar ran & left no archive. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The archiver timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what Tar printed, which usually names the cause.
   Error 13000 follows it, because the operation produced nothing.
@@ -2837,7 +3488,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Rar ran as many times as --File Operation Retry Count-- allows, & no attempt left an archive.
+  Rar ran & left no archive. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The archiver timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what Rar printed, which usually names the cause.
   Error 13000 follows it, because the operation produced nothing.
@@ -3082,9 +3734,12 @@ ERROR DESCRIPTION
   rather than an archive.
   Rar INPUT is unaffected. 7-Zip extracts rar archives normally, provided the rar codec is
   present. See error 13007 for that case.
-  The rar utility is a commercial product from RARLAB & is not packaged by Debian or Ubuntu.
-  The binary that is commonly installed is a trial copy which prints a registration notice
-  into the log on every archive it creates. That notice is harmless & is not an error.
+  The rar utility is a commercial product from RARLAB. Debian packages it in non-free & Ubuntu
+  in multiverse, & both packages carry RARLAB's own trial copy, as its download does. Until v5.1.7
+  this said neither distribution packages it. The trial copy prints a registration notice into the
+  log on every archive it creates. That notice is harmless & is not an error.
+  RARLAB's licence allows 40 days of trial use, & whoever keeps RAR longer needs a licence from
+  RARLAB. This application buys none, & says so from v5.1.7. Purple_Team WO-0006.
   Install it from https://www.rarlab.com/download.htm
   The minimum is the MinimumVersion of its entry in Resources/Contract/depends.php.
   Check the installed version by running  rar  with no arguments in a terminal.
@@ -3141,7 +3796,10 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  mkisofs ran as many times as --File Operation Retry Count-- allows, & no attempt left an archive.
+  mkisofs ran & left no archive. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
+  From v5.1.7 mkisofs that ends with a status other than 0 made no image, & what it had written is removed. Until then it was handed over.
+  So is an image isohybrid ended so on, because it is not the hybrid that was asked for.
   Until v4.0.6 this read The archiver timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what mkisofs printed, which usually names the cause.
   It is the bootable image, & ABOUT_CREATING_BOOTABLE_ISO_IMAGES.txt says what it needs.
@@ -3243,6 +3901,49 @@ ERROR DESCRIPTION
   A taken name is given the next free one so that nothing a user already has is replaced, & a
   thousand copies of one name means something other than a person is converting.
   Delete the copies that are no longer wanted, or choose another name.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-13109, <SESSION_IDENTIFIER>: Could not place the bootable image <FILE_NAME> in the session!
+
+FILE
+  Resources/Pipelines/Archive/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. A bootable image is made in a folder of the conversion's own & then given its name in the session. This one was made, & it
+  could not be. It goes with the folder it was made in.
+  The web server account needs read & write access to the session folder. The device where data is stored may have no space left.
+  With --Enhanced Logging Verbosity-- on, the entry above this one may say why.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-13110, <SESSION_IDENTIFIER>: The archive <FILE_NAME> brings no boot/grub/efi.img for an <EXTENSION> image to start from, so none was made!
+
+FILE
+  Resources/Pipelines/Archive/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. An image for a computer that starts by UEFI was asked for, & it starts from the loader the archive brings, because this
+  application has none to put in one. Until then the image was given a loader that is an empty file, & was handed over though it started nothing.
+  The loader is boot/grub/efi.img, from the top of the archive. It must be a plain file with something in it, & a link or a folder is not one.
+  Put one in the archive, or ask for iso_mbr-boot or iso_gpt-boot, which start a computer by BIOS. ABOUT_CREATING_BOOTABLE_ISO_IMAGES.txt says more.
+  Error 13000 follows it, because the operation produced nothing.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -3841,6 +4542,111 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-15016, <SESSION_IDENTIFIER>: Could not stage <FILE_NAME> for OCR in a folder of its own! <ADDITIONAL_DATA>
+
+FILE
+  Resources/Pipelines/OCR/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 each file is read in a folder of its own, which the work folder shared module makes beside the session's, & the tools
+  are handed a copy of the file there. The folder could not be made, or the copy could not be made as a plain file, & what follows
+  says why. The storage may be full, or the web server account may not be able to write in Sessions in the data location.
+  The file was not read. The other files of the request go on.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-15017, <SESSION_IDENTIFIER>: The installed Ghostscript version is missing, unidentifiable, or too old, & ImageMagick reads a PDF through it!
+
+FILE
+  Resources/Pipelines/OCR/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  OCR method 2 has ImageMagick draw each page of a PDF, & ImageMagick runs Ghostscript to read one. From v5.1.7 the manifest declares
+  it, for the Image & OCR subsystems, & a scan is not attempted without it. Until then every page failed, & only ImageMagick's own
+  line in the log said why. Purple_Team NCR-0047. Install it with --setup --install-depends --subsystem=OCR, & -v names it. It has to be
+  10.0 or later, as error 8006 says.
+  A PDF that holds its text is still read by method 1, which needs no Ghostscript.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-15018, <SESSION_IDENTIFIER>: The pages of a PDF could not be counted, so it was not read page by page! <ADDITIONAL_DATA>
+
+FILE
+  Resources/Pipelines/OCR/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 OCR method 2 counts a PDF's pages with PDFInfo, in the sandbox, & draws & reads each by its number, so a scan is read
+  whole or not at all. What follows says why there is no count: PDFInfo is missing, or the PDF is damaged or locked with a password.
+  PDFInfo comes in the same package as Poppler Utils. Nothing was handed over for the file.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-15019, <SESSION_IDENTIFIER>: A PDF of <NUMBER> pages holds more than the <NUMBER> pages one scan may hold here, so none was read!
+
+FILE
+  Resources/Pipelines/OCR/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 OCR method 2 draws & reads a PDF one page at a time, two commands a page. A small file can hold a great many pages, so a
+  scan of more pages than this is refused before one is drawn, rather than read for hours. $pageLimit in the OCR pipeline sets the
+  figure, & the list-length in Resources/Pipelines/OCR/Policy/policy.xml must be the same, because ImageMagick counts the pages before
+  the one it draws against it. Split the PDF & read its parts. A PDF that holds its text is still read by method 1, whatever its length.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-15020, <SESSION_IDENTIFIER>: A scan was stopped after <NUMBER> seconds with <NUMBER> of its <NUMBER> pages read, as --Maximum Per Conversion Runtime-- allows!
+
+FILE
+  Resources/Pipelines/OCR/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7 OCR method 2 draws & reads a PDF one page at a time, & each command has a time limit of its own. So the pages of a scan
+  together are given no longer than OCR's time limit in --Maximum Per Conversion Runtime--, 1800 seconds as shipped, & a scan that takes
+  longer is stopped before its next page. Nothing is handed over, because a text short of a page would look whole.
+  Raise OCR's figure in Resources/config.php, or split the PDF & read its parts. A figure of 0 sets no limit.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
   ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-16000, <SESSION_IDENTIFIER>: Could not delete stale file <FILE_PATH>!
 
 FILE
@@ -4169,6 +4975,12 @@ WARNINGS ABOUT SCANNING FILES FOR A USER
       From v4.1.6. The report is always a txt file, & a name for it that is not one is replaced rather than trusted.
       The core names every report User_Consolidated_Virus_Scan_Report.txt, so this means something other than the core
       dispatched the Scan pipeline with a name of its own.
+    WARNING!!! A scan could not write its log or its report. <ADDITIONAL_DATA>
+    WARNING!!! A scan could not read a scanner's log for its report. <ADDITIONAL_DATA>
+      From v5.1.7. Each scanner's log in the session's folder, & the report, must be a plain file, & what follows says what was
+      wrong. The storage may be full, or the web server account may not be able to write there. The scan's result still reaches
+      the user, & the report is short of what could not be written or read. One that cannot be begun ends with 16000 to 16003,
+      20000 or 20001.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -4276,7 +5088,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  FFMPEG ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  FFMPEG ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The subtitle converter timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what FFMPEG printed, which usually names the cause.
   A subtitle file FFMPEG cannot read is the usual cause.
@@ -4532,7 +5345,7 @@ WARNINGS ABOUT FILES
     WARNING!!! A directory resolved & could not be read. The permissions may not allow it.
       The web server account needs read access to the session folder. Run  sudo php convertCore.php -fp .
     WARNING!!! A file placement named a source that is not a readable file.
-      What an operation made was gone, or unreadable, before it could be placed in the session. Nothing was placed.
+      What an operation made was gone, unreadable or not a plain file when it was to be placed in the session. Nothing was placed.
     WARNING!!! A file placement named something that could not be sanitized. It was refused.
     WARNING!!! A file rename named something that could not be sanitized. It was refused.
     WARNING!!! A file removal named something that could not be sanitized. It was refused.
@@ -4546,10 +5359,11 @@ WARNINGS ABOUT FILES
     WARNING!!! A file rename named something that is not a file in the directory it was permitted. It was refused.
     WARNING!!! A file removal named something that is not a file. It was refused.
       The name was a folder, a link or something other than a plain file, so it was left as it is.
-    WARNING!!! A file could not be placed. The permissions or the disk may not allow it.
+    WARNING!!! A file could not be placed. The permissions or the disk may not allow it. <ADDITIONAL_DATA>
     WARNING!!! A file could not be renamed. The permissions or the mount may not allow it.
     WARNING!!! A file could not be removed. The permissions or the mount may not allow it.
-      The web server account needs read & write access to the session folder, & the disk must have room & be writable.
+      The web server account needs read & write access to the session folder, & the disk must have room & be writable. Where a
+      file could not be placed, what follows says at which step.
     WARNING!!! The Files pipeline was asked for an operation it does not have: <OPERATION>.
       The core asked for something this version of the pipeline does not do. The pipeline & the core are from different
       releases. Unpack the release again, & run  sudo php convertCore.php -fp .
@@ -4591,7 +5405,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Inkscape ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  Inkscape ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   From v4.2.5 Resvg renders an SVG to a PNG first, & this is raised only once Inkscape has had its turn too.
   Until v4.0.6 this read The SVG converter timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what Inkscape printed, which usually names the cause.
@@ -4719,11 +5534,12 @@ LOGGED
 
 ERROR DESCRIPTION
   HRConvert2 could not produce a sanitized copy of the OpenSCAD source it was asked to render.
-  Every uploaded OpenSCAD source is sanitized into the ScadTemp directory before OpenSCAD is allowed to run.
+  Every uploaded OpenSCAD source is sanitized into a folder of the render's own before OpenSCAD is allowed to run. The code calls it ScadTemp.
+  From v5.1.7 it is made for the one render, beside the session's folder. Until then it was one folder of that name inside it.
   The whole upload set is sanitized rather than just the requested file, because a resolved include would otherwise reach an unfiltered source.
   One or more sources may have failed to read or failed to write, and those failures are reported separately.
-  The ScadTemp directory inside the user session directory may be missing or may not be writable.
-  Consult error 27001 and error 27006 in the log for the specific file that failed.
+  The folder may not have been made. The web server account needs to write in Sessions in the data location, & the disk needs room.
+  Consult error 27001, error 27006 and the warnings in the log for what failed.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -4741,18 +5557,17 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  A sanitized copy of an uploaded OpenSCAD source could not be written to the ScadTemp directory.
+  A sanitized copy of an uploaded OpenSCAD source could not be written to the folder the render works in.
   The number of bytes written did not match the number of bytes expected, or the write failed outright.
   The disk or the partition holding the data storage directory may be full.
-  The www-data:www-data user:group may not have write access to the user session directory.
-  The ScadTemp directory may not exist, and it is created by the required directory routine at the start of every request.
+  The www-data:www-data user:group may not have write access to Sessions in the data location.
   HRConvert2 never modifies or replaces the source the user uploaded, so their original file is unaffected by this error.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
-  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-27002, <SESSION_IDENTIFIER>: The OpenSCAD converter timed out after <ADDITIONAL_DATA> seconds!
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-27002, <SESSION_IDENTIFIER>: The OpenSCAD converter timed out after <SECONDS> seconds!
 
 FILE
   Resources/Pipelines/Scad/pipeline.php
@@ -4764,9 +5579,9 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  An OpenSCAD render exceeded the time limit set by --SCAD Conversion Timeout-- in config.php and was terminated.
-  OpenSCAD has no execution limit of its own and will render until it finishes or is killed.
-  A complex assembly may legitimately need more time than the configured limit allows.
+  An OpenSCAD render exceeded its time limit and was stopped. From v5.1.7 the limit is Scad's in --Maximum Per Conversion Runtime--, &
+  $SCADConversionTimeout is retired. OpenSCAD has no execution limit of its own and will render until it finishes or is killed.
+  A complex assembly may legitimately need more time than the configured limit allows. Nothing the render wrote is kept.
   A crafted model can pin a CPU core indefinitely through recursion or an extreme $fn value.
   Renders are niced to the lowest priority, so a runaway model yields to everything else on the server.
   Raising this limit multiplies the cost of the cheapest denial of service available against this server.
@@ -4817,12 +5632,12 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  The sanitized copies written to the ScadTemp directory could not be removed after the render finished.
+  The folder the render worked in, & the sanitized copies in it, could not be removed after the render finished.
   Sanitized sources are never retained for any reason, and are regenerated on every conversion if needed again.
-  The www-data:www-data user:group may not have write access to the user session directory.
+  The www-data:www-data user:group may not have write access to Sessions in the data location.
   A sanitized copy may be locked by another process, such as an OpenSCAD render that has not fully exited.
   Any copies left behind are removed by the session sweep once the --File Deletion Age Threshold-- has elapsed.
-  The ScadTemp directory lives inside the non-hosted user session directory and is never reachable from the web.
+  The folder is beside the session's own, in the data location, and is never reachable from the web.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -4927,15 +5742,14 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  The render completed & produced a file, but that file could not be moved to its final location.
-  The sandbox cannot see the real output location, so every render writes inside the session ScadTemp directory first.
-  The finished model is then moved out from outside the sandbox, where the real location is visible.
+  The render completed & produced a file, but that file could not be given its name in the session.
+  The sandbox cannot see the real output location, so every render writes inside a folder of its own first.
+  The finished model is then copied out from outside the sandbox, where the real location is visible, & from v5.1.7 only where it is a plain
+  file. With --Enhanced Logging Verbosity-- on, the entry below this one says why it was not.
   The www-data:www-data user:group needs write access to the user session directory.
   This may be the result of incorrect file permission levels on the data location.
   The disk or the partition holding the data storage directory may be full.
-  A file may already exist at the destination & may be locked by another process.
-  The rendered model is left inside the ScadTemp directory when this happens.
-  It is removed by the sanitized source cleanup that runs immediately afterwards.
+  The rendered model is left inside the folder the render worked in when this happens, & goes with it immediately afterwards.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -5489,9 +6303,10 @@ ERROR DESCRIPTION
   The merge itself failed rather than the reading or the writing.
   The new configuration file provides the structure & the comments. The live file provides
   the values for every setting that exists in both. A setting that is new keeps its default,
-  & a setting that was removed is discarded with the old file.
-  A failure here means the pattern match over the new file did not complete, which usually
-  means the file is not valid PHP or is not the file HRConvert2 expected to find.
+  & a setting that was removed is discarded with the old file & named as the update ends.
+  From v5.1.7 both files are read with PHP's tokenizer, & neither is run. A failure here means
+  the settings of one could not be read, because it ends in the middle of one, or that the new
+  file sets nothing. php -l says whether a file is whole.
   Nothing was changed. The installation is untouched.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -5823,7 +6638,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Calibre ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  Calibre ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   Until v4.0.6 this read The e-book converter timed out! No time limit ever caused it, & one more attempt was made after it.
   With --Enhanced Logging Verbosity-- on, the entry immediately above this one carries what Calibre printed, which usually names the cause.
   A book Calibre cannot read is the usual cause. A format it cannot write it names as No plugin to handle output format.
@@ -7885,9 +8701,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Every tool that reads a file for Identify may write only into a folder made for the request inside the session, which is removed when the request ends.
+  Every tool that reads a file for Identify may write only into a folder made for the request, beside the session's from v5.1.7, which is removed when the request ends.
   That folder could not be made, so no tool was run & no file was read.
-  The session folder is missing, or the web server account cannot write to it.
   Sessions are kept in Sessions in the data location, which only the web server account may write. -fp gives each managed location its owner & mode. See Documentation/ABOUT_MANAGED_LOCATIONS.txt.
   The device where data is stored has no space left.
   This error is not fatal on its own. No file was identified, so ERROR 31 follows & that error is fatal.
@@ -7931,7 +8746,7 @@ LOGGED
 
 ERROR DESCRIPTION
   A free name was found for the report & the file could not be created under it.
-  The report is created exclusively, so a name taken in the moment between choosing it & creating it fails here rather than being followed or replaced.
+  The report is given its name only where nothing has it, so a name taken in the moment between choosing it & writing it fails here rather than being followed or replaced.
   Two requests for the same report name at the same moment can reach this. Ask again & the next free name is used.
   The web server account cannot write to the session folder. -fp gives each managed location its owner & mode. See Documentation/ABOUT_MANAGED_LOCATIONS.txt.
   The device where data is stored has no space left, or no inodes left.
@@ -8052,7 +8867,7 @@ LOGGED
 ERROR DESCRIPTION
   The session was claimed & the worker that runs the workflow did not start. The claim is given back, so the user may try again.
   The page is told the workflow could not be started. <REASON> says which of these it was.
-    Its job could not be written.                       The session's Workflow folder could not be written. Check the data location is not full & is the web server account's.
+    Its job could not be written.                       The folder beside the session's own that keeps its workflow could not be written. Check the data location is not full & is the web server account's.
     No install secret is available ...                  The worker is given a startup key derived from the install secret, & none could be read. Run -fp as root.
     setsid or php could not be found ...                Both are needed to start a worker. php is, by definition, & setsid is part of util-linux.
     PHP has proc_open disabled ...                      disable_functions in the web server's PHP configuration names proc_open. Workflows need it.
@@ -8268,7 +9083,8 @@ WARNINGS ABOUT WORKFLOWS
   The core raises these, from convertCore.php.
     WARNING!!! A workflow was requested & the Workflow Core is unavailable.
     WARNING!!! A workflow was requested & workflows are disabled.
-    WARNING!!! A workflow's virus scan report could not be kept beside the files it scanned.
+    WARNING!!! A workflow's virus scan report could not be kept beside the files it scanned. <ADDITIONAL_DATA>
+      What follows, from v5.1.7, says why the report could not be copied there. The files were scanned, & the workflow has their verdicts.
     WARNING!!! A request carried <INPUT> as something other than text, & it was refused.
       From v4.1.5. streamBaseURL, userURLDownload, workflowDocument & workflowCheck are read as text, & so is
       workflowPreviewDocument from v4.1.8, & workflowStage & workflowStageDescriptions from v4.2.2. A list sent in place of one
@@ -8456,8 +9272,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Each archive is extracted into a new folder of its own inside the session, & that folder could not be made.
-  The web server account needs read & write access to the session folder.
+  Each archive is extracted into a new folder of its own, beside the session's from v5.1.7, & that folder could not be made.
+  The web server account needs read & write access to Sessions in the data location.
   The device where data is stored has an insufficient amount of storage space available.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -8506,8 +9322,9 @@ WARNINGS ABOUT EXTRACTING ARCHIVES
       The Resource Manager refused the space the archive said it needs. This only occurs with resource awareness active.
     WARNING!!! The archive <ARCHIVE_NAME> grew past the <SIZE> --Maximum Extracted Size-- allows as it was extracted, so it was stopped & nothing it wrote was kept.
     WARNING!!! The archive <ARCHIVE_NAME> made more than the <LIMIT> files & folders --Maximum Extracted Files-- allows as it was extracted, so it was stopped & nothing it wrote was kept.
-    WARNING!!! The archive <ARCHIVE_NAME> was still being extracted after an hour, so it was stopped & nothing it wrote was kept.
-      An archive that lies about what it holds is measured while 7-Zip writes it & is stopped at the limit, which is what these say.
+    WARNING!!! The archive <ARCHIVE_NAME> was still being extracted when its time ran out, so it was stopped & nothing it wrote was kept.
+      An archive that lies about what it holds is measured while 7-Zip writes it & is stopped at the limit, which is what these say. Its
+      time runs out after an hour, or at Archive's time limit in --Maximum Per Conversion Runtime-- where that is shorter, from v5.1.7.
     WARNING!!! 7-Zip reported a problem with the archive <ARCHIVE_NAME>, such as a damaged file or a link leading out of it, so nothing it wrote was kept.
     WARNING!!! The archive <ARCHIVE_NAME> lists more than this server reads, so nothing was extracted from it.
     WARNING!!! The archive <ARCHIVE_NAME> could not be listed within five minutes, so nothing was extracted from it.
@@ -8524,9 +9341,6 @@ WARNINGS ABOUT EXTRACTING ARCHIVES
       A file is placed only under a name & a format an upload could have, so a name such as index.html or a .php file is left out.
     WARNING!!! What was extracted from <FILE_NAME> could not all be read back, so none of it was kept.
     WARNING!!! The archive <FILE_NAME> held no files, so nothing was extracted from it.
-    WARNING!!! The folder <FILE_NAME> was extracted into could not be removed. It is removed with the session.
-  The Archive pipeline raises this, from Resources/Pipelines/Archive/pipeline.php.
-    WARNING!!! The folder <FILE_NAME> was extracted into could not be removed. It is removed with the session.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -8550,6 +9364,10 @@ WARNINGS ABOUT FETCHING A URL FOR A USER
     WARNING!!! A private address was reached because <RANGE> is a permitted range.
       --Permitted Private Ranges-- allowed it. Each is written, so an allowance an administrator forgot is seen in the log.
     WARNING!!! An address in <RANGE> was refused. That range is never permitted, whatever is configured.
+    WARNING!!! The tally of files this session fetched could not be read, so it counts from zero. <ADDITIONAL_DATA>
+    WARNING!!! The tally of files this session fetched could not be written. <ADDITIONAL_DATA>
+      From v5.1.7. How many files a session has fetched is kept in a plain file with one name in the session's folder, which the
+      kernel reads & writes without following anything at the name. What follows says why it did not. The fetch goes ahead either way.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -8650,7 +9468,7 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
-  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-41002, <SESSION_IDENTIFIER>: A video's metadata is stripped with FFMPEG, which is missing, unidentifiable, or too old!
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-41002, <SESSION_IDENTIFIER>: The metadata of a video, a WAV or an AIFF is stripped with FFMPEG, which is missing, unidentifiable, or too old!
 
 FILE
   Resources/Pipelines/Metadata/pipeline.php
@@ -8662,7 +9480,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  mat2 strips the metadata of a video with FFMPEG, & the manifest could not verify it.
+  The Metadata pipeline strips the metadata of a video, a WAV & an AIFF with FFMPEG, from v5.1.7, & the manifest could not verify it.
+  Until v5.1.7 mat2 ran FFMPEG for each, & this was raised for a video alone, which the message named. A WAV or an AIFF failed with 41007.
   Every other file in the request is still stripped.
   Run  php convertCore.php -v  to see what is wrong with FFMPEG.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -8721,8 +9540,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  Each file is stripped in a folder of its own inside the session, & the folder could not be made or the file could not be copied into it.
-  The web server account needs read & write access to the session folder.
+  Each file is stripped in a folder of its own, beside the session's from v5.1.7, & the folder could not be made or the file could not be copied into it.
+  The web server account needs read & write access to Sessions in the data location.
   The device where data is stored may have an insufficient amount of storage space available.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -8788,9 +9607,32 @@ ERROR DESCRIPTION
 
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-41009, <SESSION_IDENTIFIER>: No command could strip the metadata of <FILE_NAME>, because FFMPEG is missing or no demuxer it may use reads a <EXTENSION> file!
+
+FILE
+  Resources/Pipelines/Metadata/pipeline.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. FFMPEG strips the metadata of a video, a WAV & an AIFF, & the Metadata pipeline could build no command for one.
+  FFMPEG reads each only with the demuxer its extension names, mov for an mp4, avi for an avi, asf for a wmv, wav for a wav & aiff
+  for an aiff, & only where Resources/Pipelines/Shared/ffmpegDemuxers.php names that demuxer too. A module that leaves one out refuses
+  every file of that kind.
+  FFMPEG is checked before each file is read, & error 41002 says it is missing, so this is seen where it went missing between them.
+  Restore the pipeline & its shared module from the release this installation came from.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR NUMBER RESERVATION
-  41000 through 41019 are reserved for the Metadata pipeline, & 41009 through 41019 are currently unused.
-  41000 through 41008 are raised by the Metadata pipeline, & are documented above.
+  41000 through 41019 are reserved for the Metadata pipeline, & 41010 through 41019 are currently unused.
+  41000 through 41009 are raised by the Metadata pipeline, & are documented above.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -8886,8 +9728,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  A merge & each split is made in a folder of its own inside the session, & the folder could not be made.
-  The web server account needs read & write access to the session folder.
+  A merge & each split is made in a folder of its own, beside the session's from v5.1.7, & the folder could not be made.
+  The web server account needs read & write access to Sessions in the data location.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -9139,6 +9981,11 @@ WARNINGS ABOUT ACCOUNTS
   A warning carries no error number & never halts anything. Each says what happened & what was done about it.
   Every one of these is from v4.2.0. An address is never written to a log. A username is, because an administrator needs it.
   The Authentication Core raises these, from Resources/Engine/Cores/authenticationCore.php.
+    WARNING!!! A password kept with Argon2id could not be checked, because this PHP has no Argon2id. An administrator's --account --password gives the account one every PHP can check.
+      From v5.1.7. The account's password was hashed by a PHP that has Argon2id, & the web server's PHP was built without it, so
+      the sign in is refused as a wrong password is. The command line's PHP hashes with bcrypt over an HMAC from v5.1.7, which every
+      PHP checks, so a password an administrator gives the account at the command line signs in. Until then an account made there
+      could meet this & be told only that its credentials were wrong. HRConvert2 v4.4.4 found it, where one PHP was built by hand.
     WARNING!!! The accounts salt at <FILE_PATH> could not be read or made, so no account can be found.
       The salt names every record in Accounts, so without it no account can be found & nobody can sign in. It is made once, by
       the first request that needs it. Run  sudo php convertCore.php -fp , which gives Accounts to the web server account. A
@@ -9192,7 +10039,9 @@ WARNINGS ABOUT ACCOUNTS
       --Sign In Upload Pass Window-- where this server's visitors upload over links that slow, & sudo php convertCore.php
       --config shows it. The time a request began is the one PHP gives, which Apache's own PHP module takes as Apache reads
       the request's first line. Where PHP is run another way that takes it once the body has arrived, a long upload is
-      refused this way too.
+      refused this way too, & so is one that reaches Apache through a proxy that holds the whole of an upload before it
+      passes it on, as nginx does by default. In nginx,  proxy_request_buffering off;  in the location that passes requests
+      to the application stops it.
     WARNING!!! A workflow worker was handed an account that is gone or disabled or has no folder, so it acts for nobody.
       A signed in user started a workflow, & before its worker began the account was removed or disabled, or its folder in
       Users could not be made. The worker finds no job & stops, & the workflow does not run. Nothing was wrong with this server
@@ -9201,6 +10050,13 @@ WARNINGS ABOUT ACCOUNTS
       From v4.2.3. A signed in user chose how long their files are kept, & their account could not be changed. They are told it
       could not be saved, & their files are kept as long as before. Run  sudo php convertCore.php -fp , which gives Accounts to
       the web server account. A full disk refuses it too.
+    WARNING!!! The appearance <USERNAME> chose could not be saved, because their account could not be written.
+      From v5.1.7. A signed in user's page kept the interface, the language or the color they chose in their account, &
+      their account could not be read or changed. Their page says it could not be done right now, & puts the choice back. Where the
+      account could not be opened, locked or read, it is left as it was, & their pages are drawn as before. Run -fp as root, which
+      gives Accounts to the web server account. A full disk refuses it too, & can end the write part way. The Engine empties an
+      account's record before it writes it, so a write ended part way leaves a record the Engine cannot read, & nobody can sign in
+      to the account until its record is put back, such as from a backup.
     WARNING!!! The password of <USERNAME> could not be changed, because their account could not be written.
       From v5.0.0. A signed in user gave the password they have & a new one, & their account could not be changed. They are
       told it could not be done right now, & the password they had still signs in. Run -fp as root, which gives Accounts to the
@@ -9236,6 +10092,13 @@ WARNINGS ABOUT ACCOUNTS
     WARNING!!! The encryption keys a sign in kept could not be opened as its key was exchanged, so its page must sign in again before anything at the user level is read or written.
       A sign in keeps its user's keys wrapped for the key its page holds, & they did not open with that key. The sign in's record was
       changed on the disk, or written by another installation. Nothing was read with them, & they are let go at the next exchange.
+    WARNING!!! The encryption keys a sign in kept could not be wrapped for a pass it gave, so an upload the pass signs in cannot be sealed at the user level, & its page must sign in again.
+      From v5.1.7 a pass for an upload keeps the keys of the sign in that asked for it, wrapped for the pass's own secret.
+      They did not open with the key that asked, or could not be wrapped, so the pass was given without them. An upload it signs in
+      is refused where it would be sealed at the user level, & its page is asked to sign in again.
+    WARNING!!! The encryption keys the pass of an upload by <USERNAME> keeps could not be opened, so its page is asked to sign in again.
+      From v5.1.7. The pass signed the upload in after its key was spent while it was sent, & the keys the pass keeps did not
+      open with it. The sign in's record was changed on the disk, or written by another installation. Nothing was sealed with them.
     WARNING!!! The password of <USERNAME> was not changed, because their encryption keys could not be wrapped under the new one.
       Their record of keys cannot be read, which is error 43004, or the Encryption Core or PHP's sodium extension is unavailable. A key
       wrapped under neither password would be lost, so the password they have is kept. Put right what 43004 or  php <ENTRY_POINT> -v  says.
@@ -9267,6 +10130,30 @@ WARNINGS ABOUT ACCOUNTS
       A password reset, or an administrator's --account --password, locked every key of the account, as it always does, & recovery
       keys are forbidden, so every seal made for a recovery key was let go too, & nothing can unlock those keys. The files they seal
       can be deleted & not read. This is what forbidding recovery keys means, & ABOUT_ENCRYPTION.txt says so.
+  The Authentication Core raises these about an administrator's page, from v5.1.7. ABOUT_AUTHENTICATION.txt says what it sees & changes.
+    WARNING!!! The account <USERNAME> is not an administrator's, & its page asked for what only an administrator may do. It was refused.
+      A page signed in as an account that is not an admin's sent account-confirm, account-disable, account-enable or account-signout.
+      An application draws no such page for it, so the page was changed, or the account was made a user's at the command line while it
+      was signed in as an admin. Nothing was changed, & the password it sent was neither checked nor counted. Many of these are
+      somebody trying. Disable the account with  sudo php <ENTRY_POINT> --account --disable <USERNAME>  until it is settled.
+    WARNING!!! The account <USERNAME> was changed by the administrator <ADMINISTRATOR> on a page: <CHANGE>.
+      A record of what an admin's page changed, as --account's is. <CHANGE> is confirm, disable, enable or signout. disable,
+      enable & signout ended every sign in the account had. Nothing was wrong, unless <ADMINISTRATOR> did not do it, in which case
+      somebody holds their password: change it, which ends every sign in they have.
+    WARNING!!! The account <USERNAME> could not be changed by the administrator <ADMINISTRATOR>, because it could not be opened.
+    WARNING!!! The account <USERNAME> could not be changed by the administrator <ADMINISTRATOR>, because it could not be written.
+      The admin's password was right, & the account's record could not be opened, or could not be written whole, so it is as it was.
+      The page is told it could not be done right now. Run  sudo php <ENTRY_POINT> -fp , which gives Accounts to the web server
+      account. A full disk refuses it too.
+    WARNING!!! Every account was asked for by a request whose signed in account is not an administrator's, so it was handed none.
+      The application asked the Engine to describe every account for a page that is not an admin's. An application asks only for
+      a page it draws for an admin alone, so this is a fault in the application. Report it, with the log around it.
+    WARNING!!! An administrator's page asked for every account, & the Authentication Manager, which lists them, is unavailable, so none were shown.
+      Resources/Engine/Managers/authenticationManager.php is missing or does not report the version this Engine requires, & the
+      warning before this one says which. --account needs it too. Restore it from the matching release.
+    WARNING!!! The account recorded at <FILE_PATH> could not be read, so an administrator's page was not shown it.
+      A file in Accounts/Users named as an account's record is not one this core can read: it is a link, larger than any record,
+      or not a record at all. Every other account is shown. Restore it from a backup, or set it aside if it is not an account's.
   The Email Core raises these, from Resources/Engine/Cores/emailCore.php.
     WARNING!!! The email sender <ADDRESS> set by --Email Sender-- cannot be used, so the host's mail system names the sender.
       --Email Sender-- is not one plain address. The email is still sent, from whatever address the mail system uses.
@@ -9295,7 +10182,8 @@ WARNINGS ABOUT ACCOUNTS
     WARNING!!! Command line invocation. The account <USERNAME> was added by an administrator.
     WARNING!!! Command line invocation. The account <USERNAME> & its files were removed by an administrator.
       A record of what --account changed, kept where the web server logs, beside the sign ins it changed. <CHANGE> is confirm,
-      disable, enable, admin, user or password. Nothing was wrong.
+      disable, enable, admin, user or password. Nothing was wrong. From v5.1.1 disable & enable end every sign in the
+      account had, as password does.
     WARNING!!! The encryption keys of the removed account <USERNAME> could not be taken away from <FILE_PATH>.
       From v5.1.0. The account & its spaces are gone, & the record of its keys is left. Nothing it sealed is left to open, so the
       record opens nothing. Take it away by hand.
@@ -9320,7 +10208,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  From v4.2.5. Dasel ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  From v4.2.5. Dasel ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   A file Dasel cannot read as the format its name says, such as broken JSON or a CSV file whose rows do not line up, is the usual cause.
   With --Enhanced Logging Verbosity-- on, the entry above this one carries what Dasel said, which names the line it stopped at.
   A converter its memory ceiling killed ends the same way. --Maximum Per Conversion Resources-- in config.php sets the most each type may be given,
@@ -9586,7 +10475,7 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
-  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-45005, <SESSION_IDENTIFIER>: The LaTeX typesetter was stopped after <SECONDS> seconds, as --LaTeX Conversion Timeout-- allows!
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-45005, <SESSION_IDENTIFIER>: The LaTeX typesetter was stopped after <SECONDS> seconds, as --Maximum Per Conversion Runtime-- allows!
 
 FILE
   Resources/Pipelines/LaTeX/pipeline.php
@@ -9598,9 +10487,10 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  From v4.2.5. A pass of XeLaTeX ran for as long as --LaTeX Conversion Timeout-- in config.php allows & was stopped.
+  From v4.2.5. A pass of XeLaTeX ran for as long as its time limit allows & was stopped. From v5.1.7 the limit is LaTeX's in --Maximum
+  Per Conversion Runtime--, & $LaTeXConversionTimeout is retired.
   A document can loop for ever, so the limit is what one upload can cost. A document that ran out of time is not typeset again.
-  A long real document needs a higher limit. Raise it in config.php, keeping it below the PHP execution timer set in php.ini.
+  A long real document needs a higher limit. Raise LaTeX's in config.php.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -9625,7 +10515,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  From v4.2.5. Potrace ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  From v4.2.5. Potrace ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   With --Enhanced Logging Verbosity-- on, the entry above this one carries what Potrace said. A BMP Potrace cannot read, such as one of
   a kind it does not know, is the usual cause, & converting it to PNG first lets ImageMagick reduce it instead.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -9708,6 +10599,8 @@ ERROR DESCRIPTION
   From v4.2.5. ImageMagick reads an image by the decoder its extension names & nothing else, under the policy the Trace pipeline carries,
   & it could not read this one. A file named as an image that is something else, such as PostScript or SVG named .png, is refused by
   design. With --Enhanced Logging Verbosity-- on, the entry above this one carries what ImageMagick said.
+  From v5.1.7 a bitmap it left & ended with 1 is not traced either. An image that takes more than the memory an image is allowed ends
+  so, which the Image entry of --Maximum Per Conversion Resources-- sets.
   Where it runs with no sandbox, the host's ImageMagick policy decides too, & from v4.3.0 build-imagemagick-v7.sh installs ImageMagick's
   secure policy, which reads no image over 8000 pixels wide or high or 32 frames long.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -9772,7 +10665,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  From v4.2.5. msgconvert ran as many times as --File Operation Retry Count-- allows, & no attempt left a file.
+  From v4.2.5. msgconvert ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
   A file that is not an Outlook message, or one too damaged to read, is the usual cause. A file msgconvert stopped part of the way through is
   removed. With --Enhanced Logging Verbosity-- on, the entry above this one carries what msgconvert said.
   msgconvert also says it could not find the server's full name, which the sandbox does not have, & that changes nothing it writes.
@@ -9842,7 +10736,7 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
-  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-47004, <SESSION_IDENTIFIER>: The email converter was stopped after 120 seconds!
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-47004, <SESSION_IDENTIFIER>: The email converter was stopped after <SECONDS> seconds, as --Maximum Per Conversion Runtime-- allows!
 
 FILE
   Resources/Pipelines/Email/pipeline.php
@@ -9854,7 +10748,8 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  From v4.2.5. A message whose tables point at each other in a loop can keep msgconvert reading for ever, so it is stopped after 120 seconds.
+  From v4.2.5. A message whose tables point at each other in a loop can keep msgconvert reading for ever, so it is stopped at its time limit.
+  From v5.1.7 the limit is Email's in --Maximum Per Conversion Runtime--, 120 seconds as shipped. It was the pipeline's own 120 seconds.
   A real message takes well under a second. The message is not converted again, because it would run out of time again.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -9880,8 +10775,10 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  From v4.2.5. Pandoc ran as many times as --File Operation Retry Count-- allows, & no attempt left a file. <REASON> is the line that says why,
-  where Pandoc printed one, & the first line TeX marked as an error where a PDF failed. A file Pandoc stopped part of the way through is removed.
+  From v4.2.5. Pandoc ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
+  <REASON> is the line that says why, where Pandoc printed one, & the first line TeX marked as an error where a PDF failed. A file
+  Pandoc stopped part of the way through is removed.
   A PowerPoint or a notebook that needs an image Pandoc may not read names the image. A document is converted alone, so it never can.
   A PDF that names a LaTeX package this server does not have fails as a LaTeX document does, & error 45000 describes it.
   With --Enhanced Logging Verbosity-- on, the entry above this one carries everything Pandoc said.
@@ -9971,7 +10868,7 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
-  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-48005, <SESSION_IDENTIFIER>: The markup converter was stopped after <SECONDS> seconds, as --Markup Conversion Timeout-- allows!
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-48005, <SESSION_IDENTIFIER>: The markup converter was stopped after <SECONDS> seconds, as --Maximum Per Conversion Runtime-- allows!
 
 FILE
   Resources/Pipelines/Markup/pipeline.php
@@ -9983,9 +10880,10 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  From v4.2.5. Pandoc ran for as long as --Markup Conversion Timeout-- in config.php allows & was stopped. The Pandoc manual says a reader can
-  take pathologically long over some documents, & a PDF is typeset within the same time. A document that ran out of time is not converted again.
-  A long real document needs a higher limit. Raise it in config.php, keeping it below the PHP execution timer set in php.ini.
+  From v4.2.5. Pandoc ran for as long as its time limit allows & was stopped. From v5.1.7 the limit is Markup's in --Maximum Per Conversion
+  Runtime--, & $MarkupConversionTimeout is retired. The Pandoc manual says a reader can take pathologically long over some documents,
+  & a PDF is typeset within the same time. A document that ran out of time is not converted again.
+  A long real document needs a higher limit. Raise Markup's in config.php.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -10004,14 +10902,23 @@ WARNINGS ABOUT THE CONVERSIONS ADDED IN V4.2.5
       A LaTeX pass or an image reduction was not run, & the error of the pipeline that asked follows. PHP's disable_functions setting is the
       usual cause. These pipelines need proc_open, as every pipeline needs shell_exec or exec.
     WARNING!!! The work folder <FOLDER_NAME> could not be removed, & the sweep will take it away later.
-      A conversion's own folder, whose name begins with a dot, was left beside the staged file. The sweep removes it with the session.
-  The Data pipeline raises this, from Resources/Pipelines/Data/pipeline.php.
+      A conversion's own folder, whose name begins with a dot, was left beside the staged file, or from v5.1.7 beside the session's own folder,
+      where the Archive, Extractor, Identify, Metadata, OCR, PDF, Preview & Scad pipelines work. The sweep removes it as it removes a session.
+  The LaTeX pipeline raises these, from Resources/Pipelines/LaTeX/pipeline.php, from v5.1.7.
+    WARNING!!! TeX's log was not read, so why it stopped is not known. <ADDITIONAL_DATA>
+      The log is read only where it is a plain file with one name, & what follows says what it was. Error 45000 follows without TeX's reason.
+    WARNING!!! The PDF TeX left was refused, so it was not moved to <FILE_NAME>. <ADDITIONAL_DATA>
+    WARNING!!! The PDF TeX left could not be copied as a plain file to <FILE_NAME>. <ADDITIONAL_DATA>
+      The PDF leaves the work folder only as a plain file with something in it, copied from the file that was examined, & what follows
+      says why this one did not. Error 45003 follows, & nothing is left where the PDF would have been.
+  The Data pipeline raises these, from Resources/Pipelines/Data/pipeline.php.
     WARNING!!! A data conversion tool could not be started. PHP may have proc_open disabled.
       Dasel or yq was not run, & error 44000 or a shape or XML error follows. PHP's disable_functions setting is the usual cause.
-  The LaTeX & Markup pipelines raise these, from Resources/Pipelines/LaTeX/pipeline.php & Resources/Pipelines/Markup/pipeline.php.
-    WARNING!!! --LaTeX Conversion Timeout-- is not a whole number of seconds greater than 0, so 120 is used.
-    WARNING!!! --Markup Conversion Timeout-- is not a whole number of seconds greater than 0, so 120 is used.
-      The setting in config.php is missing or holds something else. Each conversion is given the default, & says so, until it is corrected.
+    WARNING!!! A data conversion tool was not started, because what it was to read could not be opened. <ADDITIONAL_DATA>
+      From v5.1.7. What Dasel or yq reads must be a plain file. What follows says why it was not opened, & error 44000 follows.
+    WARNING!!! A data conversion tool was not started, because what it was to write could not be made. <ADDITIONAL_DATA>
+      From v5.1.7. What Dasel or yq writes is always a new file, made before the tool starts. What follows says why it could not be made, &
+      error 44000 follows. The web server account needs read & write access to the session folder.
   The Trace pipeline raises this, from Resources/Pipelines/Trace/pipeline.php.
     WARNING!!! The ImageMagick policy the Trace pipeline carries is missing, so this image is reduced under the host's own. Restore the pipeline from the release this installation came from.
       Policy/policy.xml beside the pipeline's converter is gone. The image is still read only by the decoder its extension names, & -v reports
@@ -10039,9 +10946,11 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  From v4.2.6. Graphviz ran as many times as --File Operation Retry Count-- allows, & no attempt left a file. <REASON> is the first line
-  Graphviz marked as an error, such as a syntax error & the line it is on, or the last line it printed. A file Graphviz stopped part of the
-  way through is removed. A graph that is not written in the DOT language fails here, as does a format this Graphviz was built without.
+  From v4.2.6. Graphviz ran & left no file. From v5.1.7 it is asked again only where KILL or TERM stopped it, as many
+  times as --File Operation Retry Count-- allows. Until then it was asked that many times whatever happened.
+  <REASON> is the first line Graphviz marked as an error, such as a syntax error & the line it is on, or the last line it printed. A
+  file Graphviz stopped part of the way through is removed. A graph that is not written in the DOT language fails here, as does a
+  format this Graphviz was built without.
   With --Enhanced Logging Verbosity-- on, the entry above this one carries everything Graphviz said.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -10107,7 +11016,7 @@ ERROR DESCRIPTION
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR MESSAGE
-  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-49004, <SESSION_IDENTIFIER>: The graph converter was stopped after <SECONDS> seconds, as --Graph Conversion Timeout-- allows!
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-49004, <SESSION_IDENTIFIER>: The graph converter was stopped after <SECONDS> seconds, as --Maximum Per Conversion Runtime-- allows!
 
 FILE
   Resources/Pipelines/Graph/pipeline.php
@@ -10119,9 +11028,10 @@ LOGGED
   YES
 
 ERROR DESCRIPTION
-  From v4.2.6. Graphviz ran for as long as --Graph Conversion Timeout-- in config.php allows & was stopped. A layout engine can take a very
-  long time over a large graph. A graph that ran out of time is not converted again.
-  A large real graph needs a higher limit. Raise it in config.php, keeping it below the PHP execution timer set in php.ini.
+  From v4.2.6. Graphviz ran for as long as its time limit allows & was stopped. From v5.1.7 the limit is Graph's in --Maximum Per
+  Conversion Runtime--, & $GraphConversionTimeout is retired. A layout engine can take a very long time over a large graph. A graph
+  that ran out of time is not converted again.
+  A large real graph needs a higher limit. Raise Graph's in config.php.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -10350,6 +11260,14 @@ WARNINGS ABOUT LIBRARIES
       The upload was whole & could not be given its name, though nothing had the name. The disk may keep no second name for a file
       & refused a rename too, or something mounted inside the library stands between the two. The upload is taken away & the
       user is told it did not finish.
+    WARNING!!! A file written to the library <LIBRARY> could not be put in place of the file it was written over from <PATH>.
+      From v5.1.7. A write over a file that is there was whole in the space's incoming folder, & the file it was written over
+      was still there, & the rename that puts one in place of the other was refused. Something mounted inside the library may stand
+      between the two. What was written is taken away, the file it would have replaced is as it was, & the page is told it did not
+      finish. Documentation/ABOUT_APPS.txt says how an app writes.
+    WARNING!!! Writing a file over another in the library <LIBRARY> answered <OUTCOME>, which its own sanity check does not bear out, so it was answered upload-failed.
+      From v5.1.7. writeStorageFileOver()'s own sanity check failed, which nothing a page sends can cause. Nothing was put in
+      place of the file but what its outcome says. Report it, with the log around it.
     WARNING!!! A file could not be sent, because something was written before its headers.
       A download must be the first & only thing a request writes. Something the application or a PHP setting wrote came first, so
       nothing was sent & the browser is answered in JSON instead. It is a fault in the application or in PHP's configuration.
@@ -10589,9 +11507,33 @@ ERROR DESCRIPTION
 
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ERROR MESSAGE
+  ERROR!!! <TIMESTAMP>, <APPLICATION_NAME>-53008, <SESSION_IDENTIFIER>: The file <PATH> is compressed, & PHP's zlib extension is not loaded, so it could not be read. Install or enable it, then run -v.
+
+FILE
+  Resources/Engine/Cores/storageCore.php
+
+FATAL
+  NO
+
+LOGGED
+  YES
+
+ERROR DESCRIPTION
+  From v5.1.7. A library whose Compression is on, or offered & chosen, keeps a file it compresses at the second version of
+  the Encryption Core's format, which PHP's zlib extension is needed to read. A download, a copy that must read the file, or a walk
+  that must seal it again found such a file, & zlib is not loaded, so the file was answered unavailable, or passed over, & nothing it
+  holds was handed on. The file is whole, & is read again as soon as zlib is loaded. A distribution builds zlib into PHP, so it is
+  missing only from a PHP built without it, or one whose configuration leaves it out.
+  Install or enable PHP's zlib extension, then run  php <ENTRY_POINT> -v , whose Libraries section fails a library that compresses
+  until it is loaded. See Documentation/ABOUT_ENCRYPTION.txt.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
 ERROR NUMBER RESERVATION
-  53000 through 53019 are reserved for the Encryption Core, from v5.1.0. 53000 through 53007 are raised, & are documented
-  above. 53008 through 53019 are currently unused.
+  53000 through 53019 are reserved for the Encryption Core, from v5.1.0. 53000 through 53008 are raised, & are documented
+  above, 53008 from v5.1.7. 53009 through 53019 are currently unused.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -10603,6 +11545,9 @@ WARNINGS ABOUT ENCRYPTION
     WARNING!!! An upload to the library <LIBRARY> could not be encrypted into <PATH>, so it was not kept.
       The upload arrived whole & could not be encrypted into the space's incoming folder, usually because the disk is full or the
       web server account cannot write the folder. Nothing was kept, & the user is told the upload did not finish.
+    WARNING!!! A file written to the library <LIBRARY> could not be encrypted into <PATH>, so it was not written.
+      From v5.1.7. The same as the warning above, for a write over a file that is there. The file it would have replaced is as
+      it was, & the page is told it did not finish.
     WARNING!!! The file <PATH> needs the data key <KEY>, which is not the one in Secrets, so it could not be read.
     WARNING!!! The file <PATH> needs the data key <KEY>, which is not the one in Secrets, so it was not copied.
       The file's library records a key that is not the data key here, which encrypted it. The data key was replaced, or the library
@@ -10728,6 +11673,27 @@ WARNINGS ABOUT ENCRYPTION
     WARNING!!! The level of encryption chosen for a space in the library <LIBRARY> could not be recorded in <PATH>, so it was left as it was. The web server account must be able to write <FOLDER>.
       Its user chose a level in Settings, & the record could not be written in the space's own folder, usually because the disk is full
       or the folder is not the web server account's. The space is at the level it was at before, & the page says the choice was not saved.
+  The Storage Core raises these about compressing what is written to a library, from v5.1.7. ABOUT_ENCRYPTION.txt says how a
+  file is compressed.
+    WARNING!!! Nothing written to the library <LIBRARY> is compressed, because <REASON>.
+      <REASON> is one of these.
+        its Compression is not off, on or offered
+        its Compression is offered, which only a personal library may be
+        it keeps no file encrypted, & a file is compressed only as it is encrypted
+      --Libraries-- gives the library a Compression that cannot be used, so nothing written to it is compressed, & every file is written
+      as it would be without one. Give it off, on, or offered for a personal library alone, & on or offered only where its Encryption, or
+      its EncryptionUpTo, is install or user. A library at none is best compressed by its disk. -v says the same, & fails nothing.
+    WARNING!!! Whether a space chose to be compressed, at <PATH>, cannot be read, so what is written to it is not compressed. Choosing in Settings records it again.
+      The record of whether the space's user chose to compress what they add is a link, is not a plain file with one name, or says neither
+      on nor off, so what is written to the space is not compressed, which is what nobody chose. It is said once in a process. Its user
+      choosing in Settings records it again, or taking it away leaves the space as its user never chose.
+    WARNING!!! Whether a space in the library <LIBRARY> is compressed could not be recorded in <PATH>, so it was left as it was. The web server account must be able to write <FOLDER>.
+      Its user chose in Settings, & the record could not be written in the space's own folder, usually because the disk is full or the
+      folder is not the web server account's. The space is as it was before, & the page says the choice was not saved.
+    WARNING!!! What is written to the library <LIBRARY> is not compressed, because PHP's zlib extension is not loaded. Run -v to see what is missing.
+      The library compresses what is written to it, or a space of it whose user chose to does, & PHP's zlib extension is not loaded, so
+      each file is written uncompressed, which is read as every file was before compression. It is said once in a process for each
+      library. A file compressed already cannot be read until zlib is loaded, which is error 53008, & -v fails the library.
   The Encryption Core raises this, from Resources/Engine/Cores/encryptionCore.php.
     WARNING!!! The staged copy of the data key at <PATH> could not be removed. <REASON>
       -fp makes the data key under a name of its own beside it, & takes that name away once the key has its own. It could not be
@@ -10748,11 +11714,50 @@ WARNINGS ABOUT ENCRYPTION
 
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+WARNINGS ABOUT APPS
+  A warning carries no error number & never halts anything. Each says what happened & what was done about it.
+  Every one of these is from v5.1.7, which brought the App Core. The App Core raises no numbered error, & no block is reserved
+  for it. A request for an app's file that cannot be answered is answered 404, 403 or 405, & is no warning, because any request may ask
+  for anything. Documentation/ABOUT_APPS.txt says what an app is & how one is served.
+  The App Core raises these, from Resources/Engine/Cores/appCore.php.
+    WARNING!!! The application's list of accepted apps is not a list, so no app was accepted.
+    WARNING!!! The application's list of accepted apps names <NAME>, which is not a plain name. It was refused.
+    WARNING!!! The application's list of accepted apps pins <NAME> to something that is not a version. It was refused.
+      The list is $EngineAcceptedApps, which Resources/Contract/app-engine-config.php sets. A name is a capital letter & up to 31 letters &
+      digits, & a version is v & three numbers. A bad entry costs that entry & nothing else.
+    WARNING!!! The app <NAME> was refused, because <REASON>.
+      The application accepts the app, & its folder, Resources/Apps/<NAME>, cannot be served, so it is not offered & none of its files is
+      sent. It is said once a request that asks for it, & -v says the same in its Apps section. <REASON> is one of these.
+        Resources/Apps is not a folder. Its folder is not there, or is a link or a file. Put the app's folder back from the release.
+        It holds a file, a link or a folder no app may hold, which it names, or more than an app may. An app holds folders & html, js,
+        css, json, svg, png, webp & woff2 files, & nothing else, at most 256 of them, each of at most 8 MiB & 64 MiB in all, in folders
+        at most 8 deep. Each folder's index.html is passed over. Take out what it names, or put the app back from the release.
+        Its folder, or one in it, cannot be read. The web server account must be able to read the installation.
+        It has no manifest, or its manifest is a link, a folder or larger than 16 KiB.
+        Its manifest is not JSON naming each of Name, Version, Title, Description, Author, License, Entry, Icon & Permissions once &
+        nothing else. Its manifest names another app. It reports a version the application does not require. Its manifest's Title,
+        Description, Author or License is not text an app may show. Its Entry is not a page, or its Icon not a picture, an app may hold.
+        It asks for something no app may have, or asks twice. Its manifest names a page or an icon it does not hold.
+      An app the application pins at another version is one that was changed or replaced since its release. Put back the release's.
+    WARNING!!! A page that frames an app was drawn after its headers were sent, so it could not be sent the policy that keeps its frames on this site, & no app was framed.
+      Something the application or a PHP setting wrote before the page began. The page says the app could not be opened safely, &
+      offers the way back to the App Launcher. It is a fault in the application or in PHP's configuration.
+    WARNING!!! One of an app's files could not be sent, because something was written before its headers.
+      An app's file must be the first & only thing a request writes, so it is never sent without the policy that keeps it in a sandbox.
+      It is a fault in the application or in PHP's configuration.
+  The Engine raises these, from answerAppWhenAsked() in Resources/Engine/engine.php.
+    WARNING!!! An app's file was asked for & the App Core could not be loaded, so it was answered unavailable. Run -v to see why.
+      The application pins an App Core, & Resources/Engine/Cores/appCore.php is missing or reports another version. The frame that asked
+      is answered 503 in one sentence, & never a page of the application. -v names the App Core's line. Put it back from the release.
+    WARNING!!! One of an app's files was not sent whole.
+      The App Core opened the file & wrote less of it than it holds, usually because the browser went away while it was sent.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
 WARNINGS ABOUT THE CONVERSIONS ADDED IN V4.2.6
   A warning carries no error number & never halts anything. Each says what happened & what was done about it.
   The Graph pipeline raises these, from Resources/Pipelines/Graph/pipeline.php.
-    WARNING!!! --Graph Conversion Timeout-- is not a whole number of seconds greater than 0, so 120 is used.
-      The setting in config.php is missing or holds something else. Each conversion is given the default, & says so, until it is corrected.
     WARNING!!! A graph named an image or a shape file, which was left out, because the Graph pipeline reads no file but the graph.
       A node in the graph named a file to draw, which Graphviz would read from wherever the graph said. The pipeline tells Graphviz it serves
       the web, so it reads no file but the graph, & the graph is drawn without it. A graph a stranger wrote can name any file on the server.
@@ -10997,6 +12002,11 @@ WARNINGS ABOUT THE COMMAND LINE
       From v5.1.0. -fp, -u & --setup --install-complete work from the filesystem root, because each moves the installation aside &
       removes what an earlier run moved aside, & a shell inside the installation would otherwise be left in a folder that is gone.
       Every program the command starts would then say getcwd() failed. Entering the root cannot fail on a working host.
+  The Engine raises this, from Resources/Engine/engine.php, as it prints -h or --help-all.
+    WARNING!!! The help holds a row with no option or nothing to describe it, & is printed as it is.
+      From v5.1.7, taken from HRConvert2 v4.4.4. The table the help prints is written in engine.php, & a row of it names no option or says
+      nothing of one. Only an edit to engine.php can cause it. The help is printed anyway, so the operator still reads every other
+      row. Put engine.php back from the application's release.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -11150,6 +12160,11 @@ WARNINGS ABOUT THE INSTALL SECRET
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 WARNINGS ABOUT SESSIONS
   A warning carries no error number & never halts anything. Each says what happened & what was done about it.
+  The Engine raises these, from Resources/Engine/engine.php.
+    WARNING!!! A link was found where a folder a request makes belongs, at <FILE_PATH>. It was removed, & a folder is made in its place.
+    WARNING!!! A link was found where a folder a request makes belongs, at <FILE_PATH>. It could not be removed.
+      From v5.1.7. StreamTemp & each folder the application names in $EngineSessionFolders are folders of the Engine's own, inside the one
+      a user's files are kept in, so a link there is removed as a link, & what it led to is not touched. Error 1001 follows the second.
   The kernel raises this, from Resources/Kernel/kernel.php.
     WARNING!!! A session token arrived & did not verify, so a new session was issued. The token was <NUMBER> characters. A stale bookmark, a rotated install secret, or a request built by something other than this interface will all do this.
       A request carried a session token the install secret did not sign, so neither half of it is trusted, & the request is given a new
@@ -11445,6 +12460,11 @@ WARNINGS ABOUT BUILDING A SANDBOX
       start. Until then a tool that needs a sandbox is refused, & one that may run without runs without.
     WARNING!!! A stream download was not attempted, because no sandbox could be built.
       A stream's first bytes are fetched with curl inside a sandbox, & none could be built, so nothing was fetched.
+    WARNING!!! A sandbox's scratch folders could not be held to the <NUMBER>M its conversion is allowed, because this bubblewrap cannot give a tmpfs a size, no mount could be made around the sandbox & no resource scope can be made. Bubblewrap 0.7.0 or later can.
+      From v5.1.7. What a tool writes in its sandbox's /tmp, /run & /dev/shm is memory, & is held to the memory its conversion's type
+      is allowed. Bubblewrap 0.7.0 & later does it. With an older one unshare & mount do it, which util-linux provides, & a resource
+      scope holds it where one can be made. This host has none of the three, & the conversion runs, because a limit never refuses one.
+      -v says so on its Sandbox line. ABOUT_RESOURCE_RATE_LIMITING.txt says how each works.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -12143,8 +13163,6 @@ WARNINGS ABOUT IDENTIFYING & STRIPPING FILES
     WARNING!!! A virus was found in <FILE_NAME>, so no clean copy was made.
     WARNING!!! The name <FILE_NAME> is not one this server accepts, so the clean copy made of it was not kept.
       A clean copy is made only of a format the pipeline strips, of a file the scan found clean, & under a name sanitize() leaves as it is.
-    WARNING!!! The folder the metadata of <FILE_NAME> was stripped in could not be removed. It is removed with the session.
-      Each copy is stripped in a folder of its own inside the session, which the sweep removes with the session.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -12152,20 +13170,42 @@ WARNINGS ABOUT IDENTIFYING & STRIPPING FILES
 WARNINGS ABOUT IMAGEMAGICK, OCR & MODELS
   A warning carries no error number & never halts anything. Each says what happened & what was done about it.
   The Image, OCR & Model pipelines raise these, from Resources/Pipelines/Image/pipeline.php, Resources/Pipelines/OCR/pipeline.php &
-  Resources/Pipelines/Model/pipeline.php.
+  Resources/Pipelines/Model/pipeline.php. From v5.1.6 a model is refused by the gate before the Model pipeline is handed it, & the
+  warnings for a refused model & for an OBJ's material libraries are in WARNINGS ABOUT THE GATE.
     WARNING!!! The ImageMagick policy the Image pipeline carries is missing, so this conversion runs under the host's own. Restore the pipeline from the release this installation came from.
     WARNING!!! The ImageMagick policy the OCR pipeline carries is missing, so this page split runs under the host's own. Restore the pipeline from the release this installation came from.
       Each pipeline that runs ImageMagick carries a policy that names the coders it may use, & it is read before the host's. Without it
       the host's policy alone decides, & the sandbox still holds.
-    WARNING!!! PyMeshLab was found & could not be imported by <INTERPRETER>. It reported: <ADDITIONAL_DATA>
-    WARNING!!! PyMeshLab is enabled & could not be used. Either no interpreter matching the bundled build is installed, or one is & the module did not import. Falling back to the MeshLab binary.
-    WARNING!!! PyMeshLab could not be imported. A bundled build is compiled for one Python minor version, so check that the interpreter matches the cpython tag on the object in Resources/PyMeshLab/pymeshlab. Set --Use PyMeshLab Python Bindings-- to FALSE to use the meshlabserver binary instead.
-    WARNING!!! PyMeshLab is enabled & no usable MeshLab binary was found. A model conversion has no fallback if the bundle does not load.
-      --Use PyMeshLab Python Bindings-- has a model converted through the bundled PyMeshLab, which only an interpreter of the Python
-      it was built for can import. Where none can, MeshLab's own binary is used, & 9002 follows where that is missing too.
+    WARNING!!! ImageMagick did not draw page <NUMBER> of <NUMBER> as a plain file. <ADDITIONAL_DATA>
+    WARNING!!! The text Tesseract read from page <NUMBER> of <NUMBER> was refused. <ADDITIONAL_DATA>
+    WARNING!!! What LibreOffice left as a PDF of the image was refused. <ADDITIONAL_DATA>
+    WARNING!!! The text OCR read was refused. <ADDITIONAL_DATA>
+    WARNING!!! The text of every page could not be written. <ADDITIONAL_DATA>
+      From v5.1.7. A step of OCR refused what a tool left, & what follows says why. The error that follows says which step failed.
+      Where a page of a scan is refused, no part of the scan is handed over. A page ImageMagick did not draw at all is said so too,
+      because ImageMagick ends with 0 where it drew nothing. Ghostscript draws each page for ImageMagick, & error 15017 names it.
     WARNING!!! The command that produced no file was: <COMMAND>
     WARNING!!! Neither utility produced any output at all. The command was found & run, & it printed nothing on either stream.
       A model conversion left no file. The first names the command, which reproduces the failure, & the second says it printed nothing.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+WARNINGS ABOUT DRAWING A MODEL
+  A warning carries no error number & never halts anything. Each says what happened & what was done about it.
+  The Preview pipeline raises these, from Resources/Pipelines/Preview/pipeline.php, from v5.1.7.
+    WARNING!!! A picture was asked for in a format that is neither jpg nor webp, so a jpg was drawn.
+      A page & a workflow offer only those two, so another was not sent by a page.
+    WARNING!!! A picture was asked of a renderer that is neither Workbench nor Cycles, so Workbench drew it.
+      A page & a workflow offer only those two, so another was not sent by a page.
+    WARNING!!! The file <FILE_NAME> is not a format a picture is drawn of here, so none was drawn.
+      A picture is drawn of a format the Preview pipeline reads that --Supported Model Input Formats-- names too.
+    WARNING!!! A virus was found in <FILE_NAME>, so no picture was drawn.
+    WARNING!!! Workbench drew no picture of <FILE_NAME>, so Cycles drew it instead.
+      Workbench draws through Mesa's EGL with no GPU & no display. Where Mesa is missing, or it fails, Cycles draws the picture on the
+      processor, which is slower. Run  sudo php convertCore.php --setup --install-depends --subsystem="3D Scenes"  to install Mesa.
+    WARNING!!! The name <FILE_NAME> is not one this server accepts, so the picture drawn under it was not kept.
+      A picture is kept only under a name sanitize() leaves as it is.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
@@ -12184,8 +13224,6 @@ WARNINGS ABOUT PDFS
     WARNING!!! A PDF in the selection could not be read, so nothing was merged.
     WARNING!!! The name <FILE_NAME> is not one this server accepts, so the merged PDF was not kept.
       A merge is made of every PDF selected, or of none, & under a name sanitize() leaves as it is.
-    WARNING!!! A folder PDFs were merged or split in could not be removed. It is removed with the session.
-      Each merge & split is made in a folder of its own inside the session, which the sweep removes with the session.
     WARNING!!! The PDF pipeline was asked for a method it does not have, so nothing was made.
       A fault in the code that asked, which is worth reporting.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -12205,12 +13243,14 @@ WARNINGS ABOUT DOCUMENTS & LIBREOFFICE
     WARNING!!! LibreOffice could not be given a copy of <FILE_NAME>, so it read the original. Nothing held the name it writes, so nothing was replaced.
       LibreOffice names its output after its input, so it reads a copy of its own where the original's name would be overwritten. The
       copy could not be made, & no file held the name, so the original was read.
+    WARNING!!! A document conversion was refused, because <FILE_NAME> is not a plain file with one name, so LibreOffice was given no copy of it & never read it.
+      From v5.1.7 a copy is made only of a plain file with one name, from the file that was examined, & the original is never read in
+      its place where it is anything else. The pipeline that asked reports the conversion that failed under its own number.
     WARNING!!! LibreOffice was killed while it converted <FILE_NAME>. One killed inside a per conversion ceiling has almost always run out of the memory it was given. With --Enhanced Logging Verbosity-- on, the Conversion Limit entry names that ceiling, & --Maximum Per Conversion Resources-- in config.php sets the most each type may be given.
       The conversion failed, & the message says what to raise.
-    WARNING!!! A private LibreOffice profile could not be removed from <FOLDER>.
     WARNING!!! A copy LibreOffice read could not be removed from <FOLDER>.
-      Each conversion has a profile of its own & reads a copy of its own, & each is removed afterwards. One left is removed with the
-      session, & a copy is a second copy of a user's file until then.
+      Each conversion reads a copy of its own, which is removed afterwards. One left is removed with the session, & is a second
+      copy of a user's file until then. Until v5.1.7 an unsandboxed conversion's private profile was removed the same way.
     WARNING!!! A persistent LibreOffice listener is running as process <NUMBER>. It is no longer used & is an unsandboxed parsing surface. Remove it from rc.local or the container entrypoint.
       An older install guide started soffice as a listener at boot. Nothing uses it, & anything that reaches it is parsed outside any
       sandbox. Stop it, & remove what starts it.
@@ -12224,11 +13264,14 @@ WARNINGS ABOUT STREAMS, OPENSCAD, VIDEO & ARCHIVES
   Archive. Each is about a file a stranger wrote, & a refusal is the pipeline working.
     WARNING!!! Stream File <FILE_NAME> references a private, reserved or loopback address.
     WARNING!!! Stream File <FILE_NAME> content does not match its file extension.
+    WARNING!!! Stream File <FILE_NAME> could not be read, so it is refused. <ADDITIONAL_DATA>
+    WARNING!!! What was fetched from <URL> could not be read, so it is refused. <ADDITIONAL_DATA>
     WARNING!!! A stream base address was supplied & refused. <ADDITIONAL_DATA>
     WARNING!!! Stream Walk Result: DENIED, Layers Walked: <NUMBER>, Files Downloaded: <NUMBER>, URIs Examined: <NUMBER>, Unique URLs Seen: <NUMBER>, Budget Exhausted: <STATE>, Reason: <REASON>.
       A stream file, such as a playlist, names other addresses, & each is examined before anything is fetched. One that reaches this
-      server's own network, content that is not what its extension says, a base address that is refused & a walk that is refused are
-      each said, & the stream is not converted. A refusal may be an ordinary file whose addresses are relative.
+      server's own network, content that is not what its extension says, a file that is not a plain one or could not be read, a base
+      address that is refused & a walk that is refused are each said, & the stream is not converted. A refusal may be an ordinary file whose
+      addresses are relative.
     WARNING!!! An OpenSCAD file reference survived sanitization. <NUMBER> call(s) remain & <NUMBER> resolved include(s) were expected. The source will not be rendered.
     WARNING!!! OpenSCAD Sanitization removed <NUMBER> file reference(s) across <NUMBER> uploaded source file(s) in this session. Resolved: <NUMBER>.
     WARNING!!! The OpenSCAD render could not open <NUMBER> include file(s). The model may be incomplete.
@@ -12275,6 +13318,10 @@ WARNINGS ABOUT A SESSION'S FILES
     WARNING!!! The file <FILE_NAME> failed first stage validation & was refused.
       The name is not a file in the session that this server handles. The operation reports the file it skipped under its own number,
       & the rest of the request carries on. Until v4.0.0 this was error 14000, which halted the whole request.
+    WARNING!!! The file <FILE_NAME> could not be copied as a plain file & was refused. <ADDITIONAL_DATA>
+      A file is copied out of the session only where it is a plain file with one name, & the copy is made from the file that was
+      examined, from v5.1.7. What follows says why this one was not. The operation reports the file it skipped under its own number,
+      & the rest of the request carries on.
     WARNING!!! The file <FILE_NAME> is not a file in the session this server handles, so it was not renamed.
     WARNING!!! The pattern gave <FILE_NAME> a name this server does not accept, so it was not renamed.
       A rename is made only of a file in the session, & only to a name sanitize() leaves as it is. The other files are renamed.

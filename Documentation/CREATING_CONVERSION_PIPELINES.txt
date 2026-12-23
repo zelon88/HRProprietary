@@ -60,7 +60,7 @@ installed pipeline reports error 34005 rather than falling back to anything.
 
 THE LAST TWO ARE WRITTEN BY A TOOL & ARE NOT EDITED BY HAND.
 A pipeline is detachable, so the record of what it depends on travels with it. Run
-`python3 Documentation/Build/hrconvert2-approvals.py` after adding a pipeline, then `--readme`.
+`python3 Documentation/Build/engine-approvals.py` after adding a pipeline, then `--readme`.
 The only part a person writes is the audit answers in the approval record.
 The Engine reads that record too, from v5.1.0. An installation that sets
 --Require Current Dependency Approvals-- TRUE offers a pipeline only while every approval in its
@@ -232,7 +232,7 @@ Read these before writing code. They are preconditions, not steps.
   5a. Nothing registers a new setting for the config check. The kernel reads every name the two
       templates hold, makes each a global as it reads `config.php` & refuses a `config.php` that
       lacks one, from v4.2.4. A template & its model that disagree fail check thirteen of
-      `hrconvert2-check.py`.
+      `engine-check.py`.
   5b. There is no list of required settings & no global declaration to add a setting to. Until
       v4.2.4 there were both, & a setting missing from either was silently not checked or not read.
   5c. A setting the kernel or the Engine reads is the Engine's, in `Resources/Engine/config-template.php`

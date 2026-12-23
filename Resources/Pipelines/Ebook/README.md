@@ -2,13 +2,13 @@
 
 The E-Book pipeline converts files. It accepts 26 input format(s) & produces 17 output format(s).
 
-This file is written by `Documentation/Build/hrconvert2-approvals.py --readme`.
+This file is written by `Documentation/Build/engine-approvals.py --readme`.
 It is rewritten from the pipeline's own declarations & from the dependency manifest,
 so it cannot drift from either. Do not edit it by hand.
 
 ## What it declares
 
-- **Version** v4.2.8
+- **Version** v5.1.7
 - **Kind** conversion
 - **Family** Ebook
 - **Entry point** convertEbooks
@@ -26,6 +26,9 @@ so it cannot drift from either. Do not edit it by hand.
 
 - **Bubblewrap** (required, 0.4 or newer, LGPL-2.0). Isolates every conversion from the host & the network.
 - **Calibre** (optional, 9.13 or newer, GPL-3.0). Converts between ebook formats.
+- **XZ Utils** (optional, 0BSD). Unpacks the tar.xz Calibre publishes when this application fetches its own copy of Calibre.
+- **libEGL** (optional, MIT). Gives the Qt in Calibre's release the libEGL.so.1 it links & the release does not carry.
+- **libOpenGL** (optional, MIT). Gives the Qt in Calibre's release the libOpenGL.so.0 it links & the release does not carry.
 
 ## Approval
 

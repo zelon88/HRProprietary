@@ -12,11 +12,11 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v4.3.0.
+// / v5.1.7.
 // / The Document pipeline's converter. pipelineCore.php loads it only to dispatch a Document conversion.
-// / Error block 2005, 7000 through 7001 belongs to this pipeline.
+// / Error block 2005, 7000 through 7002 belongs to this pipeline.
 // / It declares the LibreOffice shared module, which Pipeline Core loads before it.
-// / The XPS branch runs xpstopdf by name, not through a located binary.
+// / The XPS branch runs the xpstopdf GXPS Utils verified, from v5.1.7, under the gxps profile. It ran xpstopdf by name until then.
 // / See Documentation/ABOUT_PIPELINE_COMPONENTS.txt for the contracts this file obeys.
 // /
 // / <3 Open-Source
@@ -41,6 +41,7 @@ function convertDocuments($pathname, $newPathname, $extension) {
   $ConversionSuccess = $ConversionErrors = $documentEngineStarted = $conversionCompleted = $commandMayRun = $converterWasRefused = $converterWasStopped = FALSE;
   // / This initializes TRUE, because a converter is taken to have run until it is refused.
   $converterRan = TRUE;
+  $xpsBinary = FALSE;
   $returnData = $xpsCommand = $sandboxedCommand = '';
   $stopper = $documentEnginePID = $xpsExitCode = 0;
   $xpsOutput = array();
@@ -56,10 +57,18 @@ function convertDocuments($pathname, $newPathname, $extension) {
   // / The following code performs the actual document conversion.
   if ($documentEngineStarted) {
     if ($Verbose) logEntry('Converting document.');
+    // / An XPS file is converted by GXPS Utils, which is verified once, as every tool is, from v5.1.7. One that is missing or unusable
+    // / refuses the conversion before any attempt, so it is written once & 7001 does not follow it.
+    if (in_array(strtolower($oldExtension), $arrayxpsi)) {
+      $xpsBinary = verifiedToolPath('GXPS Utils');
+      if ($xpsBinary === FALSE) {
+        $converterWasRefused = TRUE;
+        errorEntry('GXPS Utils is missing, unidentifiable, or unusable, so this XPS conversion cannot run!', 7002, FALSE); } }
     // / Attempt the conversion, & stop at the first attempt that leaves a file.
     // / A converter that ran to its end & left no file is not asked again, from v4.3.0, because it would leave none again. LibreOffice has
-    // / no filter for many pairs, & a document it cannot open it cannot open twice. Only one a signal stopped, as a memory ceiling, a
-    // / supervisor or a crash stops one, is asked again, as many times as --File Operation Retry Count-- allows. Until v4.3.0 every attempt
+    // / no filter for many pairs, & a document it cannot open it cannot open twice. Only one something outside it stopped, as a memory
+    // / ceiling or a supervisor stops one, is asked again, as many times as --File Operation Retry Count-- allows. One that crashed is
+    // / not, from v5.0.0, because it would crash again, as pipelineCommandWasStopped() decides. Until v4.3.0 every attempt
     // / was made, & each waited a second longer than the last, so a pair LibreOffice has no filter for was refused after a quarter minute.
     // / A converter that was refused is not asked again, from v4.2.8, because it would be refused again. A conversion no sandbox could
     // / be built for was refused & warned of once for every attempt, & then reported as producing no file after every one of them.
@@ -67,10 +76,11 @@ function convertDocuments($pathname, $newPathname, $extension) {
       // / If the last conversion attempt failed, wait a moment before trying again.
       if ($stopper !== 0) sleep($sleepTime++);
       // / An XPS file is handled by xpstopdf, which is also sandboxed & also has no network.
-      // / Both arguments are escaped. An unescaped filename here was a command injection.
+      // / Every argument is escaped. An unescaped filename here was a command injection.
+      // / The gxps profile never runs it without a sandbox, from v5.1.7, whatever --Require Sandbox-- says. Poppler's did until then.
       if (in_array(strtolower($oldExtension), $arrayxpsi)) {
-        $xpsCommand = 'xpstopdf '.escapeshellarg($pathname).' '.escapeshellarg($newPathname);
-        list ($commandMayRun, $sandboxedCommand) = sandboxCommand($xpsCommand, $pathname, $newPathname, FALSE, 'poppler');
+        $xpsCommand = escapeshellarg((string)$xpsBinary).' '.escapeshellarg($pathname).' '.escapeshellarg($newPathname);
+        list ($commandMayRun, $sandboxedCommand) = sandboxCommand($xpsCommand, $pathname, $newPathname, FALSE, 'gxps');
         redeclare($converterRan, $commandMayRun);
         if (!$commandMayRun) errorEntry('An XPS conversion was refused because no sandbox could be built!', 2005, FALSE);
         // / Its exit code is kept, so one a signal stopped is told from one that ran to its end, from v4.3.0.
@@ -78,7 +88,9 @@ function convertDocuments($pathname, $newPathname, $extension) {
           redeclare($xpsOutput, array());
           exec($sandboxedCommand.' 2>&1', $xpsOutput, $xpsExitCode);
           redeclare($returnData, implode(PHP_EOL, $xpsOutput));
-          redeclare($converterWasStopped, ((int)$xpsExitCode > 128)); } }
+          // / What an xpstopdf the time limit stopped or a signal ended left is not the document, from v5.1.7, so it is removed.
+          discardInterruptedOutput($newPathname, $xpsExitCode);
+          redeclare($converterWasStopped, pipelineCommandWasStopped($xpsExitCode)); } }
       // / Everything else goes to LibreOffice, one sandboxed process per conversion.
       // / The shared module says why it did not run, so nothing more is said of it here.
       else list ($conversionCompleted, $returnData, $converterRan, $converterWasStopped) = convertWithLibreOffice($pathname, $newPathname, $extension);
@@ -97,7 +109,7 @@ function convertDocuments($pathname, $newPathname, $extension) {
       if (!$converterWasRefused) errorEntry('The document converter produced no file after '.$stopper.' attempt(s)!', 7001, FALSE); } }
   if (file_exists($newPathname)) $ConversionSuccess = TRUE;
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $stopper, $pathname, $returnData, $documentEngineStarted, $documentEnginePID, $conversionCompleted, $commandMayRun, $converterRan, $converterWasRefused, $converterWasStopped, $xpsCommand, $xpsOutput, $xpsExitCode, $sandboxedCommand, $sleepTime, $oldExtension, $arrayxpsi);
+  purgeSensitiveMemory($EnableMemoryProtection, $stopper, $pathname, $returnData, $documentEngineStarted, $documentEnginePID, $conversionCompleted, $commandMayRun, $converterRan, $converterWasRefused, $converterWasStopped, $xpsBinary, $xpsCommand, $xpsOutput, $xpsExitCode, $sandboxedCommand, $sleepTime, $oldExtension, $arrayxpsi);
   return array($ConversionSuccess, $ConversionErrors, $newPathname, $extension, $OutputFilename, $WorkerPID); }
 // / -----------------------------------------------------------------------------------
 

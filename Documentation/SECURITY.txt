@@ -82,7 +82,7 @@ A reporter who asks not to be named is not named.
 
 The sandbox is the security boundary. Every dependency that parses a file a stranger supplied is assumed to be exploitable, so the Engine runs it inside bubblewrap with no network.
 Sanitizers, filters & lint checks are convenience layers. They are never relied on as a boundary.
-The Engine sets no cookie, keeps no database & makes no third party connection. A signed in page holds a short lived key in its memory, never in a cookie.
+The Engine sets no cookie, keeps no database & makes no third party connection unless you ask for one. A signed in page holds a short lived key in its memory, never in a cookie.
 A way past a convenience layer is still a vulnerability & is still credited, even when the sandbox contains it.
 
 These documents describe the protections in detail.

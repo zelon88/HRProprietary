@@ -12,7 +12,7 @@
 // / on a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.0.
+// / v5.1.7.
 // / A detachable dependency management component. convertCore.php runs without it.
 // / This file defines functions only. setupCore.php & convertCore.php dispatch into them.
 // /
@@ -46,7 +46,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, A c
 
 // / -----------------------------------------------------------------------------------
 // / The component version. convertCore.php reads this without executing the file.
-$DependencyCoreVersion = 'v5.1.0';
+$DependencyCoreVersion = 'v5.1.7';
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
@@ -464,6 +464,7 @@ function resolveTargetVersion($dependencyEntry) {
   $sourceCommand = isset($dependencyEntry['VersionSource']) ? trim((string)$dependencyEntry['VersionSource']) : '';
   if ($sourceCommand === '') $ChoiceReason = 'This entry names no version source, so its build command decides.';
   else {
+    // / This does not use sandboxCommand(), because a version source asks a package index or the network which versions exist, & it is the manifest's command, never a user's.
     exec(dependencyEnvironmentPrefix().$sourceCommand.' 2>/dev/null', $commandOutput, $commandExitCode);
     foreach ($commandOutput as $candidate) {
       $candidate = trim($candidate);
@@ -566,6 +567,7 @@ function findMissingPrograms($dependencyEntry) {
 // / A program whose entry names an Interpreter is asked through dependencyVersionCommand(),
 // / so it is asked as a conversion starts it.
 // / An entry that declares Programs is absent while any of them is, from v4.3.4, & its output names which.
+// / This does not use sandboxCommand(), because a version command asks a tool where it actually lives, & dependencyEnvironmentPrefix() gives it an environment of its own.
 function resolveDependencyState($dependencyEntry) {
   // / Set variables.
   global $HostArchitecture, $EnableMemoryProtection;
@@ -852,7 +854,7 @@ function ownBuildIsRunnable($binaryPath) {
   $commandExitCode = 1;
   if ($RunningAsRoot && (string)$CurrentUser !== (string)$ApacheUser) {
     $RunAccount = (string)$ApacheUser;
-    // / This runs unsandboxed, as the probe of the copy of bubblewrap does. It is the shell's own test
+    // / This does not use sandboxCommand(), as the probe of the copy of bubblewrap does not. It is the shell's own test
     // / & reads nothing but the permissions on the way to the program.
     $accessCommand = 'test -r '.escapeshellarg((string)$binaryPath).' && test -x '.escapeshellarg((string)$binaryPath);
     list ($commandOutput, $commandExitCode) = runAsAccount($accessCommand, (string)$ApacheUser);
@@ -1485,7 +1487,7 @@ function packageCandidateVersion($packageManager, $packageName) {
   $commandOutput = $candidateMatch = $numberMatch = array();
   $commandExitCode = 1;
   if ($packageManager === 'apt-get' && preg_match('/^[a-z0-9][a-z0-9.+-]*$/', (string)$packageName) === 1) {
-    // / This runs unsandboxed, as every package manager call does, because it reads the host's own package index.
+    // / This does not use sandboxCommand(), as no call of the package manager does, because it reads the host's own package index.
     exec('apt-cache policy '.escapeshellarg((string)$packageName).' 2>/dev/null', $commandOutput, $commandExitCode);
     if ($commandExitCode === 0 && preg_match('/^\s*Candidate:\s*(?:\d+:)?(\S+)/m', implode(PHP_EOL, $commandOutput), $candidateMatch) === 1 && preg_match('/^(\d+(?:\.\d+)*)/', $candidateMatch[1], $numberMatch) === 1) $CandidateVersion = $numberMatch[1]; }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
@@ -1667,7 +1669,7 @@ function namesInSentence($nameList) {
 // / -----------------------------------------------------------------------------------
 // / A function to name the labels a dependency approval record writes a value beside, from v5.1.0.
 // / Accepts nothing. Returns the labels, longest first, so a label is never taken for a shorter one it begins with.
-// / They are exactly the ANSWER_LABELS of the approvals tool, Documentation/Build/hrconvert2-approvals.py, which writes every record.
+// / They are exactly the ANSWER_LABELS of the approvals tool, Documentation/Build/engine-approvals.py, which writes every record.
 // / The Engine reads Status & Expires on alone, & still needs every label, because a line that begins with one ends the field above it,
 // / & an indented line that follows a field continues it. A note whose second line begins Expires on is the note's, & read as a field
 // / of its own it would be an expiry nobody wrote. test_approvals-cli.php holds this list to the tool's.
@@ -1970,6 +1972,7 @@ function describeElapsedTime($elapsedSeconds) {
 // / end of input & fails, rather than waiting invisibly for an answer that cannot come.
 // / pip is told never to ask, to skip its own version check, & to resume a download that
 // / drops. A pip too old to resume ignores that setting, as tested against pip 24.0.
+// / This does not use sandboxCommand(), because an install command installs to the machine, as a package manager or a source build does.
 function runInstallCommand($commandText, $displayName) {
   // / Set variables.
   global $Lol, $EnableMemoryProtection;
@@ -2023,6 +2026,7 @@ function runInstallCommand($commandText, $displayName) {
 // / declaring a Fallback builds this application's own copy where the package manager's does not.
 // / An entry whose own build is used always installs nothing through the package manager, from v5.0.0. Its own build is made, & a
 // / package that would never run is not added to the host.
+// / This does not use sandboxCommand(), because a version command asks a tool where it actually lives, & dependencyEnvironmentPrefix() gives it an environment of its own.
 function installOneDependency($dependencyEntry, $packageManager) {
   // / Set variables.
   // / $Lol is declared because a source build reports its progress. A build takes minutes
@@ -2030,6 +2034,11 @@ function installOneDependency($dependencyEntry, $packageManager) {
   global $Lol, $EnableMemoryProtection, $HostArchitecture, $EngineAllowIncompleteDepsUpdate;
   $chosenVersion = $choiceReason = $chosenVersionPrefix = '';
   $InstallSucceeded = FALSE;
+  // / The entry this host has is installed, from v5.1.7, with its architecture's overrides applied, as every function that probes
+  // / or settles an entry applies them. installDepends() hands over the entry as the manifest wrote it, so until then a build
+  // / command or a package an architecture overrides was installed as the manifest's first, which no machine noticed until the
+  // / Example pinned NumPy 3.14 by a wheel for each architecture, & arm was handed x86_64's.
+  list ($dependencyEntry) = applyArchitectureRules($dependencyEntry, (string)$HostArchitecture);
   // / The gate results are set before any branch. $entryIsBlocked was only ever set to TRUE,
   // / inside the two gates, so an entry that passed both reached the test below with it unset.
   $entryIsComplete = $entryIsLicenseClear = $entryIsBlocked = $commandStarted = $buildUsesPip = FALSE;
@@ -2260,7 +2269,7 @@ function turnOffApacheConfsInstallEnabled($enabledBefore, $unwantedConfs) {
   foreach (enabledApacheConfs($unwantedConfs) as $confName) {
     if (in_array($confName, (array)$enabledBefore, TRUE)) continue;
     $commandOutput = array();
-    // / This runs unsandboxed & convention 22 requires that to be said. a2disconf changes the
+    // / This does not use sandboxCommand(), because a2disconf changes the
     // / host's web server configuration, which is its whole purpose, & the name is the contract's.
     exec('a2disconf -q '.escapeshellarg($confName).' 2>&1', $commandOutput, $commandExitCode);
     if ($commandExitCode === 0) {
@@ -2376,6 +2385,7 @@ function installDepends($authorizationToken, $subsystemFilter, $operatorConfirme
         // / fail with a message about the package rather than about the index.
         if ($packageManager === 'apt-get') {
           $commandOutput = array();
+          // / This does not use sandboxCommand(), because the package manager updates the machine's own package index.
           exec('DEBIAN_FRONTEND=noninteractive apt-get update 2>&1', $commandOutput, $commandExitCode);
           if ($commandExitCode !== 0) warningEntry('The package index could not be refreshed. Installs may fail or fetch stale versions.'); }
         // / Anything already on the host counts as satisfied, whether or not the filter
@@ -2493,6 +2503,7 @@ function installDepends($authorizationToken, $subsystemFilter, $operatorConfirme
 // / An entry whose own build is used always is not upgraded by the package manager, from v5.0.0. It counts as installed where its
 // / own build is or the package manager's copy is, because a release before it said Always installed that copy, & updating such a
 // / host builds the own copy that replaces it.
+// / This does not use sandboxCommand(), because the package manager installs to the machine & updates its own package index.
 function updateDepends($authorizationToken, $subsystemFilter, $operatorConfirmed) {
   // / Set variables.
   global $RequiredDependsVersion, $Lol, $EnableMemoryProtection;
@@ -2631,6 +2642,7 @@ function uninstallDepends($authorizationToken, $subsystemFilter, $operatorConfir
           $commandOutput = array();
           $removeCommand = dependencyPackageCommand($packageManager, (string)$dependencyEntry['Package'], 'remove');
           if (trim($removeCommand) === '') { print('  '.str_pad((string)$dependencyEntry['Name'], 20).'no package manager, skipped'.$Lol); continue; }
+          // / This does not use sandboxCommand(), because the package manager removes from the machine what the manifest installed.
           exec($removeCommand.' 2>&1', $commandOutput, $commandExitCode);
           if ($commandExitCode === 0) {
             $DependenciesRemoved++;
@@ -2696,6 +2708,7 @@ function applyCapabilityAliases($detectedTokens, $aliasTable) {
 // / knowing anything about either.
 // / A list prints names with no flags at all, which is what Assimp does.
 // / The manifest declares the direction for a list, because the output cannot.
+// / This does not use sandboxCommand(), because a capability command asks a tool where it actually lives what it can read & write, & dependencyEnvironmentPrefix() gives it an environment of its own.
 function runCapabilityCommand($capabilityCommand, $capabilityStyle, $capabilityPattern, $capabilityDirection) {
   // / Set variables.
   global $EnableMemoryProtection;

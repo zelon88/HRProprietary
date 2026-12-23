@@ -8,7 +8,7 @@
 # / https://www.gnu.org/licenses/gpl-3.0.html
 # /
 # / File Information ...
-# / v4.0.6.
+# / v5.1.7.
 # / Builds a versioned CPython & installs it beside the system one.
 # /
 # / It lives here rather than inside depends.php because FFMPEG & ImageMagick already build
@@ -16,14 +16,13 @@
 # / hundred characters of shell inside a quoted php string cannot be read, tested or run on
 # / its own, & this can.
 # /
-# / DEPENDENCY_VERSION is supplied by the Dependency Core when the manifest declares a
-# / version source. It is the version chosen from what is actually available, inside the
-# / window MinimumVersion & MaximumVersion describe.
-# / Running this by hand with nothing set builds the fallback below, so the script works
+# / The manifest declares no version source from v5.1.7, so the Dependency Core sets no DEPENDENCY_VERSION, & the
+# / pin below is built. A DEPENDENCY_VERSION other than the pin is refused.
+# / Running this by hand with nothing set builds the pin below, so the script works
 # / outside the application as well as inside it.
 # /
 # / Usage:
-# /   DEPENDENCY_VERSION=3.14.2 bash hrconvert2-python-build.sh
+# /   bash hrconvert2-python-build.sh
 # / -----------------------------------------------------------------------------------
 
 set -e
@@ -35,8 +34,17 @@ set -e
 # / while reporting a successful install.
 # / The guard is here as well as in the manifest because this script can be run by hand.
 PYTHON_LINE='3.14'
-PYTHON_FALLBACK='3.14.0'
-PYTHON_VERSION="${DEPENDENCY_VERSION:-$PYTHON_FALLBACK}"
+# / THE VERSION IS PINNED, & SO IS THE SHA-256 OF ITS SOURCE, from v5.1.7, by the Owner's word. python.org publishes the hash
+# / on the release's page. Until v5.1.7 the newest 3.14 on the day of the install was built, & its tarball was checked by nothing.
+# / A pin moved to a new release names its version & its hash here, & the manifest's MinimumVersion with them.
+PYTHON_PIN='3.14.11'
+PYTHON_SHA256='f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4'
+PYTHON_VERSION="${DEPENDENCY_VERSION:-$PYTHON_PIN}"
+
+if [ "$PYTHON_VERSION" != "$PYTHON_PIN" ]; then
+  echo "Refusing to build $PYTHON_VERSION. This application builds Python $PYTHON_PIN, the release whose source it pins by its SHA-256."
+  exit 1
+fi
 
 case "$PYTHON_VERSION" in
   "$PYTHON_LINE".*) ;;
@@ -80,6 +88,11 @@ WORK="$(mktemp -d "${TMPDIR:-/var/tmp}/hrconvert2-python.XXXXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 cd "$WORK"
 wget -q "https://www.python.org/ftp/python/$PYTHON_VERSION/Python-$PYTHON_VERSION.tgz"
+# / Nothing is unpacked or built from a tarball that is not the one pinned.
+if ! printf '%s  %s\n' "$PYTHON_SHA256" "Python-$PYTHON_VERSION.tgz" | sha256sum -c --quiet -; then
+  echo "Refusing to build Python $PYTHON_VERSION, because its source is not the tarball whose SHA-256 this script pins."
+  exit 1
+fi
 tar -xf "Python-$PYTHON_VERSION.tgz"
 cd "Python-$PYTHON_VERSION"
 ./configure --enable-shared --prefix=/usr/local

@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v5.1.2.
+// / v5.1.7.
 // / The environment the Engine provides to every application built on it.
 // /
 // / The Engine owns these, & an application uses them without defining them.
@@ -31,7 +31,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, The
 // / -----------------------------------------------------------------------------------
 // / The version of this component. Read by the Engine without executing this file, from v4.3.1.
 // / The Engine pins it exactly, in getAcceptedEnvironmentCore().
-$EnvironmentCoreVersion = 'v5.1.2';
+$EnvironmentCoreVersion = 'v5.1.7';
 // / -----------------------------------------------------------------------------------
 
 
@@ -183,6 +183,7 @@ function validateInstallation($installPath) {
   $validateExitCode = 1;
   $validateLine = '';
   $validateCommand = 'php '.escapeshellarg($installPath.'/'.engineApplicationEntryPoint()).' -v 2>&1';
+  // / This does not use sandboxCommand(), because it runs the application's own entry point, which is not a dependency, to see whether the installation answers.
   exec($validateCommand, $validateOutput, $validateExitCode);
   // / The exit code proves it ran. The marker proves it ran far enough to report.
   if ($validateExitCode === 0 && is_array($validateOutput)) {
@@ -233,6 +234,7 @@ function verifyApacheModule($moduleName, $mayRepair) {
     $ModuleStatus = 'unknown';
     warningEntry('apachectl could not be found, so it was not possible to confirm whether the '.$moduleName.' Apache module is loaded. The DATA rules depend on it.'); }
   else {
+    // / This does not use sandboxCommand(), because it asks the web server which modules it loaded, & hands it nothing a user supplied.
     exec(escapeshellarg($controlBinary).' -M 2>&1', $commandOutput, $commandExitCode);
     if (apacheModuleIsListed($moduleName, $commandOutput)) {
       $ModuleIsLoaded = TRUE;
@@ -290,6 +292,7 @@ function fetchOwnResponseHeaders($requestURL, $timeoutSeconds) {
     // / -s is quiet, -I is headers only, -L follows a redirect to where the file really is,
     // / & --max-time bounds a server that accepts the connection & then never answers.
     $curlCommand = escapeshellarg($curlBinary).' -q -s -I -L --max-time '.(int)$timeoutSeconds.' '.escapeshellarg($requestURL).' 2>/dev/null';
+    // / This does not use sandboxCommand(), because it asks the application's own address, which a sandbox with no network cannot reach, & sends nothing a user supplied.
     exec($curlCommand, $curlOutput, $curlExitCode);
     if ($curlExitCode === 0 && !empty($curlOutput)) {
       $RequestSucceeded = TRUE;
@@ -492,6 +495,7 @@ function resolveUpdateTarget($requestedVersion) {
       .' -H '.escapeshellarg('User-Agent: '.engineApplicationName().'-Updater')
       .' -H '.escapeshellarg('Accept: application/vnd.github+json')
       .' '.escapeshellarg($apiURL).' 2>/dev/null';
+    // / This does not use sandboxCommand(), because it asks the project's releases over the network which version is newest, & sends nothing a user supplied.
     $apiResponse = shell_exec($curlCommand);
     // / Read the tag name out of the response without parsing the whole document.
     // / json_decode would also work. This avoids depending on the shape of the rest of it.
@@ -1451,7 +1455,7 @@ function sandboxBinaryIsRunnable($binaryPath) {
   $commandOutput = array();
   $commandExitCode = 1;
   $RunAccount = (($RunningAsRoot && $CurrentUser !== $ApacheUser) ? (string)$ApacheUser : (string)$CurrentUser);
-  // / This runs unsandboxed, as every probe of the sandbox does, because it is bubblewrap itself.
+  // / This does not use sandboxCommand(), as no probe of the sandbox does, because it is bubblewrap itself.
   // / It takes no argument but --version, so it starts nothing & reads nothing.
   $versionCommand = 'timeout -k 5 10 '.escapeshellarg($binaryPath).' --version 2>&1';
   if ($RunningAsRoot && $CurrentUser !== $ApacheUser) list ($commandOutput, $commandExitCode) = runAsAccount($versionCommand, $ApacheUser);
@@ -1765,6 +1769,7 @@ function reloadApparmorProfile($profilePath) {
   if (!$RunningAsRoot) warningEntry('An AppArmor profile was written but could not be loaded, because loading one requires root.');
   else if ($parserBinary === '') warningEntry('An AppArmor profile was written but apparmor_parser is not installed, so it was not loaded.');
   else {
+    // / This does not use sandboxCommand(), because it loads the application's own AppArmor profile into the kernel, which only the host can do.
     exec(escapeshellarg($parserBinary).' -r '.escapeshellarg($profilePath).' 2>&1', $parserOutput, $parserExitCode);
     if ($parserExitCode === 0) {
       $ProfileWasLoaded = TRUE;
@@ -1800,6 +1805,7 @@ function removeSandboxPolicy($profilePath) {
   $fileIsAbsent = (!file_exists($profilePath) && !is_link($profilePath));
   if ($RunningAsRoot && ($fileIsOurs or $fileIsAbsent)) {
     $parserBinary = locateDependency('apparmor_parser');
+    // / This does not use sandboxCommand(), because it takes the application's own AppArmor profile out of the kernel, which only the host can do.
     if ($fileIsOurs && $parserBinary !== '') exec(escapeshellarg($parserBinary).' -R '.escapeshellarg($profilePath).' 2>&1', $parserOutput, $parserExitCode);
     foreach ($profileNames as $profileName) {
       list ($profileIsLoaded, $loadStatus) = apparmorProfileIsLoaded($profileName);
@@ -2209,7 +2215,7 @@ function systemBwrapProfileFinding() {
   if ($dpkgQueryPath !== '') $queryCommand = escapeshellarg($dpkgQueryPath).' -S '.escapeshellarg($profilePath).' 2>&1';
   else if ($rpmPath !== '') $queryCommand = escapeshellarg($rpmPath).' -qf '.escapeshellarg($profilePath).' 2>&1';
   if ($queryCommand !== '' && strpos($profileContents, '/usr/bin/bwrap') !== FALSE && preg_match('/^\s*userns\s*,/m', $profileContents) === 1) {
-    // / This runs unsandboxed, as every query of the host's package manager does, because it reads
+    // / This does not use sandboxCommand(), as no query of the host's package manager does, because it reads
     // / the package database & takes nothing a user supplied.
     exec($queryCommand, $commandOutput, $commandExitCode);
     if ($commandExitCode !== 0) $ProfileFinding = array('Check' => 'system bubblewrap profile', 'Status' => 'kept', 'Detail' => $profilePath.' belongs to no package & lets any program build a namespace through /usr/bin/bwrap. '.engineApplicationName().' does not use it. Left as it is. Remove it once nothing else needs it.'); }

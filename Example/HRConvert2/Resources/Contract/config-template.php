@@ -36,7 +36,7 @@
 // / on a server for users of any web browser without authentication. 
 // /
 // / File information ...
-// / v4.1.7.
+// / v5.1.7.
 // / This file contains the configuration information for HRConvert2.
 // / Fill out this file completely & accurately before running the application.
 // / Serious filesystem damage could occur from incorrect directory settings.
@@ -66,7 +66,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-2: Thi
 // /   The version of HRConvert2 in which this config file last gained or lost a setting.
 // /   The core refuses to run against a config file that is missing settings it requires.
 // /   Do not change this value by hand. An update & --config --repair keep it current.
-$ConfigVersion = 'v5.1.0';
+$ConfigVersion = 'v5.1.7';
 // / ------------------------------
 
 // / ------------------------------
@@ -193,54 +193,6 @@ $DefaultStreamInspectionForfeitAction = 'DENY';
 // /   Valid options are TRUE or FALSE.
 // /   Default is TRUE.
 $AllowSCADIncludeResolution = TRUE;
-// /  --SCAD Conversion Timeout--
-// /   Set the maximum number of seconds an OpenSCAD render is permitted to run.
-// /   OpenSCAD has no execution limit of its own & renders until it finishes or is killed.
-// /   A crafted model can pin a CPU core indefinitely through recursion or an extreme $fn value.
-// /   This value bounds an attackers cost, not just a users patience.
-// /   A stranger can upload a three line file that consumes a PHP worker for this entire duration.
-// /   Raising it multiplies the cost of the cheapest denial of service available against this server.
-// /   Renders are niced to the lowest priority so a runaway model yields to everything else.
-// /   A large real world assembly of roughly thirty sources renders well within the default.
-// /   This setting must be lower than the PHP execution timer set in php.ini.
-// /   Valid options are integers greater than 0.
-// /   Default is 180.
-$SCADConversionTimeout = 180;
-// /  --LaTeX Conversion Timeout--
-// /   Set the maximum number of seconds XeLaTeX is permitted to typeset a LaTeX document in one pass.
-// /   TeX is a programming language, & a document can loop for ever, so this value bounds what one upload can cost.
-// /   A document that needs a second pass for its contents or its cross references is given this long again for it.
-// /   A document is typeset with no shell & cannot open a file outside the folder it is typeset in, whatever this is set to.
-// /   This setting must be lower than the PHP execution timer set in php.ini.
-// /   Valid options are integers greater than 0.
-// /   Default is 120.
-$LaTeXConversionTimeout = 120;
-// /  --Markup Conversion Timeout--
-// /   Set the maximum number of seconds Pandoc is permitted to convert a markup document.
-// /   The Pandoc manual says a reader can take pathologically long over some documents, & advises a time limit for a document a stranger wrote.
-// /   A PDF is typeset by XeLaTeX within this same time.
-// /   This setting must be lower than the PHP execution timer set in php.ini.
-// /   Valid options are integers greater than 0.
-// /   Default is 120.
-$MarkupConversionTimeout = 120;
-// /  --Graph Conversion Timeout--
-// /   Set the maximum number of seconds Graphviz is permitted to draw a graph.
-// /   A layout engine can take a very long time over a large graph, so this value bounds what one upload can cost.
-// /   A graph is drawn without reading any file but itself, whatever this is set to, so an image or a shape file it names is left out.
-// /   This setting must be lower than the PHP execution timer set in php.ini.
-// /   Valid options are integers greater than 0.
-// /   Default is 120.
-$GraphConversionTimeout = 120;
-// /  --Use PyMeshLab Python Bindings--
-// /   MeshLab replaced its legacy server application with a Python library package.
-// /   Enabling this toggle forces the core to pass geometry repairs to a local Python script.
-// /   This bypasses the need for an active X11 virtual frame display buffer on your host.
-// /   When enabled, it completely bypasses the legacy binary year-month version validation check.
-// /   When disabled, standard Meshlab is used instead.
-// /   Requires 'python3' and the 'pymeshlab' package to be manually installed via pip on the server.
-// /   True runs the modern Python script route, False defaults to the standard meshlabserver binary.
-// /   Default is TRUE.
-$UsePyMeshLab = TRUE;
 // /  --URL Downloads Per Session--
 // /   How many files one visitor may fetch before this server stops accepting more.
 // /   Without this, one visitor can queue as many fetches as they can type, & each one
@@ -554,11 +506,15 @@ $UserImageInputArray = array('jpeg', 'jpg', 'png', 'bmp', 'gif', 'webp', 'dds', 
 $UserImageOutputArray = array('jpeg', 'jpg', 'png', 'bmp', 'gif', 'webp', 'dds', 'avif', 'heic', 'heif', 'ico', 'tiff', 'tif', 'jp2', 'jpe', 'dib', 'j2k', 'jxl', 'tga', 'pcx', 'pnm', 'pbm', 'pgm', 'ppm', 'xpm', 'hdr', 'exr', 'cin', 'pdf', 'eps');
 // /  --Supported Audio Input Formats--.
 // /   A video is read for its sound, from v4.2.8, so mp4, mkv, avi, mov, webm & the other video containers here become audio from the Audio menu.
-$UserMediaInputArray = array('sox', 'spdif', 'spx', 'tta', 'u16be', 'u16le', 'u24be', 'u24le', 'u32be', 'u32le', 'u8', 'voc', 'wav', 'wv', 'wsaud', 'mulaw', 'mxf', 'mxf_d10', 'mxf_opatom', 'oga', 'ogg', 'opus', 'oss', 'psp', 'rawvideo', 's16be', 's16le', 's24be', 's24le', 's32be', 's32le', 's8', 'sbc', 'ilbc', 'ircam', 'latm', 'lrc', 'mp2', 'mp3', 'mlp', 'flac', 'g722', 'g723_1', 'g726', 'g726le', 'gsm', 'caf', 'daud', 'dts', 'eac3', 'f32be', 'f32le', 'f64be', 'f64le', 'ac3', 'ac4', 'adts', 'aiff', 'alaw', 'amr', 'aptx', 'aptx_hd', 'argo_asf', 'argo_cvg', 'ast', 'au', 'a64', 'aa', 'aac', 'aax', 'acm', 'act', 'adp', 'adx', 'aea', 'afc', 'aix', 'alp', 'amrnb', 'amrwb', 'apac', 'apc', 'ape', 'apm', 'binka', 'bit', 'boa', 'bonk', 'brstm', 'dfpwm', 'dsf', 'dss', 'epaf', 'fsb', 'fwse', 'g729', 'hca', 'idf', 'kux', 'kvag', 'laf', 'lavfi', 'loas', 'luodat', 'lvf', 'lxf', 'mca', 'mcc', 'megsts', 'mlv', 'mmf', 'mods', 'moflex', 'mpc8', 'msf', 'msnwctcp', 'mtaf', 'musx', 'nc', 'nistsphere', 'nsp', 'paf', 'pam_pipe', 'pbm_pipe', 'pfm_pipe', 'pp_bnk', 'psxstr', 'pva', 'pvf', 'qcp', 'rka', 'rl2', 'rpl', 'rso', 's337m', 'sap', 'sbg', 'scd', 'sdns', 'sdp', 'sds', 'sdx', 'siff', 'simbiosis_imx', 'sln', 'smk', 'smush', 'sol', 'svag', 'svs', 'tak', 'thp', 'tierexseq', 'tty', 'ty', 'usm', 'vag', 'vidc', 'vpk', 'vqf', 'w64', 'wady', 'wavarc', 'wsd', 'wsvqa', 'wve', 'xa', 'xbin', 'xbm_pipe', 'xmd', 'xpm_pipe', 'xwma', 'yop', 'wma', 'm4a', 'mp4', 'm4v', 'mkv', 'webm', 'avi', 'mov', 'wmv', 'asf', 'flv', 'mpg', 'mpeg', 'ogv', '3gp', 'vob', 'rm', 'aif', 'mka', 'ra');
+// /   It names only formats an upload can be read as, from v5.1.7. A stream, a hash or a display FFMPEG writes & never reads, a device,
+// /   a demuxer ffmpegDemuxers.php refuses & a name FFMPEG does not know were taken out. Documentation/DEVELOPMENT_NOTES.txt names each.
+$UserMediaInputArray = array('sox', 'spdif', 'spx', 'tta', 'u16be', 'u16le', 'u24be', 'u24le', 'u32be', 'u32le', 'u8', 'voc', 'wav', 'wv', 'wsaud', 'mulaw', 'mxf', 'mxf_d10', 'mxf_opatom', 'oga', 'ogg', 'opus', 'psp', 'rawvideo', 's16be', 's16le', 's24be', 's24le', 's32be', 's32le', 's8', 'sbc', 'ilbc', 'ircam', 'latm', 'lrc', 'mp2', 'mp3', 'mlp', 'flac', 'g722', 'g723_1', 'g726', 'g726le', 'gsm', 'caf', 'daud', 'dts', 'eac3', 'f32be', 'f32le', 'f64be', 'f64le', 'ac3', 'ac4', 'adts', 'aiff', 'alaw', 'amr', 'aptx', 'aptx_hd', 'argo_asf', 'argo_cvg', 'ast', 'au', 'aa', 'aac', 'aax', 'acm', 'act', 'adp', 'adx', 'aea', 'afc', 'aix', 'alp', 'amrnb', 'amrwb', 'apac', 'apc', 'ape', 'apm', 'binka', 'bit', 'boa', 'bonk', 'brstm', 'dfpwm', 'dsf', 'dss', 'epaf', 'fsb', 'fwse', 'g729', 'hca', 'idf', 'kux', 'kvag', 'laf', 'loas', 'luodat', 'lvf', 'lxf', 'mca', 'mcc', 'mlv', 'mmf', 'mods', 'moflex', 'mpc8', 'msf', 'msnwctcp', 'mtaf', 'musx', 'nc', 'nistsphere', 'nsp', 'paf', 'pam_pipe', 'pbm_pipe', 'pfm_pipe', 'pp_bnk', 'psxstr', 'pva', 'pvf', 'qcp', 'rka', 'rl2', 'rpl', 'rso', 's337m', 'sbg', 'scd', 'sdns', 'sds', 'sdx', 'siff', 'simbiosis_imx', 'sln', 'smk', 'smush', 'sol', 'svag', 'svs', 'tak', 'thp', 'tty', 'ty', 'usm', 'vag', 'vidc', 'vpk', 'vqf', 'w64', 'wady', 'wavarc', 'wsd', 'wsvqa', 'wve', 'xa', 'xbin', 'xbm_pipe', 'xmd', 'xpm_pipe', 'xwma', 'yop', 'wma', 'm4a', 'mp4', 'm4v', 'mkv', 'webm', 'avi', 'mov', 'wmv', 'asf', 'flv', 'mpg', 'mpeg', 'ogv', '3gp', 'vob', 'rm', 'aif', 'mka', 'ra');
 // /  --Supported Audio Output Formats--.
 $UserMediaOutputArray = array('mp3', 'aac', 'ogg', 'wma', 'mp2', 'flac', 'm4a', 'wav', 'oga', 'opus', 'aiff', 'au', 'ac3', 'mka');
 // /  --Supported Video Input Formats--.
-$UserVideoInputArray = array('smoothstreaming', 'svcd', 'swf', 'truehd', 'vc1', 'vc1test', 'vcd', 'vob', 'vvc', 'webm', 'yuv4mpegpipe', 'mpjpeg', 'mxf', 'mxf_d10', 'mxf_opatom', 'nut', 'obu', 'ogv', 'psp', 'rawvideo', 'rm', 'roq', 'rtp_mpegts', 'smjpeg', 'hevc', 'hls', 'image2', 'image2pipe', 'ipod', 'ismv', 'm4v', 'matroska', 'mjpeg', 'mkvtimestamp_v2', 'mov', 'mp4', 'mpeg', 'mpeg1video', 'mpeg2video', 'mpegts', 'mpegtsraw', 'mpegvideo', 'fbdev', 'film_cpk', 'filmstrip', 'gxf', 'h261', 'h263', 'h264', 'hds', 'avs2', 'avs3', 'cavsvideo', 'cavs', 'dirac', 'dnxhd', 'dv', 'dvd', 'evc', '3g2', '3gp', 'apng', 'argo_asf', 'argo_cvg', 'asf', 'asf_stream', 'avi', 'avif', 'avm2', '3dostr', '4xm', 'adf', 'ads', 'alias_pix', 'anm', 'argo_brp', 'asf_o', 'av1', 'avs', 'bethsoftvid', 'bfi', 'bink', 'bmv', 'brender_pix', 'brender', 'cdg', 'cdxl', 'cine', 'concat', 'cri', 'dcstr', 'derf', 'dfa', 'dhav', 'dsicin', 'dtshd', 'dxa', 'ea', 'exr', 'fits', 'flic', 'frm', 'gdv', 'genh', 'gif', 'idcin', 'iff', 'ifv', 'ingenient', 'ipmovie', 'iss', 'iv8', 'ivf', 'ivr', 'j2k', 'jp2', 'jv', 'live_flv', 'lmlm4', 'mtv', 'mv', 'mvi', 'mxg', 'nsv', 'nuv', 'osq', 'pcx_pipe', 'pdv', 'pgm_pipe', 'pgmuv_pipe', 'pgx_pipe', 'phm_pipe', 'protocol_pipe', 'pictor_pipe', 'png_pipe', 'ppm_pipe', 'psd_pipe', 'qdraw_pipe', 'qoi_pipe', 'r3d', 'redspark', 'rroq', 'rsd', 'rtsp', 'sdr2', 'ser', 'sga', 'sgi_pipe', 'shn', 'sunrast_pipe', 'svg_pipe', 'tiff_pipe', 'tmv', 'v210', 'v210x', 'vbn_pipe', 'video4linux2', 'v4l2', 'vividas', 'vivo', 'vmd', 'wc3movie', 'webm_dash_manifest', 'webp_pipe', 'wtv', 'xmv', 'xvag', 'xwd_pipe', 'mkv', 'wmv', 'flv', 'mpg');
+// /   It names only formats an upload can be read as, from v5.1.7. A stream, a hash or a display FFMPEG writes & never reads, a device,
+// /   a demuxer ffmpegDemuxers.php refuses & a name FFMPEG does not know were taken out. Documentation/DEVELOPMENT_NOTES.txt names each.
+$UserVideoInputArray = array('svcd', 'swf', 'truehd', 'vc1', 'vc1test', 'vcd', 'vob', 'vvc', 'webm', 'yuv4mpegpipe', 'mpjpeg', 'mxf', 'mxf_d10', 'mxf_opatom', 'nut', 'obu', 'ogv', 'psp', 'rawvideo', 'rm', 'roq', 'smjpeg', 'hevc', 'image2', 'image2pipe', 'ipod', 'ismv', 'm4v', 'matroska', 'mjpeg', 'mov', 'mp4', 'mpeg', 'mpeg1video', 'mpeg2video', 'mpegts', 'mpegtsraw', 'mpegvideo', 'film_cpk', 'filmstrip', 'gxf', 'h261', 'h263', 'h264', 'avs2', 'avs3', 'cavsvideo', 'cavs', 'dirac', 'dnxhd', 'dv', 'dvd', 'evc', '3g2', '3gp', 'apng', 'argo_asf', 'argo_cvg', 'asf', 'asf_stream', 'avi', 'avif', 'avm2', '3dostr', '4xm', 'adf', 'ads', 'alias_pix', 'anm', 'argo_brp', 'asf_o', 'av1', 'avs', 'bethsoftvid', 'bfi', 'bink', 'bmv', 'brender_pix', 'cdg', 'cdxl', 'cine', 'cri', 'dcstr', 'derf', 'dfa', 'dhav', 'dsicin', 'dtshd', 'dxa', 'ea', 'exr', 'fits', 'flic', 'frm', 'gdv', 'genh', 'gif', 'idcin', 'iff', 'ifv', 'ingenient', 'ipmovie', 'iss', 'iv8', 'ivf', 'ivr', 'j2k', 'jp2', 'jv', 'live_flv', 'lmlm4', 'mtv', 'mv', 'mvi', 'mxg', 'nsv', 'nuv', 'osq', 'pcx_pipe', 'pdv', 'pgm_pipe', 'pgx_pipe', 'phm_pipe', 'pictor_pipe', 'png_pipe', 'ppm_pipe', 'psd_pipe', 'qdraw_pipe', 'qoi_pipe', 'r3d', 'redspark', 'rsd', 'sdr2', 'ser', 'sga', 'sgi_pipe', 'shn', 'sunrast_pipe', 'svg_pipe', 'tiff_pipe', 'tmv', 'v210', 'v210x', 'vbn_pipe', 'vividas', 'vivo', 'vmd', 'wc3movie', 'webm_dash_manifest', 'webp_pipe', 'wtv', 'xmv', 'xvag', 'xwd_pipe', 'mkv', 'wmv', 'flv', 'mpg');
 // /  --Supported Video Output Formats--.
 // /   ogv is written as Theora & Vorbis, webm as VP9 & Opus, from v4.3.0, & every other format here as H.264.
 // /   VP9 is encoded in real time, so a webm takes about as long as an mp4, & a Raspberry Pi can write one.
@@ -588,21 +544,25 @@ $UserSVGOutputArray = array('png', 'pdf', 'ps', 'eps', 'emf', 'wmf', 'svg', 'svg
 // /   video & vector converters each split in two. The two below carry those directions.
 // /   All three are required. A config missing any of them is refused at startup & no
 // /   command adds a missing setting, so take the shipped file or add them by hand.
-// /   This one remains because other code reads the combined list.
-$UserModelArray = array('stl', 'ply', 'off', '3ds', 'fbx', 'dae', 'gltf', 'glb', 'obj', '3mf', 'x3d', 'dxf', 'x', 'ctm');
+// /   This one remains because other code reads the combined list. It is the input list, from v5.1.7.
+$UserModelArray = array('stl', 'ply', 'off', 'fbx', 'gltf', 'glb', 'obj', 'x3d', 'wrl', '3ds', 'dxf');
 // /  --Supported Model Input Formats--
 // /   What a user may upload for a model conversion.
-// /   Every entry must be a format the Model pipeline declares as an input, or the upload is
+// /   Every entry must be a format a Model pipeline declares as an input, or the upload is
 // /   offered & then refused by a pipeline that never claimed it.
-$UserModelInputArray = array('stl', 'ply', 'off', '3ds', 'fbx', 'dae', 'gltf', 'glb', 'obj', '3mf', 'x3d', 'dxf', 'x', 'ctm');
+// /   From v5.1.7 the Model pipeline reads obj, fbx, gltf & glb with Assimp, & stl, ply & off with trimesh,
+// /   & the ModelBlender pipeline reads x3d, wrl, 3ds & dxf as well, with Blender. Nothing reads dae, 3mf,
+// /   x or ctm from v5.1.7, & an older config.php keeps them here & in --Supported Model Formats--. They should go.
+$UserModelInputArray = array('stl', 'ply', 'off', 'fbx', 'gltf', 'glb', 'obj', 'x3d', 'wrl', '3ds', 'dxf');
 // /  --Supported Model Output Formats--
 // /   What a user may ask for. This list is longer than the input list & that is the whole
 // /   reason the two are separate.
-// /   wrl is written by MeshLab & read by it poorly, so it is an output & never an input.
-// /   u3d is deliberately absent. MeshLab writes it only through a separate converter this
-// /   bundle does not carry, & a format that works most of the time is worse than one that
-// /   was never offered.
-$UserModelOutputArray = array('stl', 'ply', 'off', '3ds', 'fbx', 'dae', 'gltf', 'glb', 'obj', '3mf', 'x3d', 'dxf', 'x', 'ctm', 'wrl', 'assbin', 'json');
+// /   From v5.1.7 the Model pipeline writes obj, stl, ply, dae, fbx, gltf, glb, x3d, off, 3ds, assbin, json, 3mf & x,
+// /   & the ModelBlender pipeline writes blend & dxf as well. wrl & ctm, which MeshLab wrote, are written by nothing
+// /   from v5.1.7, & an older config.php keeps them here.
+// /   u3d is deliberately absent. MeshLab wrote it only through a separate converter, & a format that works
+// /   most of the time is worse than one that was never offered.
+$UserModelOutputArray = array('stl', 'ply', 'off', '3ds', 'fbx', 'dae', 'gltf', 'glb', 'obj', '3mf', 'x3d', 'x', 'assbin', 'json', 'blend', 'dxf');
 // /  --Supported SCAD Input Formats--
 // /   What a user may upload. Every entry is a format the Scad pipeline declares
 // /   as an input, so nothing here is offered & then refused.
@@ -614,7 +574,9 @@ $UserSCADInputArray = array('scad');
 // /   PNG is deliberately absent because a useful render would require camera & image size arguments.
 $UserSCADOutputArray = array('stl', 'off', 'amf', '3mf', 'csg');
 // /  --Supported Subtitle Input Formats--.
-$UserSubtitleInputArray = array('sub', 'sbv', 'srt', 'stream_segment', 'ssegment', 'streamhash', 'sup', 'subtitles', 'ttml', 'uncodedframecrc', 'webvtt', 'wtv', 'oma', 'rso', 'rtp', 'rtsp', 'scc', 'sdl', 'sdl2', 'segment', 'sap', 'jacosub', 'kvag', 'microdvd', 'ffmetadata', 'fifo', 'fifo_test', 'fits', 'framecrc', 'framehash', 'framemd5', 'dash', 'crc', 'dvbsub', 'dvbtxt', 'gsm', 'ass', 'vobsub', 'mpl2', 'mpsub', 'pjs', 'realtext', 'sami', 'stl', 'subviewer', 'subviewer1', 'tedcaptions', 'txd', 'vtt', 'ssa', 'dvb', 'vplayer', 'smi');
+// /   It names only formats an upload can be read as, from v5.1.7. A stream, a hash or a display FFMPEG writes & never reads, a device,
+// /   a demuxer ffmpegDemuxers.php refuses & a name FFMPEG does not know were taken out. Documentation/DEVELOPMENT_NOTES.txt names each.
+$UserSubtitleInputArray = array('sub', 'sbv', 'srt', 'sup', 'webvtt', 'wtv', 'oma', 'rso', 'scc', 'jacosub', 'kvag', 'microdvd', 'ffmetadata', 'fits', 'dvbsub', 'dvbtxt', 'gsm', 'ass', 'vobsub', 'mpl2', 'mpsub', 'pjs', 'realtext', 'sami', 'stl', 'subviewer', 'subviewer1', 'tedcaptions', 'txd', 'vtt', 'ssa', 'dvb', 'vplayer', 'smi');
 // /  --Supported Subtitle Output Formats--.
 // /   ttml is written, from v4.2.8. FFMPEG reads MicroDVD, JACOsub & MPL2 & writes none of them.
 $UserSubtitleOutputArray = array('vtt', 'ssa', 'ass', 'srt', 'ttml');

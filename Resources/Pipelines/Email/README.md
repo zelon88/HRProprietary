@@ -2,13 +2,13 @@
 
 The Email pipeline converts files. It accepts 1 input format(s) & produces 2 output format(s).
 
-This file is written by `Documentation/Build/hrconvert2-approvals.py --readme`.
+This file is written by `Documentation/Build/engine-approvals.py --readme`.
 It is rewritten from the pipeline's own declarations & from the dependency manifest,
 so it cannot drift from either. Do not edit it by hand.
 
 ## What it declares
 
-- **Version** v4.3.4
+- **Version** v5.1.7
 - **Kind** conversion
 - **Family** Email
 - **Entry point** convertEmails
@@ -25,7 +25,6 @@ so it cannot drift from either. Do not edit it by hand.
 ## Dependencies
 
 - **Bubblewrap** (required, 0.4 or newer, LGPL-2.0). Isolates every conversion from the host & the network.
-- **Coreutils** (required, GPL-3.0). Removes & copies files, sets their owner & mode, bounds how long & how hard a command runs, & names the machine.
 - **Perl** (optional, GPL-1.0-or-later). Answers for the version of msgconvert, & runs it.
 - **msgconvert** (optional, 0.921 or newer, GPL-1.0-or-later). Converts Outlook messages to EML & mbox.
 

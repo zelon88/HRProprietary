@@ -65,7 +65,7 @@ Nothing about a vulnerability is made public before it is patched.
 > [!NOTE]
 > **The sandbox is the security boundary.** Every dependency that parses a file a stranger supplied is assumed to be exploitable, so the Engine runs it inside bubblewrap with no network. Sanitizers, filters and lint checks are convenience layers and are never relied on as a boundary.
 
-The Engine sets no cookie, keeps no database and makes no third party connection. A signed in page holds a short lived key in its memory, never in a cookie.
+The Engine sets no cookie, keeps no database and makes no third party connection unless you ask for one. A signed in page holds a short lived key in its memory, never in a cookie.
 
 A way past a convenience layer is still a vulnerability, and is still credited, even when the sandbox contains it.
 

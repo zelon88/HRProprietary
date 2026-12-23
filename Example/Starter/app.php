@@ -63,17 +63,17 @@ function verifyInstallation() {
   // / Each Engine core, & this application's half of the dependency manifest, is an exact match.
   // / A component built for another release may not be called safely, so it is judged before it is loaded.
   // / php app.php --build --pins --write writes each of these from the file it names, so none is moved by hand.
-  $RequiredSetupCoreVersion = 'v5.1.2';
+  $RequiredSetupCoreVersion = 'v5.1.7';
   $RequiredSetupCoreVersion = ltrim($RequiredSetupCoreVersion, 'vV');
-  $RequiredDependencyCoreVersion = 'v5.1.0';
+  $RequiredDependencyCoreVersion = 'v5.1.7';
   $RequiredDependencyCoreVersion = ltrim($RequiredDependencyCoreVersion, 'vV');
   $RequiredDependsVersion = 'v4.3.4';
   $RequiredDependsVersion = ltrim($RequiredDependsVersion, 'vV');
   $RequiredPipelineCoreVersion = 'v5.1.0';
   $RequiredPipelineCoreVersion = ltrim($RequiredPipelineCoreVersion, 'vV');
-  $RequiredWorkflowCoreVersion = 'v4.3.1';
+  $RequiredWorkflowCoreVersion = 'v5.1.7';
   $RequiredWorkflowCoreVersion = ltrim($RequiredWorkflowCoreVersion, 'vV');
-  $RequiredAuthenticationCoreVersion = 'v5.1.5';
+  $RequiredAuthenticationCoreVersion = 'v5.1.7';
   $RequiredAuthenticationCoreVersion = ltrim($RequiredAuthenticationCoreVersion, 'vV');
   $RequiredEmailCoreVersion = 'v5.0.0';
   $RequiredEmailCoreVersion = ltrim($RequiredEmailCoreVersion, 'vV');
@@ -82,7 +82,7 @@ function verifyInstallation() {
   // / The Engine is an exact match as well. It is bundled with this application rather than installed
   // / beside it, so the pin & the file it points at are replaced together. The build runs inside the
   // / Engine & cannot write this pin, so it is moved by hand, with the version engine.php declares.
-  $RequiredEngineVersion = 'v5.1.6';
+  $RequiredEngineVersion = 'v5.1.7';
   $RequiredEngineVersion = ltrim($RequiredEngineVersion, 'vV');
   // / The bootstrap script & the install secret, each an exact match. The secret's is the format
   // / of a file the kernel writes, so no shipped file declares it & it is moved by hand.
@@ -224,7 +224,7 @@ function applicationArgumentHandler($cliCommand, $appTarget, $appSecondTarget) {
 // / by hand, with the version each file declares.
 // / The name this application goes by until config.php names it. The kernel labels whatever it reports with it before config.php is read.
 $DefaultApplicationName = 'Starter';
-$RequiredKernelVersion = 'v5.1.0';
+$RequiredKernelVersion = 'v5.1.7';
 $KernelFile = dirname(__FILE__).DIRECTORY_SEPARATOR.'Resources'.DIRECTORY_SEPARATOR.'Kernel'.DIRECTORY_SEPARATOR.'kernel.php';
 $KernelVersionMatch = array();
 if (!is_readable($KernelFile)) {

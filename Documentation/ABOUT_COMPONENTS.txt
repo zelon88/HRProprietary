@@ -53,6 +53,9 @@ The Gate Core, from v5.1.0, is load bearing for the conversions whose pipelines 
 program for their input, & for nothing else. A pipeline is never handed an input it names a program for
 unjudged, so without it those are refused, & every other conversion still works. See ABOUT_THE_GATE.txt.
 
+The App Core, from v5.1.7, is load bearing for apps & for nothing else. Without it
+no app is offered, a frame that asks for an app's file is answered 503, & every other page still works. See ABOUT_APPS.txt.
+
 Each Core lives in Resources/Engine/Cores, because a Core is part of the Engine. Configuration
 files do not. config.php & versionInfo.php stay in Resources, & depends.php lives in
 Resources/Contract with everything else the application tells the Engine, because a
@@ -99,6 +102,7 @@ the core does not have on its own.
   Storage Core      The libraries signed in users keep files in, from v5.0.0.
   Gate Core         What a file holds, judged before the pipeline that will read it opens it, from v5.1.0.
   Encryption Core   Keeping what a library at the install level holds encrypted, from v5.1.0.
+  App Core          Serving the apps an application accepts, each in a sandbox, from v5.1.7.
   Core Manager      Resource awareness & the manager processes.
 
 FOUR PROPERTIES SEPARATE A CORE FROM ANYTHING ELSE IN THIS APPLICATION.
@@ -239,7 +243,8 @@ did by loading Setup Core before every --setup option.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --About Version Pins--
 
-SIXTEEN PINS. EVERY ONE OF THEM IS AN EXACT MATCH EXCEPT WHERE NOTED.
+EVERY PIN IS AN EXACT MATCH EXCEPT WHERE NOTED.
+An application pins only the cores it uses. This heading carried a count until v5.1.7, & the count was wrong.
 
   $RequiredConfigVersion           config.php                    MINIMUM. A newer config carrying
                                                                  every required setting is fine.
@@ -249,6 +254,10 @@ SIXTEEN PINS. EVERY ONE OF THEM IS AN EXACT MATCH EXCEPT WHERE NOTED.
   $RequiredDependencyCoreVersion   dependencyCore.php            EXACT.
   $RequiredPipelineCoreVersion     pipelineCore.php              EXACT.
   $RequiredGateCoreVersion         gateCore.php                  EXACT. From v5.1.0.
+  $RequiredAppCoreVersion          appCore.php                   EXACT. From v5.1.7.
+  $RequiredPageCoreVersion         pageCore.php                  EXACT. From v5.0.0.
+  $RequiredStorageCoreVersion      storageCore.php               EXACT. From v5.0.0.
+  $RequiredEncryptionCoreVersion   encryptionCore.php            EXACT. From v5.1.0.
   $RequiredWorkflowCoreVersion     workflowCore.php              EXACT.
   $RequiredAuthenticationCoreVersion authenticationCore.php      EXACT.
   $RequiredEmailCoreVersion        emailCore.php                 EXACT.
@@ -271,6 +280,8 @@ they are judged. An application that accepts none converts nothing, & from v4.3.
 failure. -v says NONE where the pipelines are listed.
 The Gate Core checks a pin for every gate program the application accepts, from v5.1.0, set in
 the same contract as $EngineAcceptedGates. ABOUT_THE_GATE.txt says how they are judged.
+The App Core checks a pin for every app the application accepts, from v5.1.7, set in the same
+contract as $EngineAcceptedApps, against the Version its manifest names. ABOUT_APPS.txt says how.
 
 THE BUILD WRITES EVERY PIN BUT THREE. THOSE ARE EDITED BY HAND.
 php convertCore.php --build --pins reads each pin's version from the component it names &
@@ -309,7 +320,7 @@ the setting while the one it depends on is off, & a Conflict names what follows 
 & contradicts it instead, as --Require Resource Awareness-- does. --config prints both. The Engine
 joins its model to the one named in $EngineConfigModelProvider in Resources/Contract/app-engine-config.php,
 & finds both templates through configurationTemplatePaths() in the kernel.
-Check thirteen of hrconvert2-check.py fails when a template & its model disagree or a name is in both halves.
+Check thirteen of engine-check.py fails when a template & its model disagree or a name is in both halves.
 A setting whose model carries NamedWhenChanged, from v4.2.0, is named as having no effect only once it differs from its
 default, so a feature with many settings that most installations leave off, as accounts are, names only what was changed.
 The settings of automatic updates carry it from v4.2.3, when updates became off by default.

@@ -1,18 +1,18 @@
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 COPYRIGHT INFORMATION ...
-HRConvert2, Copyright on 10/30/2026 by Justin Grimes, www.github.com/zelon88
+HRProprietary Engine, Copyright on 10/30/2026 by Justin Grimes, www.github.com/zelon88
 
 LICENSE INFORMATION ...
 This project is protected by the GNU GPLv3 Open-Source license.
 https://www.gnu.org/licenses/gpl-3.0.html
 
 APPLICATION INFORMATION ...
-This application is designed to provide a web-interface for converting file formats on a server for users of any web browser without authentication.
+The HRProprietary Engine provides a coherent application environment. It is bundled with an application rather than installed beside one.
 
 FILE INFORMATION ...
-v5.1.0.
+v5.1.7.
 This plain text file is the dependency approval record for the 3D Model pipeline.
-It is written by Documentation/Build/hrconvert2-approvals.py. Every factual field is read from the dependency manifest & is rewritten by that tool. Every audit answer & every note is written by a person & is kept across a refresh.
+It is written by Documentation/Build/engine-approvals.py. Every factual field is read from the dependency manifest & is rewritten by that tool. Every audit answer & every note is written by a person & is kept across a refresh.
 The procedure these questions come from is in Documentation/ABOUT_DEPENDENCIES.txt.
 
 HARDWARE REQUIREMENTS ...
@@ -52,7 +52,7 @@ subsystem it declares. A pipeline is detachable, so this record travels with it.
     Programs                                      -
     Install type                                  apt
     Package                                       assimp-utils
-    Minimum version                               5.0
+    Minimum version                               6.0.6
     Required                                      NO
     Subsystem                                     3D Models
     License                                       BSD-3-Clause
@@ -93,17 +93,18 @@ subsystem it declares. A pipeline is detachable, so this record travels with it.
 
   Approval record
     Status                                        ADOPTED
-    Approved on                                   12/10/2026
+    Approved on                                   12/22/2026
     Expires on                                    01/01/2028
-    Audited by                                    Claude Opus 5.5 for Justin Grimes (@zelon88)
+    Audited by                                    Claude Opus 5.6 for Justin Grimes (@zelon88)
     Audit outcome                                 PASSED WITH CONDITIONS
-    Notes or Conditions                           Approved as the Engine builds its sandboxes at v5.1.1. The folder an upload is in is bound last, & nothing
-                                                  is mounted beneath /in, /out or /work. That order keeps CVE-2026-87766 out of reach while the distributions'
-                                                  packages carry it, so a change to it, or a profile that mounts beneath those folders, needs a fresh audit
-                                                  first. Holds at 0.8 or later, where every sandbox carries --disable-userns. On 0.4 to 0.7, which the
-                                                  manifest's floor still admits & Ubuntu 22.04 carries, a sandbox cannot stop a tool making user namespaces.
-                                                  Never installed or run setuid. A fresh audit is due when a distribution ships the fix for CVE-2026-87766,
-                                                  when the manifest's floor moves, or when the Engine changes the flags every sandbox carries.
+    Notes or Conditions                           Approved as the Engine builds its sandboxes in canon v5.1.7 & HRConvert2 v4.4.9. The folder an upload is in
+                                                  is bound last, & nothing is mounted beneath /in, /out or /work. That order keeps CVE-2026-87766 out of reach
+                                                  where a distribution's package still carries it, as Ubuntu's do, so a change to it, or a profile that mounts
+                                                  beneath those folders, needs a fresh audit first. The sandbox's own root & /dev are read only. Holds at 0.8
+                                                  or later, where every sandbox carries --disable-userns. On 0.4 to 0.7, which the manifest's floor still
+                                                  admits & Ubuntu 22.04 carries, a sandbox cannot stop a tool making user namespaces. Never installed or run
+                                                  setuid. A fresh audit is due when Ubuntu ships its fix for CVE-2026-87766, when the manifest's floor moves,
+                                                  or when the Engine changes the flags every sandbox carries.
 
   Manifest facts, read from Resources/Engine/depends.php
     Binary                                        bwrap
@@ -122,32 +123,33 @@ subsystem it declares. A pipeline is detachable, so this record travels with it.
     1a Security design is amenable to ours        Yes. A small C program that builds a sandbox from unprivileged namespaces, then runs the tool in it & holds
                                                   no privilege of its own, because nothing here installs it setuid. It is the one boundary between a parser &
                                                   the host, so every other approval in these records leans on this one.
-    1b Recent CVEs, issues or exploits            One is open on every platform the products install from. CVE-2026-87766, GHSA-pxhw-h44j-8pfx: during setup,
-                                                  a file or folder bubblewrap creates beneath content it has already mounted can follow a symlink in that
-                                                  content onto the host. It is fixed in 0.12.0. On 12/09/2026 Debian 12 lists it ignored for 0.8.0-2+deb12u1,
-                                                  & Ubuntu withdrew its fix from 22.04, 24.04 & 26.04 in USN-8779-2 after the fix broke Flatpak. The Engine is
-                                                  not exposed as it builds sandboxes at v5.1.1: every mount point is made before the folder an upload is in is
-                                                  bound, which is always last, & nothing is mounted beneath that folder. CVE-2026-41163 & CVE-2020-5291 affect
-                                                  a setuid bubblewrap alone, which nothing here installs.
-    1c Development activity & breakage risk       Active. 0.11.1 was released in March 2026, 0.11.2 in April, 0.12.0 in August, 0.13.0 in September & 0.13.1
-                                                  in October. 0.11.2 deprecated setuid mode. Every flag the Engine passes has been there since 0.8. The risk
-                                                  is the distributions' own: Ubuntu's fix for CVE-2026-87766 broke Flatpak & was withdrawn, & a fix shipped
-                                                  again may resolve links differently. verifySandboxLauncher() proves a sandbox can be built before any tool
-                                                  runs in one, so a launcher that can no longer build one is reported by -v, & the settings decide whether a
-                                                  tool runs without it.
+    1b Recent CVEs, issues or exploits            CVE-2026-87766, GHSA-pxhw-h44j-8pfx: during setup, a file or folder bubblewrap creates beneath content it
+                                                  has already mounted can follow a symlink in that content onto the host. It is fixed in 0.12.0, which Debian
+                                                  12 took whole on 12/21/2026, as 0.12.0-1~deb12u1. Ubuntu still lists 22.04, 24.04 & 26.04 vulnerable, after
+                                                  USN-8779-2 withdrew its fix. The Engine is not exposed on either: every mount point is made before the
+                                                  folder an upload is in is bound, which is always last, & nothing is mounted beneath that folder.
+                                                  CVE-2026-41163 & CVE-2020-5291 affect a setuid bubblewrap alone, which nothing here installs.
+    1c Development activity & breakage risk       Active, with 0.13.1 of October 2026 the newest. 0.12.0 reworked how a sandbox is set up & dropped setuid
+                                                  mode, & Debian 12 went to it from 0.8.0 in one update, so a server or an image that takes its updates has it
+                                                  already. The Engine's flags built the same sandbox on 0.9.0, 0.12.0 & 0.13.1. verifySandboxLauncher() proves
+                                                  a sandbox can be built before any tool runs in one, so a launcher that can no longer build one is reported
+                                                  by -v, & the settings decide whether a tool runs without it.
     1d What it needs to function                  Unprivileged user namespaces, which a kernel may restrict. Ubuntu 23.10 & later grant one only to a program
                                                   under an AppArmor profile that allows it, so on such a host every sandbox runs the Engine's own copy of
-                                                  bwrap, under the profile attached to that copy. A container needs the options the Dockerfile names. It needs
-                                                  no network, no service & no state of its own.
+                                                  bwrap, under the profile attached to that copy. A container needs the options the Dockerfile names. Below
+                                                  0.7.0 it also needs util-linux's mount & unshare, which Prlimit's approval covers. No network, no service &
+                                                  no state of its own. It runs the tool it is handed & nothing else.
     1e Can it be sandboxed or isolated            It is the sandbox. limitCommand() holds it & everything beneath it to the resource ceiling of the tool it
                                                   runs. Where no sandbox can be built, a tool whose profile sets RequireSandbox is refused, & any other is
                                                   refused or run unprotected as --Require Sandbox-- decides, or --Require Sandbox On Docker-- in a container,
                                                   which runs it unprotected by default.
-    1f Security options & hardened configuration  Every sandbox carries --unshare-all, --die-with-parent & --new-session, the system's folders read only, an
-                                                  empty /tmp & /run, & the Engine's own passwd, group & machine-id where it can make them. --unshare-user &
+    1f Security options & hardened configuration  Every sandbox carries --unshare-all, --die-with-parent & --new-session, the system's folders read only, &
+                                                  the Engine's own passwd, group & machine-id where it can make them. Its own root & /dev are read only, so a
+                                                  tool writes in /tmp, /run, /dev/shm & the folder it was handed, & nowhere else. --unshare-user &
                                                   --disable-userns are added where the launcher builds them, which is 0.8 & later. The network is shared only
-                                                  with a call that asks for it, & then with no resolver. No seccomp filter is passed, though this record said
-                                                  one was until this audit.
+                                                  with a call that asks for it, & then with no resolver. Seen from inside each of the 26 profiles' sandboxes:
+                                                  no capability, no network, no way to make a user namespace from 0.9.0, & of the host's folders the system's
+                                                  alone, read only. No seccomp filter is passed.
     1g Could another dependency do this better    No. It is the sandbox Flatpak relies on, & it needs no service & no privilege. A seccomp filter passed to it
                                                   would narrow what a tool may ask of the kernel, & is worth a work order of its own.
     1h Origin & supply chain risk                 The containers project on GitHub, maintained by Simon McVittie & others, & installed from each
@@ -159,12 +161,14 @@ subsystem it declares. A pipeline is detachable, so this record travels with it.
                                                   container builds no sandbox unless it was started with the options the Dockerfile names. Below 0.8 a sandbox
                                                   cannot stop a tool making user namespaces.
     2a System package versus a source build       The system package, because each distribution's archive carries its fixes & the AppArmor profile attaches to
-                                                  a copy of it. A source build of 0.13.1 would close CVE-2026-87766 on every platform at the cost of owning
-                                                  every update after it, & is not needed while the Engine's mount order keeps that flaw out of reach.
+                                                  a copy of it: 0.9.0-1ubuntu0.3 on Ubuntu 24.04 & 0.12.0-1~deb12u1 on Debian 12. A source build is not needed
+                                                  while the Engine's mount order keeps CVE-2026-87766 out of reach.
     2b Build flags, libraries & features          The distributions' builds. Ubuntu 24.04 installs it without the setuid bit, & nothing here adds one.
-    2c Minimum version & version edge cases       The manifest says 0.4. --disable-userns needs 0.8, & CVE-2026-87766 is fixed in 0.12.0. Raising the floor to
-                                                  0.8 is proposed to the Owner, & would leave Ubuntu 22.04's 0.6.1 short of it.
-    2d Licensing implications of the build        LGPL-2.0 or later. It is run as a program & never linked, & the products do not redistribute it.
+    2c Minimum version & version edge cases       The manifest says 0.4. Below 0.7.0 the Engine builds its sandbox inside util-linux's mount & unshare, which
+                                                  was run on Ubuntu 22.04 with its own 0.6.1. --disable-userns needs 0.8, & CVE-2026-87766 is fixed in 0.12.0.
+                                                  Raising the floor to 0.8 is proposed to the Owner, & would leave Ubuntu 22.04's 0.6.1 short of it.
+    2d Licensing implications of the build        LGPL-2.0 or later, & from 0.12.0, which Debian 12 has, LGPL-2.1 or later. It is run as a program & never
+                                                  linked, & the products do not redistribute it.
     3a Distribution method                        The distribution's package, from the manifest's entry.
     3b Download source used                       Each distribution's own archive.
     3c How an installer obtains this version      The application's --setup --install-depends installs it, & on a host that restricts user namespaces copies
@@ -222,227 +226,91 @@ subsystem it declares. A pipeline is detachable, so this record travels with it.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
---MeshLab--
-
-  Approval record
-    Status                                        ADOPTED
-    Approved on                                   11/04/2026
-    Expires on                                    01/01/2027
-    Audited by                                    Justin Grimes (@zelon88)
-    Audit outcome                                 PASSED WITH CONDITIONS
-    Notes or Conditions                           Legacy CLI component. Prone to parsing failures with complex geometry data. Must always run encapsulated inside Bubblewrap.
-
-  Manifest facts, read from Resources/Contract/depends.php
-    Binary                                        meshlabserver
-    Programs                                      -
-    Install type                                  apt
-    Package                                       meshlab
-    Minimum version                               2020.09
-    Required                                      NO
-    Subsystem                                     3D Models
-    License                                       GPL-3.0
-    Depends on                                    Assimp
-    Source                                        https://www.meshlab.net
-    Purpose                                       Mesh processing. Only needed when PyMeshLab is disabled.
-
-  Audit answers. Every one is a judgement a person records here.
-    1a Security design is amenable to ours        No. MeshLab is primarily developed as an interactive, graphic-heavy desktop application rather than
-                                                  a hardened, server-side background processor. It lacks corporate security service level agreements (SLAs),
-                                                  has no explicit, centralized vendor vulnerability disclosure framework, and relies entirely on standard GitHub issues
-                                                  for security flaw reports. The underlying parsing logic processes highly untrusted, arbitrary 3D coordinate structures.
-    1b Recent CVEs, issues or exploits            High Risk. Multi-format 3D geometry parsers are historically prone to memory validation bugs.
-                                                  Vulnerabilities like CVE-2023-41221, CVE-2023-41222, and CVE-2023-38933 involve heap-based buffer overflows,
-                                                  out-of-bounds reads, and integer anomalies inside its asset-import wrappers (specifically handling U3D, OBJ, and PLY files).
-                                                  A malformed 3D model containing impossible polygon coordinates can crash the thread or yield arbitrary code execution.
-    1c Development activity & breakage risk       Active Desktop Development / Severe CLI Breakage Risk. While the core MeshLab project is actively maintained
-                                                  for desktop environments, the standalone `meshlabserver` CLI binary was officially deprecated and dropped by upstream
-                                                  in late 2020 (v2020.06+) in favor of PyMeshLab. Relying on `meshlabserver` introduces high breakage risk on newer host
-                                                  operating systems if the distribution drops the legacy package, or if internal automation commands expect deprecated switches.
-    1d What it needs to function                  Resource Intensive / Virtual Render Tree. Requires extensive CPU threading and memory allocations to process,
-                                                  clean, and repair multi-million polygon triangular meshes. Operates as a stateless execution loop requiring local
-                                                  file system read/write capabilities to map input assets. Links heavily against the Assimp asset library and system C++ libraries.
-    1e Can it be sandboxed or isolated            Highly Amenable. Mesh manipulation is a self-contained, purely mathematical geometry translation matrix.
-                                                  It requires zero network access, zero root administrative capabilities, and zero system IPC bindings.
-                                                  It functions seamlessly when completely isolated inside an ephemeral, zero-network Bubblewrap sandbox jail.
-    1f Security options & hardened configuration  None native to the utility. Hardening must be applied completely from the outside. The utility must be wrapped
-                                                  inside a strict Bubblewrap namespace configuration that drops all Linux capabilities, forces an empty tmpfs layout,
-                                                  and mounts only the direct, read-only conversion target directories.
-    1g Could another dependency do this better    Yes. Upstream explicitly recommends **PyMeshLab** (the Python-bound filter engine) as a direct replacement
-                                                  for the deprecated `meshlabserver` binary. If the platform configuration allows Python bindings, migrating
-                                                  to PyMeshLab is highly recommended to align with upstream maintenance tracks.
-    1h Origin & supply chain risk                 Low-Medium Risk. Maintained transparently by the Visual Computing Lab of ISTI-CNR.
-                                                  Source tracking and issue workflows are managed publicly on GitHub. Because this is an `apt` installation type,
-                                                  the primary supply chain vetting burden is delegated to your Linux distribution's package security team.
-    1i Dependency traps for existing installs     The Headless Display Initialization Trap. Because MeshLab is fundamentally built on top of the Qt desktop GUI
-                                                  framework, executing `meshlabserver` inside a minimalist, headless server or minimal container can trigger immediate
-                                                  initialization failures if the tool tries to hook into an absent X11 server windowing system, occasionally requiring
-                                                  a virtual frame buffer (`xvfb-run`) to pass stability verification checks.
-    2a System package versus a source build       System Package Acceptable ONLY to avoid the extreme complexity of compiling legacy desktop Qt frameworks
-                                                  and 3D rendering wrappers from scratch inside a thin server container. The system package handles
-                                                  underlying geometry library linkage configurations automatically.
-    2b Build flags, libraries & features          Default package compilation flags applied by apt are sufficient when fully encapsulated by Bubblewrap.
-    2c Minimum version & version edge cases       2020.09+ as defined by the manifest facts. Note that versions around this specific boundary sit directly
-                                                  on the deprecation edge of `meshlabserver`, making close verification of your distribution's explicit binary placement necessary.
-    2d Licensing implications of the build        GNU General Public License (GPL-3.0). Standard copyleft framework. Safe for internal conversion loops,
-                                                  but requires careful architectural separation if you bundle or redistribute the custom application stack commercially.
-    3a Distribution method                        Standard distribution native package manager repositories (apt).
-    3b Download source used                       Official distribution mirror networks.
-    3c How an installer obtains this version      Automated package fetch via the platform package tool (apt-get install -y meshlab).
-    3d Inspection of any bundled binary or code   Inspection Practical but Difficult. Extensive open-source C++ framework with massive mathematical abstractions
-                                                  and formatting filters that require specific 3D graphics rendering pipeline expertise to audit effectively.
-    3e Sanity check of the build system           Relies entirely on the distribution package builder's native architecture integration tests.
-    3f Build script provided                      No.
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
 --NumPy 3.14--
 
   Approval record
     Status                                        ADOPTED
-    Approved on                                   12/10/2026
+    Approved on                                   12/22/2026
     Expires on                                    01/01/2028
-    Audited by                                    Claude Opus 5.5 for Justin Grimes (@zelon88)
+    Audited by                                    Claude Opus 5.6 for Justin Grimes (@zelon88)
     Audit outcome                                 PASSED WITH CONDITIONS
-    Notes or Conditions                           Approved as the newest release PyPI serves for Python 3.14 when the application installs it, 2.5.4 on
-                                                  12/10/2026, imported by PyMeshLab inside the pymeshlab sandbox profile & by nothing else. It is fetched by
-                                                  name with no pinned hash, so its integrity rests on PyPI & TLS, & pinning it by hash, as PyMeshLab is, is
-                                                  proposed. A fresh audit is due if anything but PyMeshLab imports it.
+    Notes or Conditions                           Approved as NumPy 2.5.5 alone, on each architecture by the command the manifest gives it. On x86_64 & arm64
+                                                  it is the wheel PyPI serves for Python 3.14, by its address & pinned SHA-256:
+                                                  c48960d420e90cf305cb1fde0d4e6082cc90512cda87a9acf0b6e04e91cf4abe on x86_64 &
+                                                  cc6eb7502facce90349b4097a26821af224aaa0ab36e78304711cdb544352882 on arm64. On 32 bit arm, where PyPI has no
+                                                  wheel, pip builds it from PyPI's source, 5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf,
+                                                  with packaging 26.4, pyproject-metadata 0.12.1, meson-python 0.22.1 & Cython 3.3.2, each by its wheel's
+                                                  address & pinned SHA-256, the copy of meson the source carries, & the distribution's own ninja & compilers.
+                                                  Imported by trimesh inside the trimesh sandbox profile & by nothing else. trimesh hands it what an upload
+                                                  holds, so its own parsers read upload text. A fresh audit is due when a pin moves, when anything else is
+                                                  built with it, or if anything but trimesh imports it.
 
   Manifest facts, read from Resources/Contract/depends.php
     Binary                                        -
     Programs                                      -
     Install type                                  source
     Package                                       -
-    Minimum version                               -
+    Minimum version                               2.5.5
     Required                                      NO
     Subsystem                                     3D Models
     License                                       BSD-3-Clause
     Depends on                                    Python 3.14, pip 3.14
     Source                                        https://numpy.org
-    Purpose                                       Imported by PyMeshLab. On arm pip often has no wheel & compiles it, which takes a long time on a small board.
+    Purpose                                       Imported by trimesh. On 32 bit arm pip has no wheel & compiles it, which takes a long time on a small board.
 
   Audit answers. Every one is a judgement a person records here.
-    1a Security design is amenable to ours        Yes. A numerical library that reads nothing from an upload itself. PyMeshLab hands it arrays.
-    1b Recent CVEs, issues or exploits            None published against NumPy itself in 2026 that this audit found. The CVEs on record are from 2021 &
-                                                  earlier.
-    1c Development activity & breakage risk       Active: 2.5.0 in June 2026, then patch releases to 2.5.4 in October. 2.5 dropped Python 3.11.
-    1d What it needs to function                  Python 3.14 & pip. On arm, pip may build it from source, which takes a long time on a small board.
-    1e Can it be sandboxed or isolated            Yes. It runs only inside PyMeshLab's interpreter, under the pymeshlab profile. bisect.sh has not been run on
-                                                  it.
-    1f Security options & hardened configuration  None of its own. Its exposure is what PyMeshLab passes it.
-    1g Could another dependency do this better    No. PyMeshLab requires it.
-    1h Origin & supply chain risk                 PyPI, fetched by pip over TLS, by name & unpinned. pip checks no signature on its wheels.
-    1i Dependency traps for existing installs     Each install takes whatever PyPI serves that day, so two installs can differ. On arm, a source build runs
-                                                  NumPy's build code as root during setup.
-    2a System package versus a source build       PyPI's wheel. A source build gains nothing here.
-    2b Build flags, libraries & features          PyPI's wheel, or on arm a source build with pip's defaults.
-    2c Minimum version & version edge cases       The manifest names no floor. Whatever PyPI serves for Python 3.14, 2.5.4 on 12/10/2026.
-    2d Licensing implications of the build        BSD-3-Clause, compatible with GPLv3.
-    3a Distribution method                        pip, from PyPI, into the application's Python 3.14.
-    3b Download source used                       pypi.org.
-    3c How an installer obtains this version      python3.14 -m pip install --upgrade numpy, which --setup --install-depends runs.
-    3d Inspection of any bundled binary or code   Nothing is bundled.
-    3e Sanity check of the build system           NumPy's own release builds the wheels PyPI serves.
-    3f Build script provided                      No.
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
---PyMeshLab--
-
-  Approval record
-    Status                                        ADOPTED
-    Approved on                                   12/10/2026
-    Expires on                                    01/01/2027
-    Audited by                                    Claude Opus 5.5 for Justin Grimes (@zelon88)
-    Audit outcome                                 PASSED WITH CONDITIONS
-    Notes or Conditions                           Approved as HRConvert2's own build, installed from the release of its fork at github.com/zelon88/PyMeshLab,
-                                                  pinned by SHA-256, & run under the pymeshlab sandbox profile. Any other PyMeshLab is refused, & a tree whose
-                                                  manifest still declares a bundled one, as canon's copy does until it takes HRConvert2's Model work, runs
-                                                  outside this approval. Approved through 01/01/2027 only. It is not renewed past that date.
-
-  Manifest facts, read from Resources/Contract/depends.php
-    Binary                                        -
-    Programs                                      -
-    Install type                                  source
-    Package                                       -
-    Minimum version                               -
-    Required                                      NO
-    Subsystem                                     3D Models
-    License                                       GPL-3.0
-    Depends on                                    Assimp, Python 3.14, pip 3.14, NumPy 3.14
-    Source                                        Bundled at Resources/PyMeshLab
-    Purpose                                       Repairs & simplifies meshes. Replaces MeshLab. Ships with HRConvert2.
-
-  Audit answers. Every one is a judgement a person records here.
-    1a Security design is amenable to ours        Yes, as HRConvert2 builds it: MeshLab's readers & writers as a Python library, from HRConvert2's fork.
-    1b Recent CVEs, issues or exploits            MeshLab's readers have a history of published flaws. HRConvert2 runs its own build alone, & runs it under
-                                                  the pymeshlab profile.
-    1c Development activity & breakage risk       Upstream is active. The fork's release is pinned by hash, & moves only by a change to the manifest.
-    1d What it needs to function                  Python 3.14, NumPy, libGL & libOpenGL, the file it reads & a folder to write in. No network & no display.
-    1e Can it be sandboxed or isolated            Yes, & it is never run without one: the pymeshlab profile sets RequireSandbox & AddressSpaceLimit, & runs it
-                                                  as no root. bisect.sh has not been run on it.
-    1f Security options & hardened configuration  The hardening is the build's & the pipeline's, which judges every model before PyMeshLab opens it.
-    1g Could another dependency do this better    For stl, ply, off, 3ds & dae, nothing smaller reads as many, & Assimp's build reads the rest.
-    1h Origin & supply chain risk                 github.com/zelon88/PyMeshLab, HRConvert2's fork, installed as the wheel its release publishes for the
-                                                  machine & checked against the SHA-256 the manifest pins.
-    1i Dependency traps for existing installs     Any other PyMeshLab, PyPI's included, is refused, & so is meshlabserver. A host without the build converts
-                                                  only what Assimp reads & writes.
-    2a System package versus a source build       HRConvert2's own build, from its fork's release.
-    2b Build flags, libraries & features          Those of the fork's release.
-    2c Minimum version & version edge cases       The build HRCONVERT2_BUILD.txt names, as the manifest requires.
-    2d Licensing implications of the build        GPL-3.0.
-    3a Distribution method                        A wheel for each machine, from the fork's release, & never bundled.
-    3b Download source used                       The releases of github.com/zelon88/PyMeshLab.
-    3c How an installer obtains this version      The application's --setup --install-depends --subsystem="3D Models", with pip, --require-hashes.
-    3d Inspection of any bundled binary or code   Nothing is bundled. The wheel is checked against its pinned SHA-256 before it is installed.
-    3e Sanity check of the build system           The wheels are built from the fork, outside this repository, & each is checked here by its hash.
-    3f Build script provided                      No. The wheel is installed, not built.
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
---Python 3--
-
-  Approval record
-    Status                                        NOT YET AUDITED
-    Approved on                                   NOT YET AUDITED
-    Expires on                                    NOT YET AUDITED
-    Audited by                                    NOT YET AUDITED
-    Audit outcome                                 NOT YET AUDITED
-    Notes or Conditions                           NOT YET AUDITED
-
-  Manifest facts, read from Resources/Contract/depends.php
-    Binary                                        python3
-    Programs                                      -
-    Install type                                  system
-    Package                                       python3
-    Minimum version                               -
-    Required                                      NO
-    Subsystem                                     Metadata
-    License                                       PSF-2.0
-    Depends on                                    -
-    Source                                        https://www.python.org
-    Purpose                                       Starts MAT2, & is asked for an installed PyMeshLab before Python 3.14 is.
-
-  Audit answers. Every one is a judgement a person records here.
-    1a Security design is amenable to ours        NOT YET ANSWERED
-    1b Recent CVEs, issues or exploits            NOT YET ANSWERED
-    1c Development activity & breakage risk       NOT YET ANSWERED
-    1d What it needs to function                  NOT YET ANSWERED
-    1e Can it be sandboxed or isolated            NOT YET ANSWERED
-    1f Security options & hardened configuration  NOT YET ANSWERED
-    1g Could another dependency do this better    NOT YET ANSWERED
-    1h Origin & supply chain risk                 NOT YET ANSWERED
-    1i Dependency traps for existing installs     NOT YET ANSWERED
-    2a System package versus a source build       NOT YET ANSWERED
-    2b Build flags, libraries & features          NOT YET ANSWERED
-    2c Minimum version & version edge cases       NOT YET ANSWERED
-    2d Licensing implications of the build        NOT YET ANSWERED
-    3a Distribution method                        NOT YET ANSWERED
-    3b Download source used                       NOT YET ANSWERED
-    3c How an installer obtains this version      NOT YET ANSWERED
-    3d Inspection of any bundled binary or code   NOT YET ANSWERED
-    3e Sanity check of the build system           NOT YET ANSWERED
-    3f Build script provided                      NOT YET ANSWERED
+    1a Security design is amenable to ours        Yes, with care. trimesh hands it what an upload holds: the bytes of a binary stl, ply or glb, read as arrays
+                                                  of the types each format allows, & the numbers of an ascii stl, ply or off, which its fromstring & array
+                                                  conversions parse in C.
+    1b Recent CVEs, issues or exploits            None open. PyPI's own record lists no advisory against 2.5.5 on 12/22/2026, nor against the four 32 bit arm
+                                                  builds it with or the meson its source carries, & Debian's tracker lists none for ninja. OSV's entries for
+                                                  NumPy are from 2022 & earlier, each fixed in releases years older. OSS-Fuzz carries a project for it.
+    1c Development activity & breakage risk       Active: a patch release about every month, 2.5.5 on 11/15/2026 the newest, & 2.6.0 at its release candidate.
+                                                  The manifest refuses 2.6, so a release no audit has seen is never installed. On 32 bit arm NumPy's own
+                                                  checks build it & run its tests on Ubuntu 24.04, but its draft platform policy, NEP 57, names that platform
+                                                  nowhere, so a later release may stop building there.
+    1d What it needs to function                  Python 3.14, & on x86_64 & arm64 the OpenBLAS its wheel bundles. No network & no display when it runs. The
+                                                  build on 32 bit arm needs a C & a C++ compiler, which Python 3.14's own build installs, ninja, & a route to
+                                                  files.pythonhosted.org.
+    1e Can it be sandboxed or isolated            Yes. It runs only inside trimesh's interpreter, under the trimesh profile, with no network & its memory
+                                                  held. Its version command imports it outside the sandbox & reads nothing. On 32 bit arm its build runs as
+                                                  root during setup, outside any sandbox, which is why everything it is built from is pinned or is the
+                                                  distribution's. bisect.sh has not been run on it.
+    1f Security options & hardened configuration  None of its own. Its exposure is what trimesh's readers hand it.
+    1g Could another dependency do this better    No. trimesh requires it.
+    1h Origin & supply chain risk                 PyPI's file host, by address & pinned hash, with --isolated, so the host's pip configuration cannot choose
+                                                  another. PyPI holds a publish attestation for the two wheels & the source, from numpy/numpy-release's wheels
+                                                  workflow, & for packaging, pyproject-metadata & meson-python, each from its own project's. It holds none for
+                                                  Cython. ninja & the compilers come from the distribution's signed archive.
+    1i Dependency traps for existing installs     On 32 bit arm the build runs NumPy's build code & the four packages it is built with as root during setup,
+                                                  takes a long time on a small board, & leaves the four in this Python, where neither trimesh nor NumPy
+                                                  imports them. pip writes f2py & numpy-config into /usr/local/bin, & there cython, cythonize & cygdb too,
+                                                  none of which anything here runs. A host given another architecture's command installs nothing, because pip
+                                                  refuses the wheel.
+    2a System package versus a source build       PyPI's wheel. A source build gains nothing where there is one, & 32 bit arm has none.
+    2b Build flags, libraries & features          PyPI's wheel, with the OpenBLAS it bundles. On 32 bit arm NumPy's own defaults: a release build that finds
+                                                  no BLAS & uses the routines it carries, with its NEON code chosen as it starts. It would link a BLAS whose
+                                                  development files the host already has.
+    2c Minimum version & version edge cases       2.5.5, the pin. The manifest refuses anything older, & 2.6. trimesh needs 1.21 or later.
+    2d Licensing implications of the build        BSD-3-Clause, compatible with GPLv3. What 32 bit arm builds it with is Apache-2.0, BSD or MIT, & is no part
+                                                  of it.
+    3a Distribution method                        pip, from PyPI, by the file's address, into the application's Python 3.14, & never bundled.
+    3b Download source used                       files.pythonhosted.org, PyPI's file host, at the addresses the manifest pins, & on 32 bit arm the host's
+                                                  package archive for ninja.
+    3c How an installer obtains this version      The application's --setup --install-depends --subsystem="3D Models" runs the command the manifest gives the
+                                                  host's architecture: python3.14 -m pip install --isolated --require-hashes --no-deps --force-reinstall with
+                                                  the pinned address on x86_64 & arm64. On 32 bit arm it installs ninja-build, then the four pinned wheels,
+                                                  then the pinned source with --no-build-isolation, so pip builds it with nothing else.
+    3d Inspection of any bundled binary or code   Nothing is bundled. Both pinned wheels were read: 924 files each, 20 of them compiled & no .pth file, each
+                                                  matching its RECORD hash. So were the four wheels 32 bit arm builds it with: none compiled, no .pth file, &
+                                                  each file but their metadata the one in its own project's tag. The source is NumPy's v2.5.5 tag: 8,528 files
+                                                  the same, & two written at release, its version & its metadata.
+    3e Sanity check of the build system           NumPy's own release workflow builds the wheels PyPI serves. pip refuses a file whose SHA-256 differs from
+                                                  the pin, as was seen for each of the five 32 bit arm fetches, & a source that differs is refused before any
+                                                  of its code runs. The 32 bit arm command was run on an emulated armv7l with Ubuntu 24.04: it fetched the
+                                                  five pinned files & ninja 1.11.1 & asked for nothing else, & trimesh read & wrote stl, ply & off correctly
+                                                  with the NumPy it built. It was not run on a board, on armv6l or on Debian.
+    3f Build script provided                      No. The manifest's BuildCommand installs the pinned wheel, & on 32 bit arm builds the pinned source.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -450,102 +318,70 @@ subsystem it declares. A pipeline is detachable, so this record travels with it.
 
   Approval record
     Status                                        ADOPTED
-    Approved on                                   12/10/2026
+    Approved on                                   12/22/2026
     Expires on                                    01/01/2028
-    Audited by                                    Claude Opus 5.5 for Justin Grimes (@zelon88)
+    Audited by                                    Claude Opus 5.6 for Justin Grimes (@zelon88)
     Audit outcome                                 PASSED WITH CONDITIONS
-    Notes or Conditions                           Approved as CPython 3.14 built from python.org's source by Documentation/Build/hrconvert2-python-build.sh at
-                                                  the newest 3.14 release python.org lists, & used only to run PyMeshLab under the pymeshlab sandbox profile.
-                                                  Holds at 3.14.10 or later, the release that blocks the compromised eMudhra CA keys, so an installation built
-                                                  earlier is outside it until its dependencies are updated. The source is fetched over TLS & checked against
-                                                  nothing, & checking it with Sigstore or a pinned hash is proposed.
+    Notes or Conditions                           Approved as CPython 3.14.11 alone, built from python.org's source by
+                                                  Documentation/Build/hrconvert2-python-build.sh, which pins the version & the tarball's SHA-256,
+                                                  f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4, & builds nothing else. Used only to run
+                                                  trimesh under the trimesh sandbox profile, with -I, & pip during setup, & on 32 bit arm what pip builds
+                                                  NumPy with. A newer 3.14 a host already holds, which the manifest's window admits & uses as it is, is
+                                                  outside this approval. A fresh audit is due when the pin moves, or if anything else runs in it.
 
   Manifest facts, read from Resources/Contract/depends.php
     Binary                                        python3.14
     Programs                                      -
     Install type                                  source
     Package                                       -
-    Minimum version                               3.14
+    Minimum version                               3.14.11
     Required                                      NO
     Subsystem                                     3D Models
     License                                       PSF-2.0
     Depends on                                    -
     Source                                        https://www.python.org
-    Purpose                                       Loads the bundled PyMeshLab, which is the only mesh route MeshLab has not removed.
+    Purpose                                       Runs trimesh, which reads & writes stl, ply & off for the Model pipeline.
 
   Audit answers. Every one is a judgement a person records here.
-    1a Security design is amenable to ours        Yes, as an interpreter that runs one program, PyMeshLab, & reads no upload itself.
-    1b Recent CVEs, issues or exploits            3.14's 2026 releases fixed several, among them CVE-2026-19445 in 3.14.8, rated critical, in ssl's SNI
-                                                  callback, & 3.14.10 blocked the compromised eMudhra CA keys. PyMeshLab drives neither path. The newest
-                                                  release this audit found is 3.14.10, of 10/25/2026.
-    1c Development activity & breakage risk       Active. 3.14 takes bugfix releases until October 2027, then security fixes until October 2030.
-    1d What it needs to function                  A compiler & the build dependencies the script installs, then nothing but the files it runs. PyMeshLab runs
-                                                  in it with no network.
-    1e Can it be sandboxed or isolated            Yes. It runs PyMeshLab under the pymeshlab profile & nothing else, with -I, which ignores the environment &
-                                                  the user's site folder. bisect.sh has not been run on it.
+    1a Security design is amenable to ours        Yes, as an interpreter that runs one fixed program, trimesh's, & pip during setup, with what pip builds. Its
+                                                  own json, codecs & re read upload content as trimesh's readers ask.
+    1b Recent CVEs, issues or exploits            None open that harms this use. 3.14.11, of 12/08/2026, is the newest release, & carries 3.14.10's block on
+                                                  the compromised eMudhra CA keys. On 12/22/2026 the changelog lists three security fixes waiting for the next
+                                                  release: CVE-2026-147483 in http.client, CVE-2026-19552 in ssl.get_server_certificate() & one in venv. pip's
+                                                  downloads go through http.client, & the hashes the manifest pins hold whatever a server answers. Nothing
+                                                  here runs the other two.
+    1c Development activity & breakage risk       Active. 3.14 takes a bugfix release about every two months until October 2027, then security fixes until
+                                                  October 2030. A pin means a fix reaches a user with the product's next release, & not on the day Python
+                                                  ships it.
+    1d What it needs to function                  A compiler & the build dependencies the script installs, then nothing but the files it runs. trimesh runs in
+                                                  it with no network & no display.
+    1e Can it be sandboxed or isolated            Yes for trimesh, which it runs under the trimesh profile with -I, which ignores the environment, the user's
+                                                  site folder & the folder it stands in. pip runs in it during setup, outside any sandbox, as pip's record
+                                                  says, & so does NumPy's build on 32 bit arm. bisect.sh has not been run on it.
     1f Security options & hardened configuration  Built --enable-shared into /usr/local, & run with -I.
-    1g Could another dependency do this better    No. PyMeshLab's wheels are built for 3.14.
-    1h Origin & supply chain risk                 python.org, over TLS. 3.14 publishes no PGP signatures, & the script checks no Sigstore bundle or hash, so
-                                                  the source is trusted on the certificate alone.
-    1i Dependency traps for existing installs     Each install builds the newest 3.14 that day, so two installs can differ by patch level, & an old install
-                                                  keeps its build until its dependencies are updated.
-    2a System package versus a source build       A source build, because PyMeshLab's wheels need 3.14 & neither Ubuntu 24.04 nor Debian 12 carries it.
-    2b Build flags, libraries & features          --enable-shared, so a compiled module can link against libpython, & the prefix /usr/local.
-    2c Minimum version & version edge cases       3.14 & below 3.15, as the manifest says, & 3.14.10 or later under this approval.
+    1g Could another dependency do this better    Not without cost. The system's Python is the distribution's, which packages may not be installed into, &
+                                                  Debian 12's 3.11 is older than NumPy 2.5 accepts. A build of its own keeps trimesh & NumPy apart from the
+                                                  host's packages.
+    1h Origin & supply chain risk                 python.org, over TLS, & held to a SHA-256 pinned in the script, which matches the one the release's page
+                                                  gives, read again for this audit. A tarball that differs is refused before anything is unpacked, as was
+                                                  seen, & so is any other version. The Sigstore bundle python.org publishes beside it is not checked.
+    1i Dependency traps for existing installs     An installed 3.14 older than the pin is reported & built again, & a newer one is used as it is. An install
+                                                  that ran PyMeshLab keeps it in this Python, & nothing runs it. On 32 bit arm the four packages NumPy is
+                                                  built with stay in it too, as NumPy's record says.
+    2a System package versus a source build       A source build, because neither Ubuntu 24.04 nor Debian 12 carries 3.14, & the system's Python is the
+                                                  distribution's own.
+    2b Build flags, libraries & features          --enable-shared & the prefix /usr/local, installed by make altinstall, which leaves every unversioned python
+                                                  name as it was.
+    2c Minimum version & version edge cases       3.14.11, the pin. The manifest refuses anything older, & 3.15.
     2d Licensing implications of the build        PSF-2.0, compatible with GPLv3.
     3a Distribution method                        Built from source on each host, & never bundled.
     3b Download source used                       python.org/ftp/python.
-    3c How an installer obtains this version      The application's --setup --install-depends --subsystem="3D Models" runs hrconvert2-python-build.sh at the
-                                                  version python.org lists.
+    3c How an installer obtains this version      The application's --setup --install-depends --subsystem="3D Models" runs hrconvert2-python-build.sh.
     3d Inspection of any bundled binary or code   Nothing is bundled.
-    3e Sanity check of the build system           CPython's own configure & make. The script does not verify the tarball first.
-    3f Build script provided                      Yes. Documentation/Build/hrconvert2-python-build.sh.
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-----------------------------------------------------------------------------------------------------------------------------------------------------------------
---Xvfb--
-
-  Approval record
-    Status                                        NOT YET AUDITED
-    Approved on                                   NOT YET AUDITED
-    Expires on                                    NOT YET AUDITED
-    Audited by                                    NOT YET AUDITED
-    Audit outcome                                 NOT YET AUDITED
-    Notes or Conditions                           NOT YET AUDITED
-
-  Manifest facts, read from Resources/Contract/depends.php
-    Binary                                        xvfb-run
-    Programs                                      -
-    Install type                                  manual
-    Package                                       xvfb
-    Minimum version                               -
-    Required                                      NO
-    Subsystem                                     3D Models
-    License                                       MIT
-    Depends on                                    -
-    Source                                        https://gitlab.freedesktop.org/xorg/xserver
-    Purpose                                       Gives MeshLab the display it needs to start, inside the sandbox & without a network.
-
-  Audit answers. Every one is a judgement a person records here.
-    1a Security design is amenable to ours        NOT YET ANSWERED
-    1b Recent CVEs, issues or exploits            NOT YET ANSWERED
-    1c Development activity & breakage risk       NOT YET ANSWERED
-    1d What it needs to function                  NOT YET ANSWERED
-    1e Can it be sandboxed or isolated            NOT YET ANSWERED
-    1f Security options & hardened configuration  NOT YET ANSWERED
-    1g Could another dependency do this better    NOT YET ANSWERED
-    1h Origin & supply chain risk                 NOT YET ANSWERED
-    1i Dependency traps for existing installs     NOT YET ANSWERED
-    2a System package versus a source build       NOT YET ANSWERED
-    2b Build flags, libraries & features          NOT YET ANSWERED
-    2c Minimum version & version edge cases       NOT YET ANSWERED
-    2d Licensing implications of the build        NOT YET ANSWERED
-    3a Distribution method                        NOT YET ANSWERED
-    3b Download source used                       NOT YET ANSWERED
-    3c How an installer obtains this version      NOT YET ANSWERED
-    3d Inspection of any bundled binary or code   NOT YET ANSWERED
-    3e Sanity check of the build system           NOT YET ANSWERED
-    3f Build script provided                      NOT YET ANSWERED
+    3e Sanity check of the build system           CPython's own configure & make, once the tarball matches the pin. The script's three commands were run on
+                                                  CPython's own v3.14.11 tag, on an emulated 32 bit arm with Ubuntu 24.04, & the Python they made ran pip,
+                                                  NumPy & trimesh. The tarball itself was not fetched here.
+    3f Build script provided                      Yes. Documentation/Build/hrconvert2-python-build.sh, which pins what it fetches from python.org.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -553,20 +389,24 @@ subsystem it declares. A pipeline is detachable, so this record travels with it.
 
   Approval record
     Status                                        ADOPTED
-    Approved on                                   12/10/2026
+    Approved on                                   12/22/2026
     Expires on                                    01/01/2028
-    Audited by                                    Claude Opus 5.5 for Justin Grimes (@zelon88)
+    Audited by                                    Claude Opus 5.6 for Justin Grimes (@zelon88)
     Audit outcome                                 PASSED WITH CONDITIONS
-    Notes or Conditions                           Approved as the newest pip PyPI serves when the application installs it, 26.2 or later, & used only to
-                                                  install NumPy & PyMeshLab into Python 3.14 during setup. PyMeshLab is installed with --require-hashes &
-                                                  --no-deps, & NumPy is not.
+    Notes or Conditions                           Approved as pip 26.3.1 alone, the one wheel PyPI serves for every machine, installed by its address & pinned
+                                                  SHA-256, 5a08f47025d7d2502ca1434017098ba9ad26ab253cbfde8065aa4accc0d22afb. Used only during setup, to
+                                                  install itself, NumPy & trimesh into Python 3.14, each by its address & pinned SHA-256, with --isolated,
+                                                  --require-hashes & --no-deps. On 32 bit arm, where NumPy has no wheel, it first installs the four NumPy is
+                                                  built with, packaging, pyproject-metadata, meson-python & Cython, the same way, then builds NumPy from its
+                                                  pinned source with --no-build-isolation. A fresh audit is due when a pin moves, or when it installs anything
+                                                  else.
 
   Manifest facts, read from Resources/Contract/depends.php
     Binary                                        -
     Programs                                      -
     Install type                                  source
     Package                                       -
-    Minimum version                               21.0
+    Minimum version                               26.3.1
     Required                                      NO
     Subsystem                                     3D Models
     License                                       MIT
@@ -575,28 +415,123 @@ subsystem it declares. A pipeline is detachable, so this record travels with it.
     Purpose                                       Installs the python packages this application needs. Bundled with CPython through ensurepip.
 
   Audit answers. Every one is a judgement a person records here.
-    1a Security design is amenable to ours        Yes. It installs two packages during setup & runs at no other time.
-    1b Recent CVEs, issues or exploits            CVE-2026-6357, fixed in 26.1, & CVE-2026-13346, fixed in 26.2, are fixed in what an install takes today. The
-                                                  pip that ensurepip brings is upgraded before it installs anything.
-    1c Development activity & breakage risk       Active, with a release every few months.
-    1d What it needs to function                  Python 3.14 & a route to PyPI, during setup alone.
-    1e Can it be sandboxed or isolated            No. It runs during setup, as root & outside any sandbox, which is why what it installs is pinned where it
-                                                  can be.
-    1f Security options & hardened configuration  PyMeshLab is installed --isolated, --require-hashes, --no-deps & --force-reinstall. NumPy is installed by
-                                                  name, unpinned.
+    1a Security design is amenable to ours        Yes. It installs three packages during setup, & on 32 bit arm the four NumPy is built with, & runs at no
+                                                  other time. Nothing it handles was chosen by an upload.
+    1b Recent CVEs, issues or exploits            None open. PyPI's own record lists no advisory against 26.3.1 on 12/22/2026. The newest before it is
+                                                  CVE-2026-133949: every pip before 26.2.2 trusts a root with compromised keys beneath it, & pip reads its own
+                                                  bundle whatever the host trusts. 26.3.1's bundle, read here, has only the eMudhra root that was not
+                                                  affected. The pip that installs it is the one ensurepip brings, 26.3 in Python 3.14.11, & the pinned hash
+                                                  holds whichever pip that is.
+    1c Development activity & breakage risk       Active: 26.2 on 07/29/2026, 26.3 on 11/02/2026 & 26.3.1 on 12/10/2026, the newest.
+    1d What it needs to function                  Python 3.14 & a route to files.pythonhosted.org, during setup alone. It also asks pypi.org whether a newer
+                                                  pip is out, & only prints the answer.
+    1e Can it be sandboxed or isolated            No. It runs during setup, as root & outside any sandbox, from a folder private to root with HOME pointed at
+                                                  it, which is why what it installs is pinned. On 32 bit arm NumPy's build runs the same way.
+    1f Security options & hardened configuration  Every install is --isolated, --require-hashes & --no-deps, so pip refuses any other file, reads no setting
+                                                  of the host's & installs nothing else. A wheel is --force-reinstall as well, but for the four that 32 bit
+                                                  arm builds NumPy with, so one of those already there at its pinned version is kept.
     1g Could another dependency do this better    No.
-    1h Origin & supply chain risk                 PyPI, through pip's own upgrade over TLS.
-    1i Dependency traps for existing installs     pip runs as root during setup, so a package it builds from source runs that package's build code as root, &
-                                                  on arm that includes NumPy.
-    2a System package versus a source build       PyPI's, upgraded from the copy ensurepip brings.
+    1h Origin & supply chain risk                 PyPI's file host, by address & pinned hash. PyPI holds a publish attestation for this wheel from pypa/pip's
+                                                  release workflow.
+    1i Dependency traps for existing installs     It writes pip & pip3 into /usr/local/bin, which come before any of the system's in root's usual path. On 32
+                                                  bit arm NumPy's build code, & the four NumPy is built with, run as root during setup.
+    2a System package versus a source build       PyPI's wheel, over the copy ensurepip brings.
     2b Build flags, libraries & features          None.
-    2c Minimum version & version edge cases       The manifest's floor is 21.0, & 26.2 or later under this approval.
+    2c Minimum version & version edge cases       26.3.1, the pin. The manifest refuses anything older, & 26.4.
     2d Licensing implications of the build        MIT.
-    3a Distribution method                        ensurepip, then pip's own upgrade from PyPI.
-    3b Download source used                       pypi.org.
-    3c How an installer obtains this version      python3.14 -m ensurepip --upgrade, then python3.14 -m pip install --upgrade pip, which --setup
-                                                  --install-depends runs.
-    3d Inspection of any bundled binary or code   Nothing is bundled.
-    3e Sanity check of the build system           PyPA's own release.
-    3f Build script provided                      No.
+    3a Distribution method                        ensurepip, then the pinned wheel from PyPI.
+    3b Download source used                       files.pythonhosted.org, PyPI's file host, at the address the manifest pins.
+    3c How an installer obtains this version      The application's --setup --install-depends --subsystem="3D Models" runs python3.14 -m ensurepip --upgrade,
+                                                  then python3.14 -m pip install with the pinned address.
+    3d Inspection of any bundled binary or code   Nothing is bundled. The pinned wheel was read: 513 files, none compiled & no .pth file, each matching its
+                                                  RECORD hash.
+    3e Sanity check of the build system           PyPA's own release workflow. pip refuses a file whose SHA-256 differs from the pin.
+    3f Build script provided                      No. The manifest's BuildCommand installs the pinned wheel.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--trimesh--
+
+  Approval record
+    Status                                        ADOPTED
+    Approved on                                   12/11/2026
+    Expires on                                    01/01/2028
+    Audited by                                    Claude Opus 5.5 for Justin Grimes (@zelon88)
+    Audit outcome                                 PASSED WITH CONDITIONS
+    Notes or Conditions                           Approved as the 5.2.4 wheel the manifest pins by SHA-256
+                                                  7df0c41da5733bc55b701d2ad5a22f2100733c006d6a2a83177c39264d0d1b03, installed with --no-deps into Python 3.14, &
+                                                  run only by the Model pipeline's fixed program with python3.14 -I, under the trimesh sandbox profile, which
+                                                  never runs it without a sandbox & holds each process to the memory a Model conversion is allowed. Any other
+                                                  release, a later 5.2 the manifest's window admits included, is outside this approval. Holds while Python 3.14
+                                                  holds none of trimesh's optional packages: with Pillow it would decode the images a glb or a ply names, & with
+                                                  DracoPy the Draco geometry a glb carries, & neither is audited. A fresh audit is due when the pin, that
+                                                  program, the profile or the formats it is handed change.
+
+  Manifest facts, read from Resources/Contract/depends.php
+    Binary                                        -
+    Programs                                      -
+    Install type                                  source
+    Package                                       -
+    Minimum version                               5.2.4
+    Required                                      NO
+    Subsystem                                     3D Models
+    License                                       MIT
+    Depends on                                    Python 3.14, pip 3.14, NumPy 3.14
+    Source                                        https://github.com/mikedh/trimesh
+    Purpose                                       Reads stl, ply & off, & writes stl, ply & off, for the Model pipeline.
+
+  Audit answers. Every one is a judgement a person records here.
+    1a Security design is amenable to ours        Yes. A pure Python library on NumPy, with no compiled code, that reads the stl, ply & off an upload holds &
+                                                  the glb Assimp writes from one, & writes stl, ply, off & glb. Its readers hold what a file claims to what it
+                                                  holds, a binary stl's length & a binary ply's size to their headers & an off's faces to its points, & refuse
+                                                  what fails. From 5.0 its resolver refuses a name outside the folder the model is in. It runs no program &
+                                                  opens no socket for these four formats.
+    1b Recent CVEs, issues or exploits            None. On 12/11/2026 OSV, which gathers GitHub's & PyPA's advisories, PyPI & Safety list none against trimesh.
+                                                  The repository carries no SECURITY.md. It carries a fuzz harness for every loader, & neither its release
+                                                  workflow nor OSS-Fuzz runs it.
+    1c Development activity & breakage risk       Very active: 5.0.0 on 08/01/2026, then a release every few weeks to 5.2.4 on 12/10/2026, a hotfix for empty
+                                                  meshes, mostly by one maintainer, Michael Dawson-Haggerty. 5.2.1 & 5.2.2 changed its glTF & PLY readers, which
+                                                  is why this approval names one wheel. The pipeline calls trimesh.load with force, which trimesh keeps as a
+                                                  deprecated wrapper of load_mesh with no plan to remove it. Its release tests load stl, ply, off & glb with
+                                                  NumPy alone, as --no-deps leaves it, on Python 3.10 to 3.13 & not on 3.14.
+    1d What it needs to function                  Python 3.10 or later & NumPy 1.21 or later, which its wheel names as its one requirement, & nothing else for
+                                                  these formats. No display, no network & no program of its own. It reads the file it is handed & writes the one
+                                                  it is told to, & reads a buffer a glb names only from the folder the glb is in.
+    1e Can it be sandboxed or isolated            Yes, & it is never run without one. The trimesh profile sets RequireSandbox & AddressSpaceLimit, so it runs as
+                                                  the Engine's own account with no network, each process held to a Model conversion's memory, 2048 MiB by
+                                                  default, & each command to 300 seconds by default. The input's folder is bound read only & holds the input
+                                                  alone, so its resolver reaches nothing else. The profile adds nothing to the base sandbox but that ceiling, so
+                                                  bisect.sh has nothing to take away, & it has not been run on it.
+    1f Security options & hardened configuration  The pipeline's program is one fixed line run with python3.14 -I, so no PYTHON variable, user package or file
+                                                  beside it is imported, & each path reaches it as an argument. --no-deps leaves its optional packages out, so a
+                                                  text file that is not UTF-8 is refused rather than guessed, no image is decoded & no URL can be fetched, &
+                                                  loading from a URL is off by default. Handing trimesh.load skip_materials=True would keep images unread even
+                                                  where Pillow is present, & is proposed for the product team.
+    1g Could another dependency do this better    For these formats, not more safely. Its readers are Python, where those of the PyMeshLab build it replaced are
+                                                  C++, & Assimp's build leaves stl, ply & off out on purpose, so an upload still meets one reader.
+    1h Origin & supply chain risk                 PyPI, by the wheel's address & pinned SHA-256, which pip checks before it installs anything. trimesh's own
+                                                  release workflow on GitHub publishes it through PyPI's trusted publishing, & PyPI holds a publish attestation
+                                                  for this SHA-256 naming mikedh/trimesh & release.yml. A push to main releases, through no protected
+                                                  environment.
+    1i Dependency traps for existing installs     An install that ran PyMeshLab keeps it in Python 3.14 beside trimesh, & nothing runs it. NumPy is installed by
+                                                  name & unpinned, so --update-depends can move it under the pinned trimesh. pip writes a trimesh command into
+                                                  /usr/local/bin, which nothing here runs. Until --setup --install-depends --subsystem="3D Models" has run after
+                                                  the drop in, the Model pipeline converts only what Assimp reads & writes.
+    2a System package versus a source build       PyPI's wheel. No distribution carries trimesh for Python 3.14, & the wheel holds the same files as the tag.
+    2b Build flags, libraries & features          None. The wheel is py3-none-any, & --no-deps installs it without the optional packages its easy & recommend
+                                                  extras name.
+    2c Minimum version & version edge cases       5.2.4, the manifest's floor & the pin, below 5.3, which the manifest refuses. A later 5.2, which the window
+                                                  admits & only a hand install could bring, is not covered. It needs Python 3.10 & NumPy 1.21 or later.
+    2d Licensing implications of the build        MIT, compatible with GPLv3. HRConvert2 runs it as a separate program & does not redistribute it.
+    3a Distribution method                        pip, from PyPI, by the wheel's address, into the application's Python 3.14, & never bundled.
+    3b Download source used                       files.pythonhosted.org, PyPI's file host, at the address the manifest pins.
+    3c How an installer obtains this version      The application's --setup --install-depends --subsystem="3D Models" runs python3.14 -m pip install --isolated
+                                                  --require-hashes --no-deps --force-reinstall with the pinned address.
+    3d Inspection of any bundled binary or code   Nothing is bundled. The pinned wheel was read whole: 144 files, 114 of them Python, none compiled & no .pth
+                                                  file, each matching its RECORD hash, & its trimesh folder is tag 5.2.4's byte for byte. Its one console script
+                                                  is trimesh.
+    3e Sanity check of the build system           trimesh's release workflow builds it from the commit tagged 5.2.4, after its tests, & publishes it by trusted
+                                                  publishing. pip refuses a file whose SHA-256 differs from the pin, which was seen with the pin changed by one
+                                                  digit.
+    3f Build script provided                      No. Nothing is built, & the manifest's BuildCommand installs the pinned wheel.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------

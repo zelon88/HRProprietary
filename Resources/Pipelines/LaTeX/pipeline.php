@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v4.2.5.
+// / v5.1.7.
 // / The LaTeX pipeline's converter. pipelineCore.php loads it only to dispatch a LaTeX conversion.
 // / Error block 45000 through 45005 belongs to this pipeline.
 // / XeLaTeX comes from verifiedToolPath().
@@ -34,20 +34,24 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-34000,
 // / TeX marks an error with an exclamation mark at the start of a line, or, with -file-line-error, with the file & the line it stopped at.
 // / A document that typeset to nothing logs that it had no pages, which is said in the same way, because it is why there is no PDF.
 // / What a document says is in that line, so a control character becomes a space & the line is cut at 200 characters before anything prints it.
+// / The log is read only where it is a plain file with one name, from v5.1.7, by the kernel's readFileWithoutFollowing(), because TeX writes it
+// / in a folder a document can write in too. A log that is something else is named in a warning.
 function latexFirstError($logPath) {
   // / Set variables.
   global $EnableMemoryProtection;
   $FirstError = '';
-  $logText = $logLine = '';
+  $logText = $logLine = $readNotice = '';
+  $logWasRead = FALSE;
   $logLines = array();
-  $logText = (string)@file_get_contents((string)$logPath, FALSE, NULL, 0, 1048576);
-  $logLines = preg_split('/\R/', $logText);
+  list ($logWasRead, $logText, $readNotice) = readFileWithoutFollowing((string)$logPath, 1048576);
+  if (!$logWasRead && (file_exists((string)$logPath) or is_link((string)$logPath))) warningEntry('TeX\'s log was not read, so why it stopped is not known. '.$readNotice);
+  $logLines = preg_split('/\R/', (string)$logText);
   foreach ($logLines as $logLine) {
     if (preg_match('/^(!|[^\s:]+:[0-9]+: |No pages of output\.)/', $logLine) === 1) {
       $FirstError = substr(trim((string)preg_replace('/[\x00-\x1F\x7F]+/', ' ', $logLine)), 0, 200);
       break; } }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $logText, $logLine, $logLines, $logPath);
+  purgeSensitiveMemory($EnableMemoryProtection, $logText, $logLine, $logLines, $logWasRead, $readNotice, $logPath);
   return $FirstError; }
 // / -----------------------------------------------------------------------------------
 
@@ -56,16 +60,22 @@ function latexFirstError($logPath) {
 // / Accepts the work folder. Returns TRUE where the log asks for one, or a table of contents or a list of figures or tables was written.
 // / A cross reference, a table of contents & hyperref's bookmarks are read from the auxiliary files the pass before wrote, so the first pass leaves them empty.
 // / Two passes settle almost every document, so a second asks for no third.
+// / The log & each list count only where they are plain files, from v5.1.7. The log is read by the kernel's readFileWithoutFollowing(), as
+// / latexFirstError() reads it, & a list is measured where it lies.
 function latexNeedsRerun($workFolder) {
   // / Set variables.
   global $DirSep, $EnableMemoryProtection;
-  $RerunIsNeeded = FALSE;
+  $RerunIsNeeded = $logWasRead = FALSE;
   $logText = $listName = '';
-  $logText = (string)@file_get_contents($workFolder.$DirSep.'document.log', FALSE, NULL, 0, 4194304);
-  if (preg_match('/Rerun to get|Label\(s\) may have changed|Warning: File `[^\']*\' has changed/', $logText) === 1) $RerunIsNeeded = TRUE;
-  foreach (array('toc', 'lof', 'lot') as $listName) if (@filesize($workFolder.$DirSep.'document.'.$listName) > 0) $RerunIsNeeded = TRUE;
+  $listStatus = array();
+  list ($logWasRead, $logText) = readFileWithoutFollowing($workFolder.$DirSep.'document.log', 4194304);
+  if ($logWasRead && preg_match('/Rerun to get|Label\(s\) may have changed|Warning: File `[^\']*\' has changed/', (string)$logText) === 1) $RerunIsNeeded = TRUE;
+  foreach (array('toc', 'lof', 'lot') as $listName) {
+    clearstatcache(TRUE, $workFolder.$DirSep.'document.'.$listName);
+    $listStatus = @lstat($workFolder.$DirSep.'document.'.$listName);
+    if (is_array($listStatus) && ((int)$listStatus['mode'] & 0170000) === 0100000 && (int)$listStatus['size'] > 0) $RerunIsNeeded = TRUE; }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $logText, $listName, $workFolder);
+  purgeSensitiveMemory($EnableMemoryProtection, $logText, $logWasRead, $listName, $listStatus, $workFolder);
   return $RerunIsNeeded; }
 // / -----------------------------------------------------------------------------------
 
@@ -77,26 +87,23 @@ function latexNeedsRerun($workFolder) {
 // / TeX is a programming language, so a document is a program. It runs in the sandbox, & is set paranoid, with openin_any & openout_any, so it
 // / refuses a file named by an absolute path, a hidden file & a path above its folder, for reading & for writing, & with shell_escape off &
 // / -no-shell-escape, so it runs no command. The settings are passed with the command rather than kept in the xelatex sandbox profile, because
-// / they must hold where no sandbox could be built too. --LaTeX Conversion Timeout-- stops it, because a document can loop for ever.
+// / they must hold where no sandbox could be built too. The Engine's time limit for LaTeX stops each pass, because a document can loop for
+// / ever. It is --Maximum Per Conversion Runtime--'s from v5.1.7, & --LaTeX Conversion Timeout-- is retired.
 // / A document is typeset alone, so one that includes another file, an image or a bibliography fails, & the error says the file was not found.
 // / The function is longer than most, so it returns the six value contract, whose first value is its sanity check.
 function typesetLaTeX($pathname, $newPathname, $extension) {
   // / Set variables.
-  global $Verbose, $Lol, $DirSep, $SleepTimer, $LaTeXConversionTimeout, $EnableMemoryProtection;
+  global $Verbose, $Lol, $DirSep, $SleepTimer, $EnableMemoryProtection;
   // / The six value pipeline contract. Success, errors, path, extension, filename & PID.
   $OutputFilename = basename($newPathname);
   $WorkerPID = 0;
-  $ConversionSuccess = $ConversionErrors = $commandMayRun = $folderWasMade = $pdfWasPlaced = $timedOut = $texFinished = FALSE;
+  $ConversionSuccess = $ConversionErrors = $commandMayRun = $folderWasMade = $pdfWasPlaced = $timedOut = $texFinished = $pdfIsUsable = FALSE;
   $latexBinary = FALSE;
-  $workFolder = $texPath = $pdfPath = $latexCommand = $toolStatus = $toolOutput = $firstError = $passOutput = '';
+  $workFolder = $texPath = $pdfPath = $latexCommand = $toolStatus = $toolOutput = $firstError = $passOutput = $outputNotice = $copyNotice = '';
   $latexEnvironment = array();
   $exitStatus = -1;
-  $stopper = $passNumber = 0;
+  $stopper = $passNumber = $timeoutSeconds = 0;
   $sleepTime = $SleepTimer;
-  // / A local fallback configuration cannot overwrite, for a timeout that is missing or is not a whole number of seconds greater than 0.
-  $defaultTimeout = 120;
-  $timeoutSeconds = (is_numeric($LaTeXConversionTimeout) && (int)$LaTeXConversionTimeout > 0) ? (int)$LaTeXConversionTimeout : $defaultTimeout;
-  if ($timeoutSeconds === $defaultTimeout && (string)$LaTeXConversionTimeout !== (string)$defaultTimeout) warningEntry('--LaTeX Conversion Timeout-- is not a whole number of seconds greater than 0, so '.$defaultTimeout.' is used.');
   // / Locate & verify XeLaTeX. A path is returned only when both succeeded.
   $latexBinary = verifiedToolPath('XeLaTeX');
   if ($latexBinary === FALSE) {
@@ -116,17 +123,18 @@ function typesetLaTeX($pathname, $newPathname, $extension) {
     // / The document & the PDF share the work folder, so the sandbox mounts it once, writable, as the folder TeX runs in.
     // / The document is named by its name alone, which is all paranoid TeX opens, so the sandbox has no path to rewrite.
     $latexEnvironment = array('openin_any' => 'p', 'openout_any' => 'p', 'shell_escape' => 'f');
-    $latexCommand = 'timeout '.$timeoutSeconds.' '.escapeshellarg($latexBinary).' -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error document.tex';
+    $latexCommand = escapeshellarg($latexBinary).' -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error document.tex';
     list ($commandMayRun, $latexCommand) = sandboxCommand($latexCommand, $texPath, $pdfPath, FALSE, 'xelatex', '', $latexEnvironment);
     if (!$commandMayRun) {
       $ConversionErrors = TRUE;
       errorEntry('Bubblewrap is missing or non functional, so this LaTeX document cannot be typeset in isolation!', 45002, FALSE); }
     else {
       if ($Verbose) logEntry('Typesetting a LaTeX document.');
-      // / Attempt the typesetting as many times as --File Operation Retry Count-- allows, & stop at the first attempt that leaves a PDF.
+      // / Attempt the typesetting, & stop at the first attempt that leaves a PDF. From v5.1.7 a converter that ran to its end
+      // / & left none is not asked again, because it would leave none again, & one a signal stopped is, as pipelineRetryIsDue() decides.
       // / A document that ran out of time is not attempted again, because it would run out of time again, & one TeX finished with an
       // / error or with no pages is not attempted again either, because TeX would stop at the same line.
-      while (!$timedOut && !$texFinished && pipelineAttemptIsDue($pdfPath, $stopper)) {
+      while (!$timedOut && !$texFinished && pipelineRetryIsDue($pdfPath, $stopper, $exitStatus)) {
         // / If the last attempt failed, wait a moment before trying again.
         if ($stopper !== 0) sleep($sleepTime++);
         // / The first pass always runs, & the second only where the first wrote a PDF & asks for one.
@@ -134,7 +142,7 @@ function typesetLaTeX($pathname, $newPathname, $extension) {
           if ($passNumber === 2 && (!file_exists($pdfPath) or !latexNeedsRerun($workFolder))) break;
           list ($exitStatus, $passOutput) = runInWorkFolder($latexCommand, $workFolder);
           // / TeX ends with a status other than 0 where it stopped, & a PDF it had begun is not the document, so it is removed.
-          // / An exit status of 124 is the timeout command reporting that it stopped TeX.
+          // / An exit status of 124 is the Engine's time limit reporting that it stopped TeX.
           if ($exitStatus !== 0) {
             @unlink($pdfPath);
             if ($exitStatus === 124) $timedOut = TRUE;
@@ -148,22 +156,28 @@ function typesetLaTeX($pathname, $newPathname, $extension) {
       if ($Verbose && $firstError !== '') logEntry('XeLaTeX stopped at the following: '.$Lol.'  '.$firstError);
       if ($timedOut) {
         $ConversionErrors = TRUE;
-        errorEntry('The LaTeX typesetter was stopped after '.$timeoutSeconds.' seconds, as --LaTeX Conversion Timeout-- allows!', 45005, FALSE); }
+        list (, $timeoutSeconds) = resolveConversionRuntime('xelatex');
+        errorEntry('The LaTeX typesetter was stopped after '.$timeoutSeconds.' seconds, as --Maximum Per Conversion Runtime-- allows!', 45005, FALSE); }
       else if (!file_exists($pdfPath)) {
         $ConversionErrors = TRUE;
         errorEntry('The LaTeX typesetter produced no PDF after '.$stopper.' attempt(s)!'.($firstError !== '' ? ' '.$firstError : ''), 45000, FALSE); }
-      // / Only the PDF leaves the work folder. It is renamed where the folders share a filesystem, & copied where they do not.
+      // / Only the PDF leaves the work folder, & only as a plain file, from v5.1.7. The Engine's pipelineOutputIsUsable() holds it to one,
+      // / & the kernel's copyFileWithoutFollowing() copies it out of the file it examined, so a name swapped in between is refused. The
+      // / work folder goes with the copy TeX left, as it goes with everything else TeX wrote.
       else {
-        $pdfWasPlaced = (@rename($pdfPath, $newPathname) or (@copy($pdfPath, $newPathname) && @unlink($pdfPath)));
+        list ($pdfIsUsable, $outputNotice) = pipelineOutputIsUsable($pdfPath);
+        if (!$pdfIsUsable) warningEntry('The PDF TeX left was refused, so it was not moved to '.basename((string)$newPathname).'. '.$outputNotice);
+        else {
+          list ($pdfWasPlaced, $copyNotice) = copyFileWithoutFollowing($pdfPath, (string)$newPathname, 0666 & ~umask());
+          if (!$pdfWasPlaced) warningEntry('The PDF TeX left could not be copied as a plain file to '.basename((string)$newPathname).'. '.$copyNotice); }
         if (!$pdfWasPlaced) {
           $ConversionErrors = TRUE;
-          @unlink($newPathname);
           errorEntry('Could not move the typeset PDF to '.basename((string)$newPathname).'!', 45003, FALSE); } }
       // / The output file is the only verdict on whether the conversion produced anything.
       if ($pdfWasPlaced && file_exists($newPathname)) $ConversionSuccess = TRUE; } }
   if ($folderWasMade) removeWorkFolder($workFolder);
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $commandMayRun, $folderWasMade, $pdfWasPlaced, $timedOut, $texFinished, $latexBinary, $workFolder, $texPath, $pdfPath, $latexCommand, $toolStatus, $toolOutput, $firstError, $passOutput, $latexEnvironment, $exitStatus, $stopper, $passNumber, $sleepTime, $defaultTimeout, $timeoutSeconds, $pathname);
+  purgeSensitiveMemory($EnableMemoryProtection, $commandMayRun, $folderWasMade, $pdfWasPlaced, $pdfIsUsable, $timedOut, $texFinished, $latexBinary, $workFolder, $texPath, $pdfPath, $latexCommand, $toolStatus, $toolOutput, $firstError, $passOutput, $outputNotice, $copyNotice, $latexEnvironment, $exitStatus, $stopper, $passNumber, $sleepTime, $timeoutSeconds, $pathname);
   return array($ConversionSuccess, $ConversionErrors, $newPathname, $extension, $OutputFilename, $WorkerPID); }
 // / -----------------------------------------------------------------------------------
 

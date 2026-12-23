@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v5.1.5.
+// / v5.1.7.
 // / THIS IS THE ENGINE'S HALF OF THE CONFIGURATION TEMPLATE, & everything below the marker is a
 // / real config.php fragment at the Engine's default values. Not a description of one.
 // / Every setting the kernel or the Engine reads is here, with its documentation, & nowhere else.
@@ -829,6 +829,7 @@ $RetryCount = 5;
 // /   Where no scope can be made, a conversion is given a lower scheduling priority instead, &
 // /   each of its processes a data limit of its memory figure, through prlimit, which needs no
 // /   permission. A process that reaches it is refused the memory & the conversion fails.
+// /   A sandbox's scratch folders, which are memory as well, are held to the same figure.
 // /   Valid options are TRUE or FALSE.
 // /   Default is TRUE.
 $EnablePerConversionLimits = TRUE;
