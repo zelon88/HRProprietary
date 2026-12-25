@@ -14,8 +14,7 @@ v3.8.8.
 This file contains instructions for developers who want to add conversion pipelines.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 What the Engine itself needs is Resources/Engine/depends.php, & --setup installs it with the application's own half. Run  php <entry point> -v  to see what an installation has.
@@ -305,6 +304,16 @@ Read these before writing code. They are preconditions, not steps.
       the subsystem rather than the package, so one version lives in one place.
   7h. `$Capabilities` is the CEILING. Detection may narrow it & may never exceed it.
   7i. `$PipelineExclude` removes a pair from the cross product. `pdf>pdf` is the usual case.
+  7l. `$PipelinePairPriority` gives a pair a place in the order of its own, from v5.1.8, written as
+      `$PipelineExclude` writes a pair, so a pipeline can go after another on some pairs & first on
+      the rest. `'stl>glb' => 460` puts ModelBlender after the Model pipeline's 450 on that pair.
+      An entry whose place is not a whole number from 0 to 999999 takes the pair from the pipeline,
+      so a mistake never puts it first, & a declaration that is not an array refuses the pipeline.
+  7m. `$PipelineMayLack` names, for a pair, one lowercase word for what your result may lack where
+      your pipeline converts a file after another failed on it, from v5.1.8, such as `animation`.
+      The user is told so, in words an interface keeps for each word. A word an interface does not
+      know is told as the file differing from what the first choice makes. Name it only where it is
+      so, & leave a pair out where nothing is known to be lost.
   7j. Add your folder & its version to `$EngineAcceptedPipelines` in
       `Resources/Contract/app-engine-config.php`. Nothing in the Engine changes for it.
       That list is an ALLOWLIST rather than a convenience. A folder that is not named there
@@ -330,8 +339,11 @@ Read these before writing code. They are preconditions, not steps.
       limited, sandboxed or not, so never compare the command returned with the one handed
       in. A pipeline that builds its command differently without a sandbox asks
       `sandboxWasBuilt()` straight after, from v5.0.0, as the shared LibreOffice module does.
-  8f. ROUTE ON WHAT A TOOL CAN WRITE, NOT ON WHAT IT CAN READ. Assimp reads OFF & has no OFF
-      exporter, & an input based route retried an impossible command until it timed out.
+  8f. ROUTE ON WHAT A TOOL CAN WRITE, NOT ON WHAT IT CAN READ. Assimp reads more than it
+      writes, & an input based route retried an impossible command until it timed out. The
+      Model pipeline routes on both, so each upload is read by one program & each output
+      written by the one that writes it, & refuses a format neither reads with its own number
+      before anything runs.
   8g. Gate on `verifiedToolPath()` first. Error out with your reserved number.
       `verifiedToolVerdict()` gives the reason a tool was refused, for that error to name.
   8h. Build the command once, before the retry loop. It never changes.
@@ -352,6 +364,12 @@ Read these before writing code. They are preconditions, not steps.
       when the output still does not exist, & name the number of attempts made.
   8l. Log dependency output under `$Verbose`, but only when it is not blank.
   8m. Clean up every local in the cleanup line. Never null anything you return.
+  8n. GIVE A TOOL A FOLDER OF ITS OWN WHERE IT WRITES MORE THAN IT IS ASKED FOR. A converter
+      that writes a side file, or names a file beside its input, sees the user's own folder
+      when it is handed a path there. The workFolder.php shared module makes a private folder
+      beside the staged input. The Data, LaTeX, Trace & Model pipelines copy the input in, run
+      the tool there, move only the output out & take the folder away, & the Model pipeline
+      gives its tool an in folder, read only, & an empty out folder.
 
 9. Check `convertFiles()` for globals & proper conversion type routing.
   9a. `convert()` no longer carries a branch per family. It asks Pipeline Core whether any
@@ -369,7 +387,12 @@ Read these before writing code. They are preconditions, not steps.
   9g. ORDER BETWEEN FAMILIES IS STILL THE POSITION OF AN ENTRY IN THESE MAPS.
       `$PipelinePriority` orders the implementations WITHIN one family. Lower runs first, &
       ties break on folder name. `resolvePipelineCandidates()` filters on the family before it
-      looks at priority, so a priority never moves one family ahead of another.
+      looks at priority, so a priority never moves one family ahead of another. A pair's own place,
+      `$PipelinePairPriority`, from v5.1.8, takes the place of the priority for that pair alone.
+      Where two or more implementations convert a pair, the next is tried when one fails, inside a
+      window of time they share, & a user is told when a second choice made the file. Nothing a
+      failed attempt wrote is left beside the user's files. A pipeline does nothing for any of it,
+      & returns its six values as before. DEVELOPMENT_NOTES.txt says how each works.
       `Stream` stays LAST in both maps, because its outputs are ordinary audio & video formats
       & a local file must reach the converter that reads files rather than the one that
       fetches a URL. Its priority of 900 does not enforce that. The map order does.

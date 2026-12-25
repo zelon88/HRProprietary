@@ -14,8 +14,7 @@ v3.8.3.
 This plain text file describes resource rate limiting, how it works, and how to make use of it.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 Resource rate limiting requires no dependency that the Engine does not already require.
@@ -527,11 +526,6 @@ Video's. As shipped:
   Video                                 7200
   Any other type                        600
 
-The library's Graph, LaTeX, Markup, Email, Scad, Data & SVG pipelines still carry a timeout of their
-own, inside the sandbox, & whichever comes first stops the command. Each figure above is the default
-its pipeline carries, so an administrator who gives one of them longer gives its type longer here too.
-HRConvert2's pipelines dropped theirs for this one.
-
 An entry that is not a whole number of seconds is warned of & the default is used. A default that
 is not one is warned of & 600 is used, which configuration cannot change.
 
@@ -545,6 +539,15 @@ IT BOUNDS EACH COMMAND. A conversion of several steps, such as an image OCR read
 take several times as long in all. A scan is the exception, from v5.1.7. OCR draws & reads its pages
 one at a time, two commands a page, so its pages together are given no longer than OCR's limit. One
 that takes longer is stopped before its next page with error 15020, & nothing is handed over.
+
+WHERE TWO OR MORE PIPELINES CAN CONVERT A PAIR, EVERY ATTEMPT AT ONE CONVERSION SHARES A WINDOW, from
+v5.1.8. When one pipeline fails the next is tried, & each would add its own commands' time to the
+wait. --Maximum Fallback Runtime-- is how many times its type's limit the attempts may take together,
+2 as shipped, timed from the first command, & 0 gives them no shared window. Each pipeline's turn is
+an even share of what is left of the window, so the last always has a fair try, & each command is
+given no more than its turn has left, to the nearest second. A pipeline that cannot run uses none of
+its turn. Once the window is spent no further pipeline is tried, & a warning says so. A type with no
+limit has no window, & a conversion only one pipeline can convert here is not affected.
 
 timeout goes outside everything else, so the scope, the niceness & the ceilings stop with the
 sandbox. It sends TERM & never KILL. Bubblewrap ends on TERM & takes the sandbox with it. A command
@@ -564,7 +567,8 @@ not the result. pipelineRetryIsDue() removes what such an attempt left before it
 to ask again, so a part is never offered, & a converter a ceiling killed is asked again rather than
 having its part kept. A pipeline that runs a command another way asks discardInterruptedOutput()
 itself. A converter the time limit stopped is warned of, naming --Maximum Per Conversion Runtime--,
-because only the operator can give a type more time.
+because only the operator can give a type more time, & --Maximum Fallback Runtime-- as well where a
+window was open.
 
 WITH RESOURCE AWARENESS ON, the listener also reaps a worker that outlives --Default Expected
 Runtime-- plus --Worker Stale Grace Period--. The reaper ends the worker, & the time limit still

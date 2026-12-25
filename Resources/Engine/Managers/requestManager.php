@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / This file is the Request Manager. It is a manager subcomponent of the Engine.
 // / The Request Manager owns the only socket a worker may address. It refuses a request a
 // / worker may not issue & forwards the rest, so a budget request reaches the Resource
@@ -33,7 +33,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, A m
 
 // / -----------------------------------------------------------------------------------
 // / The version of this manager. Read by the Engine WITHOUT executing this file.
-$ManagerVersion = 'v5.1.7';
+$ManagerVersion = 'v5.1.8';
 // / -----------------------------------------------------------------------------------
 
 
@@ -48,12 +48,13 @@ function runRequestManager() {
   $RequestManagerExitedCleanly = FALSE;
   $socketServer = FALSE;
   $serverIsOpen = $keepRunning = $forwardWasDelivered = FALSE;
-  $socketPath = $coreSocket = '';
+  $socketPath = $coreSocket = $resourceSocket = '';
   $managerMessages = $managerConnections = $forwardedReply = $replyPayload = array();
   $messagesReceived = $messageIndex = 0;
   $lastLogRefresh = time();
   $socketPath = buildManagerSocketPath('request-manager');
   $coreSocket = buildManagerSocketPath('core-manager');
+  $resourceSocket = buildManagerSocketPath('resource-manager');
   list ($serverIsOpen, $socketServer) = openManagerSocketServer($socketPath);
   if (!$serverIsOpen) errorEntry('The Request Manager could not open its socket!', 31001, TRUE);
   else {
@@ -68,6 +69,13 @@ function runRequestManager() {
       list ($messagesReceived, $managerMessages, $managerConnections) = receiveManagerMessages($socketServer, 'worker', (int)$ManagerMessageBatchSize, (int)$ManagerSocketTimeout);
       $messageIndex = 0;
       while ($messageIndex < $messagesReceived) {
+        // / A notice of which pipeline a job runs now goes straight to the Resource Manager, from v5.1.8, & waits for nobody. The Core
+        // / Manager waits on whoever it asks, & another job's question would wait behind a notice nobody needs answered.
+        if (isset($managerMessages[$messageIndex]['RequestType']) && $managerMessages[$messageIndex]['RequestType'] === 'name') {
+          sendManagerNotice($resourceSocket, $managerMessages[$messageIndex], 'internal');
+          if (is_resource($managerConnections[$messageIndex])) @fclose($managerConnections[$messageIndex]);
+          $messageIndex++;
+          continue; }
         // / A worker may not issue a manager instruction. Only these types pass.
         if (isset($managerMessages[$messageIndex]['RequestType']) && in_array($managerMessages[$messageIndex]['RequestType'], array('budget', 'release', 'extend', 'convertloc', 'storage'), TRUE)) {
           list ($forwardWasDelivered, $forwardedReply) = sendManagerMessage($coreSocket, $managerMessages[$messageIndex], 'core', (int)$ManagerSocketTimeout * 2);
@@ -83,7 +91,7 @@ function runRequestManager() {
         $messageIndex++; } }
     $RequestManagerExitedCleanly = TRUE; }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
-  purgeSensitiveMemory($EnableMemoryProtection, $socketServer, $serverIsOpen, $keepRunning, $forwardWasDelivered, $socketPath, $coreSocket, $managerMessages, $managerConnections, $forwardedReply, $replyPayload, $messagesReceived, $messageIndex, $lastLogRefresh);
+  purgeSensitiveMemory($EnableMemoryProtection, $socketServer, $serverIsOpen, $keepRunning, $forwardWasDelivered, $socketPath, $coreSocket, $resourceSocket, $managerMessages, $managerConnections, $forwardedReply, $replyPayload, $messagesReceived, $messageIndex, $lastLogRefresh);
   return $RequestManagerExitedCleanly; }
 // / -----------------------------------------------------------------------------------
 

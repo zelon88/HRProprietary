@@ -35,15 +35,14 @@
 // / Engine's commands & one of its own, & offers no web interface.
 // /
 // / File Information ...
-// / v4.3.2.
+// / v5.1.8.
 // / This file contains the configuration information for the Starter.
 // / Fill out this file completely & accurately before running the application.
 // / Serious filesystem damage could occur from incorrect directory settings.
 // / Be careful to preserve all syntax & formatting.
 // /
 // / Hardware Requirements ...
-// / This application requires at least a Raspberry Pi Model B+ or greater.
-// / This application will run on just about any x86 or x64 computer.
+// / See the application's README, where its requirements are kept & checked.
 // /
 // / Dependency Requirements ...
 // / The authoritative list of dependencies is Resources/Engine/depends.php & Resources/Contract/depends.php, the Engine's half & the application's, & nothing else.
@@ -65,7 +64,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Starter-2: This f
 // /   The version of the Starter in which this config file last gained or lost a setting.
 // /   The core refuses to run against a config file that is missing settings it requires.
 // /   Do not change this value by hand. An update & --config --repair keep it current.
-$ConfigVersion = 'v5.1.0';
+$ConfigVersion = 'v5.1.8';
 // / ------------------------------
 
 // / ------------------------------

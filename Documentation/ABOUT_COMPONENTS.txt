@@ -14,8 +14,7 @@ v3.8.8.
 This plain text file describes how HRConvert2 is divided into components, how each one is verified, and what happens when one is missing or does not match.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 A component requires nothing this application does not already require. Every component is optional & the core runs without all of them.
@@ -268,8 +267,8 @@ An application pins only the cores it uses. This heading carried a count until v
   $RequiredLanguageVersion         every language pack           EXACT.
   $RequiredConfigScript            the bootstrap script          EXACT.
 
-The Engine pins its own manager roles in getAcceptedManagers, so a manager is judged by the
-Engine that runs it rather than by the core. It pins its half of the dependency manifest,
+The Engine pins its own manager roles in getAcceptedManagers, & the looking glass with them, so a manager
+is judged by the Engine that runs it rather than by the core. It pins its half of the dependency manifest,
 Resources/Engine/depends.php, in getAcceptedEngineManifest from v4.2.4, for the same reason, & its
 Environment Core in getAcceptedEnvironmentCore from v4.3.1.
 

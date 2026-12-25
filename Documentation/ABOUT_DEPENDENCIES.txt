@@ -14,8 +14,7 @@ v3.9.7.
 This plain text file describes how a dependency is declared, found, approved & audited.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 What the Engine itself needs is Resources/Engine/depends.php, & --setup installs it with the application's own half. Run  php <entry point> -v  to see what an installation has.
@@ -473,10 +472,16 @@ so running it after a manifest change is safe.
 A date is written as M/D/YYYY, the way the changelog writes one, or as YYYY-MM-DD. A date with
 slashes is always read month first. --check has to compare a date against the calendar & a date
 nobody can parse cannot be checked, so an unparseable date is reported rather than ignored.
+--check says how many of the approvals the records hold it judged, from v5.1.8, because it judges
+the dependencies this tree's manifest declares & a record may hold more. Where it judged a part, no
+finding is no clean answer, & it says so.
 --check also reports an audited dependency that leaves Approved on, Expires on or Audited by
 empty, & a single line field that runs onto a second line, which usually means a label below
-it was deleted. An expiry on any day but 1 January of the year after approval is reported
-too, because every dependency comes up for audit together. From v5.1.0 it reports a status that
+it was deleted. Every approval expires on a 1 January, because every dependency comes up for audit
+together, & an expiry on any other day is reported too. From v5.1.8 so is one later than the rule
+allows, which is Purple_Team's MN-0006. An approval given on or after 1 November runs to 1 January
+of the year after next at the latest, & one given before to the next 1 January. Either may end on
+an earlier 1 January, as a final approval does. From v5.1.0 it reports a status that
 is neither ADOPTED nor OWNED, which approves nothing, & an expiry of NOT APPLICABLE on a
 dependency that is not OWNED, which only an owned one may write.
 
@@ -503,7 +508,7 @@ verified, & judges each approval in them one of four ways.
 
   current           The status is ADOPTED or OWNED, & it expires today or later, or it is
                     OWNED & its Expires on begins NOT APPLICABLE. An approval holds through
-                    the day it expires on, as --check has always read one.
+                    the day it expires on, in UTC.
   lapsed            It expires on a day before today.
   not yet audited   It has no status. NOT YET AUDITED is no status.
   invalid           Anything else. A status that approves nothing, an expiry missing or
@@ -537,6 +542,12 @@ TRUE, the record of the scanner --Default Virus Scanner-- names must approve wha
 every upload & conversion is refused. The application's own record decides nothing for a
 pipeline. What it holds runs for every pipeline or for none, & refusing one pipeline for it
 would mean refusing them all, so -v & --check-depends report it & nothing more.
+
+TODAY IS UTC'S, FOR THE ENGINE & FOR THE TOOL, FROM v5.1.8.
+An approval lapses at midnight in UTC, whatever zone the host & PHP keep. Until v5.1.8 the Engine
+asked PHP for the date & the tool asked the host, so between the two midnights one said an approval
+was current & the other that it had lapsed. In New York it lapses at 7 in the evening of the day it
+expires on in winter, & at 8 in summer.
 
 THE ENGINE & THE TOOL READ A RECORD THE SAME WAY, & A TEST HOLDS THEM TO IT.
 A record is read by the tool, which is Python & writes the records, & by the Dependency Core,

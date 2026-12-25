@@ -31,7 +31,7 @@ requireContainment();
 $contractText = (string)@file_get_contents($tree.'/Resources/Contract/app-engine-config.php');
 if (preg_match('/^\$EngineApplicationName = \'([A-Za-z0-9]+)\';$/m', $contractText, $nameMatch) !== 1) testStop($tree.' holds no contract that names its application.');
 $applicationName = $nameMatch[1];
-$entryPoint = (preg_match('/^\$EngineEntryPoint = \'([A-Za-z0-9_.-]+\.php)\';$/m', $contractText, $entryMatch) === 1) ? $entryMatch[1] : 'app.php';
+$entryPoint = testEntryPoint($tree);
 $entryText = (string)@file_get_contents($tree.'/'.$entryPoint);
 if (strpos($entryText, '$_POST[\'pdfworkSelected\']') === FALSE or strpos($entryText, '$_POST[\'convertSelected\']') === FALSE) {
   check('the '.$applicationName.' takes no request to read or convert a file, so nothing here is asked of it', is_file($tree.'/'.$entryPoint));
@@ -44,29 +44,12 @@ function firstProgram($programName) {
 foreach (array('magick', 'gs', 'pdfinfo', 'pdftotext', 'tesseract', 'bwrap', 'setpriv', 'setsid') as $programName) if (firstProgram($programName) === '') testStop($programName.' is not installed here, & this suite asks what the real one does. Nothing was run.');
 $webAccount = posix_getpwnam('www-data');
 if (!is_array($webAccount)) testStop('This machine has no www-data account to serve the application as. Nothing was run.');
+requireSandboxAs($webAccount['uid'], $webAccount['gid'], 'www-data');
 
-$hosted = mustBeInstallFolder('/var/www/html/HRProprietary/'.$applicationName);
 $scanFolder = makeFolder(scratchPath('scans'), 0700);
 $frameFolder = makeFolder(scratchPath('frames'), 0700);
 // The words a page's number is said in, one for each of its digits, because Tesseract reads a word of large letters more surely than a digit.
 $digitWords = array('ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE');
-
-// Runs the application's entry point in its hosted folder, as root, with the arguments named. Gives back its exit status & what it said.
-function application($arguments) {
-  global $hosted, $entryPoint;
-  if (!chdir($hosted)) testStop($hosted.' could not be entered.');
-  return runCommand(array_merge(array(PHP_BINARY, $entryPoint), $arguments)); }
-
-// Reads the install secret out of the file the application reads it from, as PHP's tokenizer finds it, so nothing in a comment is taken.
-function installSecretIn($secretPath) {
-  $secretFound = '';
-  $tokens = token_get_all((string)@file_get_contents($secretPath));
-  foreach ($tokens as $index => $token) if (is_array($token) && $token[0] === T_VARIABLE && $token[1] === '$SecretKey') {
-    $next = $index + 1;
-    while (isset($tokens[$next]) && ($tokens[$next] === '=' or (is_array($tokens[$next]) && $tokens[$next][0] === T_WHITESPACE))) $next++;
-    if (isset($tokens[$next]) && is_array($tokens[$next]) && $tokens[$next][0] === T_CONSTANT_ENCAPSED_STRING) $secretFound = trim($tokens[$next][1], '\'"'); }
-  if (preg_match('/^[0-9a-f]{64}$/D', $secretFound) !== 1) testStop($secretPath.' holds no install secret this suite can read.');
-  return $secretFound; }
 
 // Says a page's number as the words of its digits, as ONE TWO SEVEN for 127.
 function numberSaid($pageNumber) {
@@ -114,18 +97,11 @@ function makeScan($scanWord, $pageCount, $isSmall = FALSE) {
   if ($status !== 0 or trim($textSaid, " \n\f") !== '' or preg_match('/^Pages:\s+'.$pageCount.'$/m', $countSaid) !== 1) testStop('A scan of '.$pageCount.' page(s) that holds no text could not be made here. '.$said.$textSaid.$countSaid);
   return (string)file_get_contents($scanPath); }
 
-// Sends one request to the application, as a page sends a form, with the files named, & gives back the status & the answer.
+// Sends the application one request, as a page sends a form, with the files named, & gives back the status & the answer.
 function ask($fields, $files = array()) {
-  global $serverPort, $applicationName, $entryPoint, $tokenOne, $tokenTwo;
-  $boundary = 'suite'.bin2hex(random_bytes(12));
-  $body = '';
-  foreach (array_merge(array('Token1' => $tokenOne, 'Token2' => $tokenTwo), $fields) as $fieldName => $fieldValue) $body .= '--'.$boundary."\r\nContent-Disposition: form-data; name=\"".$fieldName."\"\r\n\r\n".$fieldValue."\r\n";
-  foreach ($files as $fileName => $fileContents) $body .= '--'.$boundary."\r\nContent-Disposition: form-data; name=\"file[]\"; filename=\"".$fileName."\"\r\nContent-Type: application/octet-stream\r\n\r\n".$fileContents."\r\n";
-  $body .= '--'.$boundary."--\r\n";
-  $answer = @file_get_contents('http://127.0.0.1:'.$serverPort.'/HRProprietary/'.$applicationName.'/'.$entryPoint.'?noGui=1', FALSE, stream_context_create(array('http' => array('method' => 'POST', 'timeout' => 300,
-    'ignore_errors' => TRUE, 'protocol_version' => 1.0, 'header' => 'Content-Type: multipart/form-data; boundary='.$boundary."\r\nUser-Agent: test_pdf_pages", 'content' => $body))));
-  $answerHeaders = isset($http_response_header) ? $http_response_header : array();
-  return array((preg_match('/^HTTP\/[0-9.]+ ([0-9]{3})/', (string)field($answerHeaders, 0), $statusMatch) === 1) ? (int)$statusMatch[1] : 0, (string)$answer); }
+  global $served, $applicationName, $entryPoint, $tokenOne, $tokenTwo;
+  list ($status, $headerLines, $answer) = askServed($served, '/HRProprietary/'.$applicationName.'/'.$entryPoint.'?noGui=1', array_merge(array('Token1' => $tokenOne, 'Token2' => $tokenTwo), $fields), $files);
+  return array($status, $answer); }
 
 // Finds the newest file of a name anywhere in the application's sessions, & gives back its path, or nothing.
 function inSession($fileName) {
@@ -168,31 +144,14 @@ function readScan($fileName, $scanContents, $textName, $method) {
 
 
 // The application is installed & served, as an administrator would.
-list ($madeStatus, $madeSaid) = runCommand(array('mkdir', '-p', $hosted));
-list ($copyStatus, $copySaid) = runCommand(array('cp', '-a', $tree.'/.', $hosted.'/'));
-if ($madeStatus !== 0 or $copyStatus !== 0) testStop('The '.$applicationName.' could not be copied to '.$hosted.'. '.$madeSaid.$copySaid);
-list ($configStatus, $configSaid) = application(array('--config', '--repair'));
-if ($configStatus !== 0 or preg_match('/^\$ConvertLoc = \'(\/DATA\/[A-Za-z0-9]+)\';/m', (string)@file_get_contents($hosted.'/Resources/config.php'), $locationMatch) !== 1) testStop('The configuration could not be written. '.$configSaid);
+list ($applicationName, $entryPoint, $hosted) = hostApplication($tree);
+if (preg_match('/^\$ConvertLoc = \'(\/DATA\/[A-Za-z0-9]+)\';/m', (string)@file_get_contents($hosted.'/Resources/config.php'), $locationMatch) !== 1) testStop('The configuration names no data location this suite can read.');
 $ConvertLoc = mustBeInstallFolder($locationMatch[1]);
-list ($fixStatus, $fixSaid) = application(array('-fp'));
+list ($fixStatus, $fixSaid) = runHosted($hosted, $entryPoint, array('-fp'));
 if (!is_file($ConvertLoc.'/Application/'.$entryPoint)) testStop('The application could not be installed. '.substr($fixSaid, -1500));
-$tokenOne = (string)random_int(100000000000000000, 999999999999999999);
-$tokenTwo = hash_hmac('sha256', $tokenOne, installSecretIn($ConvertLoc.'/Secrets/'.$applicationName.'-secret.php'));
+list ($tokenOne, $tokenTwo) = issueTokens($tree, readInstallSecret($ConvertLoc.'/Secrets/'.$applicationName.'-secret.php'));
 $LinesRead = array();
-$listening = stream_socket_server('tcp://127.0.0.1:0', $listenNumber, $listenText);
-if ($listening === FALSE) testStop('No port could be had on the loopback. '.$listenText);
-$serverPort = (int)substr(strrchr((string)stream_socket_get_name($listening, FALSE), ':'), 1);
-fclose($listening);
-$serverLog = writeScratchFile(scratchPath('server.log'), '', 0600);
-$server = proc_open(array(firstProgram('setsid'), firstProgram('setpriv'), '--reuid='.$webAccount['uid'], '--regid='.$webAccount['gid'], '--clear-groups', '--', PHP_BINARY, '-S', '127.0.0.1:'.$serverPort, '-t', '/var/www/html'),
-  array(0 => array('file', '/dev/null', 'r'), 1 => array('file', $serverLog, 'a'), 2 => array('file', $serverLog, 'a')), $serverPipes, '/var/www/html', array('PATH' => '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'));
-if (!is_resource($server)) testStop('PHP\'s own web server could not be started.');
-for ($attempt = 0; $attempt < 50; $attempt++) {
-  $probe = @stream_socket_client('tcp://127.0.0.1:'.$serverPort, $probeNumber, $probeText, 1);
-  if ($probe !== FALSE) break;
-  usleep(100000); }
-if ($probe === FALSE) testStop('PHP\'s own web server never answered. '.file_get_contents($serverLog));
-fclose($probe);
+$served = startServing($webAccount);
 
 
 // Part 1. The tools that run, & a scan of every shape the holds & the nonconformances name, by the method a page offers first & by the advanced one.
@@ -268,12 +227,8 @@ foreach (array('4.1' => 127, '4.2' => 128, '4.3' => 130) as $number => $pageCoun
 
 
 // The web server is stopped, with what it started.
-proc_terminate($server);
-$serverStatus = proc_get_status($server);
-for ($attempt = 0; $attempt < 50 && $serverStatus['running']; $attempt++) {
-  usleep(100000);
-  $serverStatus = proc_get_status($server); }
-check('5.1 PHP raised nothing of its own while the application answered', preg_match('/PHP (Fatal error|Warning|Notice|Deprecated|Parse error)/', (string)file_get_contents($serverLog)) !== 1, substr((string)file_get_contents($serverLog), -600));
+$raised = stopServing($served);
+check('5.1 PHP raised nothing of its own while the application answered', $raised === '', $raised);
 
 // Which ImageMagick ran is part of what this suite says, because a check of a PDF's pages holds for that one alone.
 $scriptText = (string)@file_get_contents($tree.'/Documentation/Build/build-imagemagick-v7.sh');

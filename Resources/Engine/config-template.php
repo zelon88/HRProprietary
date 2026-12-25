@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.2.1.
 // / THIS IS THE ENGINE'S HALF OF THE CONFIGURATION TEMPLATE, & everything below the marker is a
 // / real config.php fragment at the Engine's default values. Not a description of one.
 // / Every setting the kernel or the Engine reads is here, with its documentation, & nowhere else.
@@ -132,8 +132,8 @@ $RequireSandbox = TRUE;
 // /   This is the container equivalent of --Require Sandbox-- & exists because a container
 // /   cannot build a sandbox at all unless it was started with the correct options.
 // /   Outside a container this setting is not read. --Require Sandbox-- decides there.
-// /   Bubblewrap builds its sandbox from unprivileged user namespaces, & the default
-// /   container seccomp & AppArmor profiles both block the syscalls that requires.
+// /   Bubblewrap builds its sandbox from unprivileged user namespaces, & Docker's default
+// /   seccomp & AppArmor profiles both block what that requires.
 // /   A container started normally therefore has NO working sandbox, & requiring one would
 // /   mean refusing every conversion that depends on one.
 // /   If set to FALSE, a container without a working sandbox runs conversions unprotected,
@@ -146,11 +146,14 @@ $RequireSandbox = TRUE;
 // /   To give a container a working sandbox, start it with the following options.
 // /     --security-opt seccomp=unconfined
 // /     --security-opt apparmor=unconfined
-// /   Some hardened hosts block unprivileged user namespaces at the kernel level, & no
-// /   container option overrides that. Those hosts need a host side change instead.
+// /   No capability is needed, & --cap-add SYS_ADMIN does not build one.
+// /   Some hosts, Ubuntu's from 23.10 among them, refuse a user namespace to any program no
+// /   AppArmor profile grants one, whatever the container is given. Such a host needs a
+// /   profile of its own, named in the place of unconfined.
+// /   Documentation/ABOUT_NETWORK_ISOLATION.txt gives one, says what each option takes away
+// /   & what a tool can see from inside a sandbox built in a container.
 // /   Run -v inside the container to see whether a sandbox works.
-// /   The container is detected automatically & only when two independent signals agree,
-// /   because a false positive would relax this control on a bare metal server.
+// /   The container is detected automatically, by any one signal only a container leaves.
 // /   Valid options are TRUE or FALSE.
 // /   Default is FALSE.
 $RequireSandboxOnDocker = FALSE;
@@ -159,7 +162,7 @@ $RequireSandboxOnDocker = FALSE;
 // /   Each pipeline's folder holds a DEPENDENCY_APPROVALS.txt, a record of the dependencies it runs that says, for each one,
 // /   who audited it, when, & when that approval expires. See Documentation/ABOUT_DEPENDENCIES.txt.
 // /   An approval is current where its status is ADOPTED or OWNED & it has not expired. It holds through the day it
-// /   expires on, & an ADOPTED one expires on 1 January of the year after it was given.
+// /   expires on, in UTC, & an ADOPTED one expires on a 1 January, as ABOUT_DEPENDENCIES.txt says.
 // /   If set to TRUE, a pipeline whose record holds an approval that is not current, or that cannot be read, is offered
 // /   nowhere, & a request for it is refused with a warning.
 // /   A virus scanner is a pipeline too. With --Virus Scanning-- TRUE, an upload or a conversion its scanner cannot scan is
@@ -185,7 +188,7 @@ $RequireCurrentDependencyApprovals = FALSE;
 $ThrowSandboxWarning = TRUE;
 // /  --Stream Duration Timeout--
 // /   Set the maximum amount of time in minutes that FFMPEG will stream a file from a streaming provider for a user.
-// /   This setting must be lower than the PHP execution timer set in php.ini.
+// /   This setting must be lower than the PHP execution timer. -fp writes one two minutes longer, so run -fp once this is changed.
 // /   This setting must be lower than the --File Deletion Age Threshold-- located in the ---General Information--- section of this config.php file.
 // /   This setting is costly because it requires FFMPEG & the application to both maintain dedicated threads for the duration of the users stream.
 // /   On popular public facing servers, setting this too high can result in the server becoming overwhelmed by on-going streams.
@@ -663,6 +666,8 @@ $StorageCleanupInterval = 300;
 // /  --Application Name String--
 // /   The default name to display for this application.
 // /   You can change this to make it fit with other services your organization provides.
+// /   The installation's secret is kept under this name. Stop the listener before changing it, run -v as root once after, &
+// /   start the listener again. Every page is refused until root has run a command, & every session ends.
 // /   Default is the application's own name.
 $ApplicationName = 'Application';
 // /  --Application Title String--
@@ -807,7 +812,7 @@ $WarnOnCapabilityMismatch = TRUE;
 // /   Set this to the number of attempts to make during file operations.
 // /   The application will attempt significant file operations this many times, with a pause in between.
 // /   If a significant file operation fails, the application will retry the operation this many times.
-// /   A pipeline runs its converter up to this many times, until the converter produces something.
+// /   A pipeline whose converter was stopped from outside, as by a memory ceiling, runs it again, up to this many times in all.
 // /   Valid options are integers smaller than 10.
 // /   Default is 5.
 $RetryCount = 5;
@@ -844,8 +849,11 @@ $EnablePerConversionLimits = TRUE;
 // /   Scan's memory is the one figure that is never scaled. Only its processor share is.
 // /   A type that is not listed falls back to --Default Per Conversion Resources--.
 // /   An entry that cannot be read is reported & falls back to the default.
-// /   Valid keys are Document, Spreadsheet, Presentation, Image, Video, Audio, Archive,
-// /   Model, Scad, Drawing, SVG, Subtitle, Stream, OCR, Ebook & Scan.
+// /   Valid keys are the types the sandbox profiles name: Document, Image, Video, Archive, Model, Scad,
+// /   Drawing, SVG, OCR, Ebook, Scan, LaTeX, Markup, Graph, Trace, Data & Email.
+// /   Document covers Spreadsheet & Presentation, which LibreOffice converts under the same profile, &
+// /   Video covers Audio, Subtitle & Stream, which FFMPEG converts under the same one. An entry of theirs is
+// /   read by nothing, so a config.php that names one may lose it or keep it.
 // /   Scan covers BOTH virus scanners, ClamAV & ScanCore.
 // /   Be generous with Scan & treat its memory figure as a floor rather than a target.
 // /   A ClamAV signature database is well over a gigabyte once it is loaded, so a ceiling
@@ -853,22 +861,17 @@ $EnablePerConversionLimits = TRUE;
 // /   scan is then reported as a failed scan rather than as a memory problem.
 // /   If scans begin failing on a server where they used to work, raise this first.
 $MaximumPerConversionResources = array(
-  'Document'     => '50,512',
-  'Spreadsheet'  => '50,512',
-  'Presentation' => '50,768',
-  'Image'        => '75,1024',
-  'Video'        => '90,2048',
-  'Audio'        => '50,512',
-  'Archive'      => '50,512',
-  'Model'        => '75,2048',
-  'Scad'         => '75,1024',
-  'Drawing'      => '50,512',
-  'SVG'          => '50,512',
-  'Subtitle'     => '25,256',
-  'Stream'       => '90,2048',
-  'OCR'          => '75,1024',
-  'Ebook'        => '50,768',
-  'Scan'         => '50,2048');
+  'Document' => '50,512',
+  'Image'    => '75,1024',
+  'Video'    => '90,2048',
+  'Archive'  => '50,512',
+  'Model'    => '75,2048',
+  'Scad'     => '75,1024',
+  'Drawing'  => '50,512',
+  'SVG'      => '50,512',
+  'OCR'      => '75,1024',
+  'Ebook'    => '50,768',
+  'Scan'     => '50,2048');
 // /  --Default Per Conversion Resources--
 // /   The ceiling used for any conversion type not named above.
 // /   Same 'processor,memory' format.
@@ -886,6 +889,7 @@ $MinimumPerConversionResources = '10,128';
 // /   A converter can loop for ever over a crafted file, so this bounds what one upload can cost.
 // /   It applies whether or not --Enable Per Conversion Limits-- is TRUE, & it is never scaled by load.
 // /   It bounds each command, so a conversion of several steps may take several times as long.
+// /   Where two or more pipelines can convert a pair, --Maximum Fallback Runtime-- bounds every attempt at it together.
 // /   A command it stops is not attempted again, & whatever it had written is removed.
 // /   Set a type to 0 to give it no time limit.
 // /   With resource awareness on, the listener also reaps a worker that outlives --Default Expected
@@ -920,6 +924,16 @@ $MaximumPerConversionRuntime = array(
 // /   Valid options are whole numbers of seconds, 0 & larger.
 // /   Default is 600.
 $DefaultPerConversionRuntime = 600;
+// /  --Maximum Fallback Runtime--
+// /   How many times its type's time limit every attempt at one conversion may take together, where two or more pipelines can
+// /   convert the pair. When one pipeline fails the next is tried, & each would add its own commands' time to the wait.
+// /   Each pipeline's turn is an even share of what is left, so the last always has a fair try, & each command still stops at
+// /   its own type's limit. The type is the type of the first command the conversion runs.
+// /   A conversion only one pipeline can convert is not affected, & a type with no time limit has none here either.
+// /   Set to 0 to give the attempts no shared limit, so that each command keeps its own.
+// /   Valid options are whole numbers, 0 & larger.
+// /   Default is 2.
+$MaximumFallbackRuntime = 2;
 // /  --Enable Resource Awareness--
 // /   Allows the application to check a resource budget before starting a conversion.
 // /   Requires the coreManager.php component & a running listener.

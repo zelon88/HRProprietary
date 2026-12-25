@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The Extractor pipeline. pipelineCore.php loads it only to dispatch an Extract operation.
 // / Error block 39100 through 39104 belongs to this pipeline.
 // / It also raises 39000 through 39003, which belong to the archiveExtraction.php shared module it uses.
@@ -21,8 +21,8 @@
 // / A pipeline never prints. See contract 6.
 // / It is dispatched by runOperationPipeline('Extract'), never through convert().
 // / The extraction is extractArchiveContained(), in the shared module, & it is held to --Maximum Extracted Size-- & --Maximum Extracted Files--.
-// / What a session may hold is this application's policy, so every file is placed by the core's placeSessionFile(), which holds it to the names & formats an upload is.
-// / Files are scanned through runVirusScan(), verifyFile() & placeSessionFile() are the core's, & makeSessionWorkFolder() & removeWorkFolder() are the
+// / What a session may hold is this application's policy, so every file is placed by the Engine's placeSessionFile(), which holds it to the names & formats an upload is.
+// / Files are scanned through runVirusScan(), verifyFile() & placeSessionFile() are the Engine's, & makeSessionWorkFolder() & removeWorkFolder() are the
 // / workFolder.php shared module's, from v5.1.7.
 // / See Documentation/ABOUT_PIPELINE_COMPONENTS.txt for the contracts this file obeys.
 // /

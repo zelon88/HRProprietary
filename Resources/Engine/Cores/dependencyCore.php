@@ -12,7 +12,7 @@
 // / on a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / A detachable dependency management component. convertCore.php runs without it.
 // / This file defines functions only. setupCore.php & convertCore.php dispatch into them.
 // /
@@ -26,8 +26,7 @@
 // / A component reached some way nobody anticipated still cannot install a package.
 // /
 // / Hardware requirements ...
-// / This application requires at least a Raspberry Pi Model B+ or greater.
-// / This application will run on just about any x86 or x64 computer.
+// / See the application's README, where its requirements are kept & checked.
 // /
 // / Dependency requirements ...
 // / The authoritative list of dependencies is Resources/Engine/depends.php & Resources/Contract/depends.php, the Engine's half & the application's, & nothing else.
@@ -46,7 +45,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, A c
 
 // / -----------------------------------------------------------------------------------
 // / The component version. convertCore.php reads this without executing the file.
-$DependencyCoreVersion = 'v5.1.7';
+$DependencyCoreVersion = 'v5.1.8';
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
@@ -1538,7 +1537,7 @@ function checkDepends($subsystemFilter) {
       $stateMap[(string)$dependencyEntry['Name']] = array($detectedVersion, $dependencyStatus, $rawOutput, $binaryPath, $binaryOrigin, ($architectureIsSupported && ownBuildIsDeclared($resolvedEntry)), ($systemStatus === 'ok' ? $systemVersion : ''),
         (isset($resolvedEntry['Fallback']['Method']) && (string)$resolvedEntry['Fallback']['Method'] === 'release')); }
     foreach ($dependsManifest as $dependencyEntry) {
-      if (trim((string)$subsystemFilter) !== '' && stripos((string)$dependencyEntry['Subsystem'], trim((string)$subsystemFilter)) === FALSE) continue;
+      if (!subsystemIsNamed((string)$dependencyEntry['Subsystem'], $subsystemFilter)) continue;
       $detectedVersion = $stateMap[(string)$dependencyEntry['Name']][0];
       $dependencyStatus = $stateMap[(string)$dependencyEntry['Name']][1];
       $rawOutput = $stateMap[(string)$dependencyEntry['Name']][2];
@@ -1797,6 +1796,14 @@ function parseApprovalRecord($recordText) {
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
+// / A function to give the day an approval is judged on, from v5.1.8.
+// / Accepts nothing. Returns today's date in UTC as YYYY-MM-DD, whatever zone PHP or the host keeps, as the approvals tool does.
+// / Until v5.1.8 this was the date in PHP's zone & the tool's was the host's, so the two lapsed an approval hours apart.
+function approvalsToday() {
+  return gmdate('Y-m-d'); }
+// / -----------------------------------------------------------------------------------
+
+// / -----------------------------------------------------------------------------------
 // / A function to judge one dependency's approval, from v5.1.0.
 // / Accepts its Status & Expires on as parseApprovalRecord() read them, & today's date as YYYY-MM-DD, in that order.
 // / Returns its state & the reason, in that order. The state is one of four, exactly as the approvals tool's approval_state() says.
@@ -1890,14 +1897,14 @@ function checkApprovals($approvalRecords, $subsystemFilter) {
   $dependsManifest = $dependencyEntry = $subsystemNames = $recordApprovals = $approvalRecord = array();
   $manifestIsAvailable = $recordWasRead = FALSE;
   $cleanFilter = trim((string)$subsystemFilter);
-  $todayDate = date('Y-m-d');
+  $todayDate = approvalsToday();
   if ($cleanFilter !== '') list ($manifestIsAvailable, $dependsManifest) = verifyDependsManifest($RequiredDependsVersion);
   foreach ($dependsManifest as $dependencyEntry) if (is_array($dependencyEntry) && isset($dependencyEntry['Name'])) $subsystemNames[(string)$dependencyEntry['Name']] = (string)($dependencyEntry['Subsystem'] ?? '');
   foreach ((array)$approvalRecords as $recordLabel => $recordPath) {
     list ($recordWasRead, $recordApprovals) = readApprovalRecord($recordPath, $todayDate);
     if (!$recordWasRead && $cleanFilter === '') $ApprovalFindings[] = array('Record' => (string)$recordLabel, 'Path' => (string)$recordPath, 'Name' => '', 'State' => 'unread', 'Reason' => 'cannot be read', 'Expires' => '');
     foreach ($recordApprovals as $dependencyName => $approvalRecord) {
-      if ($cleanFilter !== '' && stripos((string)($subsystemNames[(string)$dependencyName] ?? ''), $cleanFilter) === FALSE) continue;
+      if (!subsystemIsNamed((string)($subsystemNames[(string)$dependencyName] ?? ''), $cleanFilter)) continue;
       $ApprovalFindings[] = array('Record' => (string)$recordLabel, 'Path' => (string)$recordPath, 'Name' => (string)$dependencyName, 'State' => (string)$approvalRecord['State'], 'Reason' => (string)$approvalRecord['Reason'], 'Expires' => (string)$approvalRecord['Expires']); } }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
   purgeSensitiveMemory($EnableMemoryProtection, $cleanFilter, $todayDate, $recordLabel, $recordPath, $dependencyName, $dependsManifest, $dependencyEntry, $subsystemNames, $recordApprovals, $approvalRecord, $manifestIsAvailable, $recordWasRead, $approvalRecords, $subsystemFilter);
@@ -2308,6 +2315,24 @@ function refreshSandboxBinary($dependsManifest, $subsystemFilter) {
 // / -----------------------------------------------------------------------------------
 
 // / -----------------------------------------------------------------------------------
+// / A function to say whether a subsystem is the one an operator named, from v5.1.8.
+// / Accepts the subsystem's name & what was typed after --subsystem. Returns TRUE where what was typed is the whole name, or whole
+// / words of it that stand together, whatever their case, & where nothing was typed, which covers every subsystem.
+// / 3D covers 3D Models & 3D Scenes. Data covers Structured Data & never Metadata, though that name holds it.
+function subsystemIsNamed($subsystemName, $subsystemFilter) {
+  // / Set variables.
+  global $EnableMemoryProtection;
+  $SubsystemIsNamed = FALSE;
+  $cleanFilter = trim((string)$subsystemFilter);
+  if ($cleanFilter === '') $SubsystemIsNamed = TRUE;
+  else $SubsystemIsNamed = (preg_match('/(?<![\p{L}\p{N}])'.preg_quote($cleanFilter, '/').'(?![\p{L}\p{N}])/iu', (string)$subsystemName) === 1);
+  // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
+  // / $SubsystemIsNamed is not purged, because it is the return value.
+  purgeSensitiveMemory($EnableMemoryProtection, $cleanFilter, $subsystemName, $subsystemFilter);
+  return $SubsystemIsNamed; }
+// / -----------------------------------------------------------------------------------
+
+// / -----------------------------------------------------------------------------------
 // / A function to name every dependency an install for a subsystem covers, from v5.1.0.
 // / Accepts the manifest & the subsystem filter, in that order. Returns an array keyed by the name of every entry covered, in the
 // / order each was found. The value is empty for an entry the filter names, & names the entry that requires it for one another
@@ -2323,12 +2348,11 @@ function subsystemInstallNames($dependsManifest, $subsystemFilter) {
   global $EnableMemoryProtection;
   $CoveredNames = array();
   $requirementsByName = $pendingNames = $dependencyEntry = array();
-  $cleanFilter = $requiringName = $requirementName = '';
-  $cleanFilter = trim((string)$subsystemFilter);
+  $requiringName = $requirementName = '';
   foreach ((array)$dependsManifest as $dependencyEntry) {
     if (!is_array($dependencyEntry) or !isset($dependencyEntry['Name'])) continue;
     $requirementsByName[(string)$dependencyEntry['Name']] = (isset($dependencyEntry['Requires']) ? (array)$dependencyEntry['Requires'] : array());
-    if ($cleanFilter !== '' && stripos((isset($dependencyEntry['Subsystem']) ? (string)$dependencyEntry['Subsystem'] : ''), $cleanFilter) === FALSE) continue;
+    if (!subsystemIsNamed((string)($dependencyEntry['Subsystem'] ?? ''), $subsystemFilter)) continue;
     $CoveredNames[(string)$dependencyEntry['Name']] = '';
     $pendingNames[] = (string)$dependencyEntry['Name']; }
   // / Each name is put on the list once, so a requirement two entries share, or a loop of requirements, ends.
@@ -2341,7 +2365,7 @@ function subsystemInstallNames($dependsManifest, $subsystemFilter) {
       $pendingNames[] = $requirementName; } }
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
   // / $CoveredNames is not purged, because it is the return value.
-  purgeSensitiveMemory($EnableMemoryProtection, $requirementsByName, $pendingNames, $dependencyEntry, $cleanFilter, $requiringName, $requirementName, $dependsManifest, $subsystemFilter);
+  purgeSensitiveMemory($EnableMemoryProtection, $requirementsByName, $pendingNames, $dependencyEntry, $requiringName, $requirementName, $dependsManifest, $subsystemFilter);
   return $CoveredNames; }
 // / -----------------------------------------------------------------------------------
 
@@ -2438,7 +2462,7 @@ function installDepends($authorizationToken, $subsystemFilter, $operatorConfirme
           // / A bundled dependency is never installed by anything & must not say it was.
           // / It ships inside this application, so there is no work for this run to do &
           // / no count to increment. Reporting an install would claim work that did not
-          // / happen, & it claimed exactly that for PyMeshLab & for ScanCore.
+          // / happen, & it claimed exactly that for ScanCore.
           // / Whether it actually works is a separate question that --check-depends answers,
           // / & a bundled file being on disk has never been evidence that it runs.
           if ((string)$dependencyEntry['Type'] === 'bundled') {
@@ -2535,7 +2559,7 @@ function updateDepends($authorizationToken, $subsystemFilter, $operatorConfirmed
           if ($commandExitCode !== 0) warningEntry('The package index could not be refreshed. Installs may fail or fetch stale versions.'); }
         print($Lol.'Upgrading installed dependencies.'.$Lol);
         foreach ($dependsManifest as $dependencyEntry) {
-          if (trim((string)$subsystemFilter) !== '' && stripos((string)$dependencyEntry['Subsystem'], trim((string)$subsystemFilter)) === FALSE) continue;
+          if (!subsystemIsNamed((string)$dependencyEntry['Subsystem'], $subsystemFilter)) continue;
           // / A bundled dependency travels with the application & is upgraded by updating it.
           // / An extension travels with PHP & is upgraded by upgrading PHP.
           // / A dependency of Type system travels with the operating system & is upgraded with it, from v4.3.4.
@@ -2626,7 +2650,7 @@ function uninstallDepends($authorizationToken, $subsystemFilter, $operatorConfir
       if ($UninstallSucceeded) {
         print($Lol.'Removing dependencies for '.trim((string)$subsystemFilter).'.'.$Lol);
         foreach ($dependsManifest as $dependencyEntry) {
-          if (stripos((string)$dependencyEntry['Subsystem'], trim((string)$subsystemFilter)) === FALSE) continue;
+          if (!subsystemIsNamed((string)$dependencyEntry['Subsystem'], $subsystemFilter)) continue;
           // / The core is never removed, whatever was asked for or confirmed.
           if ((string)$dependencyEntry['Subsystem'] === 'Core' or ((string)$dependencyEntry['Subsystem'] === 'Sandbox' && $dependencyEntry['Required'])) {
             print('  '.str_pad((string)$dependencyEntry['Name'], 20).'REFUSED, this is core infrastructure'.$Lol);

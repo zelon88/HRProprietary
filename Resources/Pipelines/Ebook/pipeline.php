@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The Ebook pipeline's converter. pipelineCore.php loads it only to dispatch an Ebook conversion.
 // / Error block 30000 through 30002 belongs to this pipeline.
 // / Calibre comes from verifiedToolPath(). It is this application's own copy of the release Calibre publishes, from v5.1.7.
@@ -38,7 +38,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-34000,
 // / --no-default-epub-cover is not passed, because a generated cover is expected behaviour.
 function convertEbooks($pathname, $newPathname, $extension) {
   // / Set variables.
-  global $Verbose, $Lol, $Lolol, $StopCounter, $SleepTimer, $EnableMemoryProtection;
+  global $Verbose, $Lol, $Lolol, $SleepTimer, $EnableMemoryProtection;
   // / The six value pipeline contract. Success, errors, path, extension, filename & PID.
   // / The last two keep their defaults, & $WorkerPID stays 0 unless a detached process is supervised.
   $OutputFilename = basename($newPathname);

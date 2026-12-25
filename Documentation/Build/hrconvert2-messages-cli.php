@@ -12,9 +12,9 @@
 // / an application rather than installed beside one.
 // /
 // / File Information ...
-// / v5.1.7.
-// / hrconvert2-messages-cli.php is the name engine-messages-cli.php had until v5.1.7, kept for one release so a command written with it still runs.
-// / It runs engine-messages-cli.php with the same arguments, & exits as it does. It is taken away in the release after v5.1.7.
+// / v5.1.8.
+// / hrconvert2-messages-cli.php is the name engine-messages-cli.php had until v5.1.7, kept so a command written with it still runs.
+// / It runs engine-messages-cli.php with the same arguments, & exits as it does. It is taken away once every application runs the new name.
 // / Purple_Team ASP-0005 gave the Engine's shared tools names of the Engine's own.
 // / It is a PHP build tool, so it is gated three ways, as the tool it runs is. See --About Where They Live-- in Documentation/ABOUT_QUALITY_CONTROL.txt.
 // / -----------------------------------------------------------------------------------

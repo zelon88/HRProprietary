@@ -59,7 +59,6 @@ $ConvertLoc = '';
 $SesHash = 'a-day';
 $SesHash2 = 'a-session';
 $PermissionLevels = 0755;
-$StopCounter = 1;
 $EnablePerConversionLimits = TRUE;
 $TestLog = array();
 // What each command was handed to run in a sandbox with: its profile, the folder shown beside its files & its variables.
@@ -168,6 +167,7 @@ image="$1"; out="$2.txt"; echo "$out" >> "$OUTPUTS_WROTE"
 second=no; case "$(cat "$image")" in *"PAGE NUMBER 2") second=yes;; esac
 case "$OUTPUTS_PLAN" in
   slow) sleep 1.1;;
+  muchtext) head -c "$OUTPUTS_BYTES" /dev/zero | tr "\\000" x > "$out"; exit 0;;
   halfread) if [ "$second" = yes ]; then printf "PAGE NUM" > "$out"; echo "Error during processing." >&2; exit 1; fi;;
   pagetextlink) if [ "$second" = yes ]; then ln -s "$OUTPUTS_SECRET" "$out"; exit 0; fi;;
   combinedlink) if [ "$second" = yes ]; then case "${2##*/}" in *-*) ln -s "$OUTPUTS_SECRET" "${2%-*}.txt";; *) ln -s "$OUTPUTS_SECRET" "$(dirname "$2")/document.txt";; esac; fi;;
@@ -363,6 +363,16 @@ check('1.16 a scan of 1001 pages is refused before one is drawn, & 15019 says so
 foreach (array('noroom' => 'ImageMagick could not write whole', 'halfread' => 'Tesseract could not read whole') as $plan => $what) {
   list ($succeeded, $output, $userFolder, $held) = ocrOnce('p1-'.$plan, 'scan.pdf', 'SCAN:3', 'txt', 2, $plan, FALSE);
   check('1.22 a page '.$what.', which ended with 1, is not taken for the page, & no part of the scan is handed over', !$succeeded && $output === NULL && errorsNumbered($held, 15005) === 1, var_export($output, TRUE).' '.implode(' | ', array_slice($held, -4))); }
+// The text of one scan is kept in memory until its last page is read, so the pages together may give 32 MiB & no more. A page's text is
+// followed by a line break. Purple_Team NCR-0070 found the limit held by no suite.
+$scanGives = array();
+foreach (array(16777215, 16777216, 33554434) as $pageBytes) {
+  putenv('OUTPUTS_BYTES='.$pageBytes);
+  list ($succeeded, $output, $userFolder, $held) = ocrOnce('p1-muchtext-'.$pageBytes, 'scan.pdf', 'SCAN:2', 'txt', 2, 'muchtext', FALSE);
+  $scanGives[$pageBytes] = array($succeeded, is_string($output) ? strlen($output) : 0, errorsNumbered($held, 15005), count(preg_grep('/^WARNING!!! The text Tesseract read from page [12] of 2 was refused\. /', $held)));
+  unset($output); }
+check('1.24 a scan whose pages together give 32 MiB of text is handed over, & one a byte longer, or whose first page alone is, is refused, & 15005 says so',
+  $scanGives === array(16777215 => array(TRUE, 33554432, 0, 0), 16777216 => array(FALSE, 0, 1, 1), 33554434 => array(FALSE, 0, 1, 1)), json_encode($scanGives));
 $ScanRuntime = 1;
 list ($succeeded, $output, $userFolder, $held) = ocrOnce('p1-slow', 'scan.pdf', 'SCAN:4', 'txt', 2, 'slow', FALSE);
 $calls = takeCalls();
@@ -554,7 +564,6 @@ foreach (array('paper.pdf' => 8005, 'paper.gif' => 8000) as $inputName => $error
 // tree that holds no convertCore.php is not asked.
 if (is_file($tree.'/convertCore.php')) {
   eval('namespace pc; function policyAnswerMemory(...$asked) { return array(FALSE, FALSE, \'unchecked\'); }');
-  eval('namespace pc; function resolveImageMagickConfigDir() { return \'\'; }');
   eval('namespace pc; function glob($pattern) { return array(); }');
   eval('namespace pc; function retirePolicyFile(...$asked) { \notHere(\'retirePolicyFile\'); }');
   liftFunctionsInto('pc', $tree.'/convertCore.php', array('verifyImageMagickPolicy'), array());

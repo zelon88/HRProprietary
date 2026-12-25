@@ -17,8 +17,7 @@ For the requests themselves, see ABOUT_REST_API.txt. For the commands, see ABOUT
 For what another application must supply, see ABOUT_ENGINE_CONTRACT.txt. For why it is shaped the way it is, see DEVELOPMENT_NOTES.txt.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 What the Engine itself needs is Resources/Engine/depends.php, & --setup installs it with the application's own half. Run  php <entry point> -v  to see what an installation has.
@@ -225,6 +224,9 @@ is offered wherever the tool is installed. Until v4.2.1 it was offered, & failed
 A name a step gives is checked before it is used. It is up to 64 characters, with no slash, no
 backslash, no control character & no leading dot. The operation then cleans it as it cleans a
 name a user types, & a name already taken is given the next free one, as it is for a button.
+A character is counted once however many bytes it takes, from v5.2.1, in a name, a Glob & a Regex
+alike. Until then bytes were counted, so a name of 25 Japanese characters was refused. A disk keeps
+255 bytes of a name, so one of more than 240 is refused, which takes 61 emoji.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -751,7 +753,7 @@ FileTypes maps a kind of file, a plain word, to the extensions it covers.
 
 SessionFiles names a function that lists a session folder's files as the application's pages
 list them. It is called with the folder & returns the names. Naming it gives the application's
-workflows the Select step, & HRConvert2 names getFiles(). An operation the application declares
+workflows the Select step, & HRConvert2 names the Engine's getFiles(). An operation the application declares
 under the name Select is left out & named in a warning, because the name is the Workflow Core's.
 
 A worker is the application's own entry point, & it continues the session it is handed. From

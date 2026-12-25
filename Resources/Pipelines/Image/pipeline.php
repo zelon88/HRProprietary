@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The Image pipeline's converter. pipelineCore.php loads it only to dispatch an Image conversion.
 // / Error block 8000 through 8008 belongs to this pipeline.
 // / The OCR pipeline raises 8001 for the same ImageMagick.
@@ -46,7 +46,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-34000,
 // / handed over as the whole. Purple_Team NCR-0046.
 function convertImages($pathname, $newPathname, $extension, $height, $width, $rotate) {
   // / Set variables.
-  global $Verbose, $Lol, $Lolol, $StopCounter, $SleepTimer, $DirSep, $EnablePerConversionLimits, $EnableMemoryProtection;
+  global $Verbose, $Lol, $Lolol, $SleepTimer, $DirSep, $EnablePerConversionLimits, $EnableMemoryProtection;
   // / The six value pipeline contract. Success, errors, path, extension, filename & PID.
   // / The last two keep their defaults, & $WorkerPID stays 0 unless a detached process is supervised.
   $OutputFilename = basename($newPathname);

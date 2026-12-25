@@ -174,7 +174,7 @@ check('an answer that is not TRUE is FALSE', sb\sandboxWasBuilt(1) === FALSE && 
 // Its command is limited either way, so the command it returns is never the one it was handed.
 function sandboxHooks($bubblewrapWorks, $sandboxIsRequired) {
   return array(
-    'verifySandboxLauncher' => function ($arguments, $count) use ($bubblewrapWorks) { return array('answer', $bubblewrapWorks ? array('/usr/bin/bwrap', "'/usr/bin/bwrap'", FALSE, FALSE, 'size') : array(FALSE, '', FALSE, FALSE, '')); },
+    'verifySandboxLauncher' => function ($arguments, $count) use ($bubblewrapWorks) { return array('answer', $bubblewrapWorks ? array('/usr/bin/bwrap', "'/usr/bin/bwrap'", FALSE, FALSE, 'size', ' --proc /proc') : array(FALSE, '', FALSE, FALSE, '', ' --proc /proc')); },
     'sandboxScratchFlags' => function ($arguments, $count) { return array('answer', array($arguments[0], ' --tmpfs', 0)); },
     'sandboxIdentityFlags' => function ($arguments, $count) { return array('answer', array(FALSE, '')); },
     'sandboxProfileAsks' => function ($arguments, $count) { return array('answer', FALSE); },
@@ -203,6 +203,16 @@ setHooks(sandboxHooks(FALSE, TRUE));
 list ($commandMayRun, $sandboxedCommand) = sc\sandboxCommand('tool '.escapeshellarg($sandboxInput).' '.escapeshellarg($sandboxOutput), $sandboxInput, $sandboxOutput, FALSE, 'generic');
 check('where a sandbox is required & none can be built, the command is refused, & sandboxWasBuilt() is told FALSE', $commandMayRun === FALSE
   && $BuiltAnswers === array(array(FALSE)), json_encode($BuiltAnswers));
+check('& the command is not handed back, from v5.1.8, so a caller that never asked whether it may run runs nothing', $sandboxedCommand === '', $sandboxedCommand);
+// What a profile sets for its tool reaches the tool without a sandbox too, from v5.1.8, after what the caller names, as it does in one.
+$EngineSandboxProfiles = array('setting' => array('Environment' => array('PROFILE_SAYS' => 'it\'s the profile\'s', 'BOTH_SAY' => 'profile')));
+setHooks(sandboxHooks(FALSE, FALSE));
+list ($commandMayRun, $sandboxedCommand) = sc\sandboxCommand('tool '.escapeshellarg($sandboxInput), $sandboxInput, $sandboxOutput, FALSE, ' Setting', '', array('CALLER_SAYS' => 'caller', 'BOTH_SAY' => 'caller'));
+setHooks(array());
+$EngineSandboxProfiles = array();
+$settingRan = runCommand(array('/bin/sh', '-c', preg_replace('/ tool .*$/', ' /bin/sh -c '.escapeshellarg('printf "%s|%s|%s" "$CALLER_SAYS" "$BOTH_SAY" "$PROFILE_SAYS"'), substr($sandboxedCommand, strlen('LIMITED ')))));
+check('a command run without a sandbox is given what its profile sets for its tool, after what its caller names, each whole', $commandMayRun === TRUE && strpos($sandboxedCommand, 'LIMITED env ') === 0
+  && json_encode($settingRan) !== FALSE && strpos(json_encode($settingRan), "caller|profile|it's the profile's") !== FALSE, $sandboxedCommand.' '.json_encode($settingRan));
 setHooks(array());
 // From v5.1.7 the Example's imagemagick, tesseract & mat2 profiles set RequireSandbox, so where no sandbox can be built each is refused,
 // & says why, though --Require Sandbox-- is FALSE, & a tool no such profile names runs as before. Purple_Team WO-0012. The tree's own
@@ -394,5 +404,25 @@ list ($converted, $converterRuns, $loopWaits) = convertAudioEnding(137);
 check('one KILL stopped is asked again, up to --File Operation Retry Count--, & waits before each', $converterRuns === 3 && $loopWaits === 2
   && $converted[0] === FALSE && $converted[1] === TRUE && logHas('produced no file after 3 attempt(s)'), $converterRuns.' run(s), '.implode(' | ', $TestLog));
 setHooks(array());
+
+// The last part. How long PHP lets a request run, which -fp writes for every PHP on the host. A request that supervises a stream is held for all of
+// it, & the setting that says how long that may be is in minutes. The folder it is written in is the scratch folder here, & PHP reads it back.
+$environmentFile = $tree.'/Resources/Engine/Cores/environmentCore.php';
+$phpFolder = makeFolder(scratchPath('php/conf.d'), 0755);
+eval('namespace ini; function glob($pattern) { return array($GLOBALS[\'phpFolder\']); } function is_dir($path) { return FALSE; } function phpConfigFolderIsLive($path) { return TRUE; }'
+  .' function engineApplicationName() { return \'Suite\'; } function engineApplicationSlug() { return \'suite\'; } function engineApplicationEntryPoint() { return \'suite.php\'; } function enginePolicyMarker() { return \'SUITE-MARKER\'; }');
+liftFunctionsInto('ini', $environmentFile, array('verifyPhpConfiguration', 'uploadCeilingMegabytes'), array());
+liftFunctionsInto('ini', $engineFile, array('networkPolicy'), array());
+$RunningAsRoot = TRUE;
+$DirSep = DIRECTORY_SEPARATOR;
+$Lol = PHP_EOL;
+$limitsWritten = array();
+foreach (array(1, 15, 18, 19, 21, 60, 600) as $StreamWatchTimeout) {
+  ob_start();
+  $iniAnswer = ini\verifyPhpConfiguration(TRUE);
+  ob_end_clean();
+  $iniText = (string)@file_get_contents($phpFolder.'/99-suite.ini');
+  $limitsWritten[$StreamWatchTimeout] = ($iniAnswer === array(TRUE, 1) or $iniAnswer === array(TRUE, 0)) ? (int)field((array)parse_ini_string($iniText), 'max_execution_time') : json_encode($iniAnswer); }
+check('PHP may run a request two minutes longer than the longest stream allowed, & never less than twenty, however many minutes that is', $limitsWritten === array(1 => 1200, 15 => 1200, 18 => 1200, 19 => 1260, 21 => 1380, 60 => 3720, 600 => 36120), json_encode($limitsWritten));
 
 finish('test_limits');

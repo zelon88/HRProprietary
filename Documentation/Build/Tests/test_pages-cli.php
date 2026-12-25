@@ -110,7 +110,7 @@ interfaceFile('Colorless/styleCore.php', $guard."\$interfaceColors = array();\n"
 
 
 // Part 1. What may name an interface, a language, a color & a file inside an interface.
-check('an interface is 1 to 64 letters, digits & underscores', interfaceNameIsUsable('Default') && interfaceNameIsUsable('My_Look2') && !interfaceNameIsUsable('../Default')
+check('an interface is 1 to 64 letters, digits & underscores', interfaceNameIsUsable('Default') && interfaceNameIsUsable('My_Look2') && !interfaceNameIsUsable('../Default') && !interfaceNameIsUsable("Default\n")
   && !interfaceNameIsUsable('Two Words') && !interfaceNameIsUsable(str_repeat('a', 65)) && !interfaceNameIsUsable('') && !interfaceNameIsUsable(array('Default')));
 check('a language is 2 or 3 lower case letters, with a region after a dash', languageCodeIsUsable('en') && languageCodeIsUsable('pt-BR') && languageCodeIsUsable('haw')
   && !languageCodeIsUsable('EN') && !languageCodeIsUsable('e') && !languageCodeIsUsable('en_US') && !languageCodeIsUsable('en-') && !languageCodeIsUsable("en\n"));

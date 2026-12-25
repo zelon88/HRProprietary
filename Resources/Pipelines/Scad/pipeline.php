@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.2.1.
 // / The Scad pipeline's converter. pipelineCore.php loads it only to dispatch a Scad conversion.
 // / Error block 27000 through 27009 belongs to this pipeline.
 // / It holds what OpenSCAD source means.
@@ -395,7 +395,7 @@ function convertSCAD($pathname, $newPathname, $extension) {
   $ConversionSuccess = $ConversionErrors = FALSE;
   $allSanitized = $readyToRender = $folderWasMade = $modelWasPlaced = $launcherMakesUserNamespace = FALSE;
   $scadBinary = $bwrapBinary = FALSE;
-  $sandboxLauncher = $scratchMode = $identityFlags = '';
+  $sandboxLauncher = $scratchMode = $identityFlags = $procFlags = '';
   $scratchFlags = ' --tmpfs';
   $filesSanitized = $referencesFound = $referencesResolved = $referencesRemoved = 0;
   $openscadExitCode = $missingIncludes = $timeoutSeconds = 0;
@@ -405,7 +405,7 @@ function convertSCAD($pathname, $newPathname, $extension) {
   // / A server that cannot isolate a render must refuse to render at all.
   // / The launcher built the proving sandbox, so it builds this one.
   // / On a kernel restricting unprivileged namespaces it is the application's bubblewrap, with its AppArmor profile.
-  list ($bwrapBinary, $sandboxLauncher, , $launcherMakesUserNamespace, $scratchMode) = verifySandboxLauncher();
+  list ($bwrapBinary, $sandboxLauncher, , $launcherMakesUserNamespace, $scratchMode, $procFlags) = verifySandboxLauncher();
   if ($bwrapBinary === FALSE) {
     $ConversionErrors = TRUE;
     errorEntry('Bubblewrap is missing or non functional, so OpenSCAD renders cannot be isolated!', 27007, FALSE); }
@@ -456,7 +456,8 @@ function convertSCAD($pathname, $newPathname, $extension) {
       .' --ro-bind-try /bin /bin'
       .' --ro-bind-try /etc/fonts /etc/fonts'
       .' --ro-bind-try /etc/ld.so.cache /etc/ld.so.cache'
-      .' --proc /proc'
+      // / A render's /proc is its own, or the one here where it may mount none, from v5.2.1, as the launcher found.
+      .$procFlags
       .' --dev /dev'
       .$scratchFlags.' /tmp'
       .$scratchFlags.' /run'
@@ -515,7 +516,7 @@ function convertSCAD($pathname, $newPathname, $extension) {
   if (file_exists($newPathname)) $ConversionSuccess = TRUE;
   // / Manually clean up sensitive memory. Helps to keep track of variable assignments.
   // / $openscadOutput may hold quoted source lines & is cleared like everything else.
-  purgeSensitiveMemory($EnableMemoryProtection, $sanitizedPath, $openscadCommand, $openscadOutput, $openscadExitCode, $missingIncludes, $timeoutSeconds, $readyToRender, $folderWasMade, $modelWasPlaced, $placeNotice, $scadBinary, $bwrapBinary, $launcherMakesUserNamespace, $identityFlags, $sandboxLauncher, $scratchMode, $scratchFlags, $allSanitized, $filesSanitized, $referencesFound, $referencesResolved, $referencesRemoved, $sandboxOutputName, $sandboxOutputPath, $pathname);
+  purgeSensitiveMemory($EnableMemoryProtection, $sanitizedPath, $openscadCommand, $openscadOutput, $openscadExitCode, $missingIncludes, $timeoutSeconds, $readyToRender, $folderWasMade, $modelWasPlaced, $placeNotice, $scadBinary, $bwrapBinary, $launcherMakesUserNamespace, $identityFlags, $procFlags, $sandboxLauncher, $scratchMode, $scratchFlags, $allSanitized, $filesSanitized, $referencesFound, $referencesResolved, $referencesRemoved, $sandboxOutputName, $sandboxOutputPath, $pathname);
   return array($ConversionSuccess, $ConversionErrors, $newPathname, $extension, $OutputFilename, $WorkerPID); }
 // / -----------------------------------------------------------------------------------
 

@@ -26,8 +26,7 @@ ENGINE_RECONCILIATION_HRCLOUD3.txt records each change. ABOUT_AUTHENTICATION.txt
 For how a library is kept, see ABOUT_STORAGE.txt. For each warning & error, see ERROR_DESCRIPTIONS.txt.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 PHP's sodium extension, which the Engine's half of the dependency manifest names as PHP Sodium. PHP has carried it since 7.2.
@@ -703,7 +702,11 @@ ENCRYPTION AT THE INSTALL LEVEL PROTECTS A DISK, NOT A SERVER. These are its lim
   One key at a time       Secrets holds one data key, so files two keys encrypted can never both be read. -fp refuses to make the
                           second.
   Moving a file           A file is not bound to its name or its library, so whoever can write the disk can swap two encrypted files,
-                          or put an older copy of one back. Each opens as what it is.
+                          or put an older copy of one back. Each opens as what it is. One they put there that is not encrypted is
+                          read as it is too, because a library may hold both, so a file that opens is no proof of who wrote it.
+  A level a user chose    From v5.1.0 it is recorded beside their files, so whoever can write the disk can take the record away, &
+                          what is written after is kept at the library's Encryption. On a disk somebody else runs, such as their
+                          network share, set Encryption itself to the level you want. config.php keeps that, & no library's disk does.
 
 ENCRYPTION AT THE USER LEVEL PROTECTS A USER'S FILES FROM A COPY OF THE SERVER, from v5.1.0. A copy of the data location,
 the installation & Secrets, the data key included, opens nothing a user's key sealed without their password or their recovery key.
@@ -729,10 +732,11 @@ These are its limits.
 
 AN APPLICATION KEEPS ITS LIBRARIES ENCRYPTED with these, beside what ABOUT_STORAGE.txt says it offers libraries with.
 
-  $RequiredEncryptionCoreVersion = 'v5.1.0';   In its entry point, as every Engine core is pinned exactly.
+  $RequiredEncryptionCoreVersion                  In its entry point, as every Engine core is pinned, at the version
+                                                  encryptionCore.php declares. A pin is exact, so it moves with the core.
   'Encryption' => 'install'                       In a library's settings, in the setting StorageLibraries names.
   'Encryption' => 'user'                          In a personal library's settings, from v5.1.0, where the application
-                                                  pins the Authentication Core at v5.1.0 too, which keeps each user's key.
+                                                  pins the Authentication Core too, which keeps each user's key.
   'EncryptionUpTo' => 'user'                      In a personal library's settings, from v5.1.0, to let each user raise
                                                   their own space from its Encryption up to the level it names.
   'Compression' => 'on'                           In a library's settings, from v5.1.7, to compress what is written

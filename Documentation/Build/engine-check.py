@@ -12,7 +12,7 @@
 # / an application rather than installed beside one.
 # /
 # / File Information ...
-# / v5.1.7.
+# / v5.1.8.
 # / This file checks the source for faults a human reading it will not reliably see.
 # /
 # / Run it from the installation root, beside the application's entry point, convertCore.php for HRConvert2.
@@ -1821,11 +1821,15 @@ def check_strict_contract(root, report):
 # / the command line. Above the first line that runs a command or reads or loads a file, it then asks the environment for each
 # / thing only a request carries & stops where one is there, & gives root up, the group before the user. A suite is root's to
 # / run, so it calls requireContainment() in place of those two, which the library in Documentation/Build/Tests defines.
-# / It cannot see whether a gate that is written works, whether a refusal follows from what it asked, or a build tool in any
-# / other language.
+# / From v5.1.8 a suite calls it before it lifts, runs, reads, writes or loads anything but that library. A call below the first of
+# / those would come too late to stop it. Purple_Team NCR-0070.
+# / It cannot see whether a gate that is written works, whether a refusal follows from what it asked, a function called above that
+# / one which does such work, or a build tool in any other language.
 BUILD_TOOL_GATE = re.compile(r"^if \(PHP_SAPI !== 'cli'\) \{[^}]*\b(?:die|exit)\(")
 REQUEST_VARIABLES = (("'REQUEST_METHOD'",), ("'HTTP_HOST'",), ("'GATEWAY_INTERFACE'",), ("'SERVER_NAME'", "'SERVER_SOFTWARE'"), ("'REMOTE_ADDR'",))
 BUILD_TOOL_WORK = re.compile(r'(?<![\w$>:\\])(?:exec|shell_exec|system|passthru|proc_open|popen|pcntl_exec|eval|include|include_once|require|require_once|fopen|file|file_get_contents|file_put_contents)\b\s*[(\'"$]|`')
+SUITE_WORK = re.compile(BUILD_TOOL_WORK.pattern + r'|(?<![\w$>:\\])(?:liftFunctions|liftFunctionsInto|liftAs|startCommand|runCommand|runFrom|makeFolder|writeScratchFile|setAside)\s*\(')
+SUITE_LIBRARY = "'Documentation/Build/Tests/testlib-cli.php'"
 def check_build_tools(root, report):
     faults = 0
     tools = []
@@ -1842,7 +1846,13 @@ def check_build_tools(root, report):
         if not BUILD_TOOL_GATE.match(' '.join(original[index].strip() for index in code)):
             report('TOOLS', name + ' does not begin by refusing every interface but the command line, with the line ABOUT_QUALITY_CONTROL.txt gives')
             faults += 1
-        if any('requireContainment(' in blanked[index] for index in code):
+        asked_at = next((index for index in code if 'requireContainment(' in blanked[index]), None)
+        if asked_at is not None:
+            # / The library defines what a suite calls, & begins nothing of its own.
+            early = [index for index in code if index < asked_at and SUITE_WORK.search(blanked[index]) and SUITE_LIBRARY not in original[index]]
+            if early and 'function requireContainment(' not in blanked[asked_at]:
+                report('TOOLS', name + ' line ' + str(early[0] + 1) + ' lifts, runs, reads, writes or loads something above requireContainment(), which must come first')
+                faults += 1
             continue
         work = next((index for index in code if BUILD_TOOL_WORK.search(blanked[index])), len(blanked))
         above = [index for index in code if index < work]

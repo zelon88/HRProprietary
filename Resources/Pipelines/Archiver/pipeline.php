@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The Archiver pipeline. pipelineCore.php loads it only to dispatch an Archive operation.
 // / Error block 4000 through 4006 belongs to this pipeline, & so does 13012.
 // / It also raises 13006, 13008, 13009 & 13010, which it shares with the Archive pipeline.
@@ -21,7 +21,7 @@
 // / A pipeline never prints. See contract 6.
 // / It is dispatched by runOperationPipeline('Archive'), never through convert().
 // / Until v4.1.6 this was archiveFiles() in convertCore.php, & every error number it raised came with it.
-// / Its tools come from verifiedToolPath(), files are scanned through runVirusScan(), & verifyFile() is the core's.
+// / Its tools come from verifiedToolPath(), files are scanned through runVirusScan(), & verifyFile() is the Engine's.
 // / See Documentation/ABOUT_PIPELINE_COMPONENTS.txt for the contracts this file obeys.
 // /
 // / <3 Open-Source

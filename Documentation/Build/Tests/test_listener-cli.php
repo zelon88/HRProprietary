@@ -34,6 +34,7 @@ $entryPoint = (preg_match('/^\$EngineEntryPoint = \'([A-Za-z0-9_.-]+\.php)\';$/m
 if (preg_match('/^\$EngineDispatchDirection = \'work-downward\';$/m', $contractText) === 1) {
   check('the '.$applicationName.' hands its work downward, so it opens no listener, & nothing here is asked of it', is_file($tree.'/'.$entryPoint));
   finish('test_listener'); }
+requireQuietMachine();
 
 // What the Engine would have set before the functions a job uses ran.
 $EnableMemoryProtection = TRUE;
@@ -121,6 +122,8 @@ function listenerSettles() {
 liftFunctions($tree.'/Resources/Kernel/kernel.php', array('getChildFunction', 'purgeSensitiveMemory', 'redeclare'), array());
 standInFor('job', array('applicationSetting', 'storageQuotaOwner'));
 liftFunctionsInto('job', $tree.'/Resources/Engine/engine.php', array('deriveManagerKey', 'encryptManagerMessage', 'decryptManagerMessage', 'sendManagerMessage', 'buildManagerSocketPath', 'requestConversionBudget', 'releaseConversionBudget'), array());
+// How a job's work ended goes back with its budget, from v5.1.8. A tree from before hands back the budget alone.
+liftFunctionsInto('job', $tree.'/Resources/Engine/engine.php', functionsHeld($tree.'/Resources/Engine/engine.php', array('takeJobOutcomes')), array());
 
 
 // Part 1. The application is installed & its listener started, as an administrator would.

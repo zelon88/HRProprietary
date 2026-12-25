@@ -14,8 +14,7 @@ v3.7.8.
 This plain text file describes the command line arguments HRConvert2 accepts & how to use them.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 What the Engine itself needs is Resources/Engine/depends.php, & --setup installs it with the application's own half. Run  php <entry point> -v  to see what an installation has.
@@ -119,6 +118,7 @@ code that root then runs. To correct anything, run -fp instead.
   -h, --help                  Display the built in help message.
   --help-all                  Display every option of every command, by section.
   --status                    Report listener, budget & data location state.
+  --status --watch            Watch what a running instance is doing, live. From v5.1.8.
   -c, --clean                 Sweep expired sessions from both data locations.
   -c=<minutes>                Sweep sessions older than that many minutes.
   -c=now                      Sweep every session regardless of age.
@@ -159,6 +159,7 @@ same reason, & --rotate-secret stops & restarts the listener through it. See the
 Root refuses an installation another account could change, & only the repairs run on one.
 See --CLI User Account Considerations--.
 The -v, -h, --help-all, --status & --pipeline arguments work when run as any user, & so do --workflow --list, --check & --export.
+--status --watch requires root or the web server user. Root draws, & a process of the web server user's asks the listener.
 --workflow --install, --install-staged & --remove require root.
 --workflow --discard-staged requires root or the web server user, & root hands it to the web server user.
 --account requires root or the web server user, & root hands it to the web server user.
@@ -314,7 +315,7 @@ configure & repair additionally require Setup Core.
   --setup --install-service                Install the listener service & the Environment Manager timer.
   --setup --install-complete               Install HRConvert2 & every dependency. Seven stages.
   --setup --reinstall-existing             Reinstall this installation in place.
-  --setup --subsystem=<Name>               Restrict the operation to one subsystem.
+  --setup --subsystem=<Name>               Restrict the operation to one subsystem, by its name or by whole words of it.
   -y, --yes                                Skip the confirmation prompt.
 
 EVERY OPTION ABOVE IS USED WITH --setup & NEVER ON ITS OWN.
@@ -714,7 +715,15 @@ WHICH VERSION IS INSTALLED.
   A partial version such as v3.6 is refused, because it names a series rather than a release.
   An update to the version already installed is refused as unnecessary.
 
-WHAT HAPPENS TO THE CONFIGURATION.
+WHAT HAPPENS TO THE CONFIGURATION, WHERE THE RELEASE BRINGS NO config.php. FROM v5.1.8.
+  An application may ship none, as HRCloud3 ships none, so that unpacking a release over an
+  installation keeps the one there. An update keeps it too, whole: every setting, array & comment
+  in it, & any the administrator added. The new release's own --config --repair then adds each
+  setting it needs that the file lacks, at its default, & the update NAMES each at its end.
+  Where one cannot be added the update is rolled back, & the file is as it was. Until v5.1.8 such an
+  application could not be updated here at all, & error 29006 said so in the log. Purple_Team NCR-0042.
+
+WHAT HAPPENS TO THE CONFIGURATION, WHERE THE RELEASE BRINGS ONE.
   The new release provides the file structure, the comments & the set of settings that exist.
   The live installation provides the value of every setting that exists in both.
   A setting that is new in the release keeps its new default.
@@ -732,7 +741,7 @@ WHAT HAPPENS TO THE CONFIGURATION.
 
 HOW THE REPLACEMENT IS PERFORMED.
   The release is downloaded & unpacked in a private working folder beside the installation.
-  The configuration is merged there, before anything touches the installation.
+  The configuration is merged or kept there, before anything touches the installation.
   The prepared release is moved next to the installation, on the same filesystem.
   The live data directory is moved into it, so no session is lost.
   The installation & the prepared release are then exchanged by two rename operations.
@@ -797,6 +806,30 @@ that user saw, because the state file belongs to that user & root reads none of 
 then names root as asking, & the web server user as answering. That is the true picture.
 
 This argument works when run as any user.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--About  --status --watch--
+
+Draws what a running instance is doing, about once a second, until Ctrl-C, or q & Enter, ends it. From v5.1.8.
+
+  sudo php convertCore.php --status --watch
+
+It shows the budget, the load & the memory, each job by the pipeline it runs & how long it has run, how
+many were done, failed, fell back, were refused by a gate, were deferred & were ended by force, the
+managers, & each disk by number. ABOUT_MANAGERS.txt says what each figure is, under --About The Looking Glass--.
+
+IT SHOWS NOTHING SENSITIVE OR PERSONAL. There is no file, folder, account, address or session in it, so a
+picture of it may be shown to anybody.
+
+IT ONLY LOOKS. Nothing it does changes anything, no job waits for it, & it writes nothing to the log.
+
+Where its output is not a terminal, or the terminal calls itself dumb, it prints one plain frame & ends, so
+a script may read it. It is 44 columns wide, which fits a phone.
+
+It exits 0 once it has drawn a frame, whatever the frame says, & 1 where it was refused.
+
+This argument requires root or the web server user. No other account can ask the listener anything.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------

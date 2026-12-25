@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / This file declares what the Model conversion pipeline is & what it can do.
 // / It is read by pipelineCore.php on every request & it must stay cheap.
 // / It assigns variables & does nothing else, with no functions, no logic & no output.
@@ -33,7 +33,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-34000,
 // / The version of this pipeline folder. Read without executing this file, then matched
 // / exactly against the pin in getAcceptedPipelines(). This version covers the whole
 // / folder, so pipeline.php beside it ships & moves with this file.
-$PipelineVersion = 'v5.1.7';
+$PipelineVersion = 'v5.1.8';
 
 // / What this pipeline is dispatched as. A conversion pipeline takes one file & returns
 // / the six value contract. An operation pipeline takes a selection & returns its own
@@ -108,6 +108,12 @@ $PipelineExclude = array(
 // / with NumPy 3.14, from v5.1.7. Bubblewrap is named because neither runs outside the sandbox. Until v5.1.7 this named PyMeshLab,
 // / MeshLab, Xvfb & the distribution's Python 3, which the pipeline parked in Resources/Pipelines/UNAPPROVED/ModelMeshLab ran.
 $PipelineDependencies = array('Assimp', 'trimesh', 'Python 3.14', 'NumPy 3.14', 'Bubblewrap');
+
+// / What this pipeline's result may lack where it converts a file after the ModelBlender pipeline failed on it, from v5.1.8.
+// / Blender goes first on these four because it keeps a model's animation across them. Where it fails & this pipeline answers, the
+// / animation may be gone, so the user is told so. Each word is put into the user's language by the interface.
+$PipelineMayLack = array(
+    'fbx>gltf' => 'animation', 'fbx>glb' => 'animation', 'gltf>fbx' => 'animation', 'glb>fbx' => 'animation');
 
 // / The tools this pipeline cannot run without, by their names in depends.php, from v4.2.1.
 // / A pipeline is offered only where one tool of each entry is installed. An array in it names tools any one of which will do.

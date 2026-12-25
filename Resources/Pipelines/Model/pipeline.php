@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The Model pipeline's converter. pipelineCore.php loads it only to dispatch a Model conversion.
 // / Error block 9000 through 9008 belongs to this pipeline.
 // / Assimp & Python 3.14 come from verifiedToolPath(), & trimesh, a library, from its verdict, which verifiedToolVerdict() gives.
@@ -249,7 +249,7 @@ function placeModelOutput($workOutput, $newPathname) {
 // / The function is longer than most, so it returns the six value contract, whose first value is its sanity check.
 function convertModels($pathname, $newPathname, $extension) {
   // / Set variables.
-  global $Verbose, $Lol, $Lolol, $StopCounter, $SleepTimer, $DirSep, $EnableMemoryProtection;
+  global $Verbose, $Lol, $Lolol, $SleepTimer, $DirSep, $EnableMemoryProtection;
   // / The six value pipeline contract. Success, errors, path, extension, filename & PID.
   // / The last two keep their defaults, & $WorkerPID stays 0 unless a detached process is supervised.
   $OutputFilename = basename($newPathname);

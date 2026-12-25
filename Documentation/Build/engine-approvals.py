@@ -8,7 +8,7 @@
 # / https://www.gnu.org/licenses/gpl-3.0.html
 # /
 # / FILE INFORMATION ...
-# / v5.1.7.
+# / v5.1.8.
 # / This file writes the two documents that ship beside every pipeline. The dependency
 # / approval record, & the README that introduces the pipeline & lists what it depends on.
 # /
@@ -50,6 +50,8 @@
 # /   python3 engine-approvals.py --states [RECORD ...]
 # /                                                Print the state of every approval in each record named, or in every record
 # /                                                this tree should hold, as the Engine judges it, one JSON list a line.
+# /   python3 engine-approvals.py --help       Print this.
+# /   It takes one of these at a time, from v5.1.8. An argument it does not know prints the usage, writes nothing & exits 2.
 # /
 # / A README holds no judgement & nothing a person writes, so it is rewritten every time
 # / rather than merged. An approval record is the opposite & is merged.
@@ -63,7 +65,7 @@ import datetime
 
 # / The version every record is written with. It moves only when what this writes into a record does, so a release that changes
 # / how a record is read or checked & not how one is written leaves every record as it was.
-TOOL_VERSION = 'v5.1.7'
+TOOL_VERSION = 'v5.1.8'
 # / The rule every document in Documentation is drawn with.
 RULE = '-' * 160
 UNANSWERED = 'NOT YET ANSWERED'
@@ -129,6 +131,18 @@ NO_EXPIRY = 'NOT APPLICABLE'
 APPROVING_STATUSES = ('ADOPTED', 'OWNED')
 # / The section every record opens with, which says what the record covers & is no dependency's.
 ABOUT_SECTION = 'About This Record'
+# / The month the renewal window opens in, from v5.1.8. An approval given from then on counts for the whole of the year ahead.
+RENEWAL_MONTH = 11
+
+# / What --help prints, & what an argument this does not know is answered with, from v5.1.8.
+USAGE = '''Usage: python3 Documentation/Build/engine-approvals.py [OPTION]
+  Writes any dependency approval record that does not exist yet, where no option is given.
+  --refresh              Rewrite the facts in every record & keep the answers.
+  --check                Report gaps & expiries, & write nothing. Exits 1 on a finding.
+  --readme               Rewrite every pipeline README.md.
+  --states [RECORD ...]  Print the state of every approval, as the Engine judges it, & write nothing.
+  --help                 Print this & write nothing.'''
+MODES = ('--refresh', '--check', '--readme', '--states')
 
 # / A subsystem that belongs to the application rather than to any single pipeline. These are
 # / recorded once in Documentation rather than repeated in every pipeline folder.
@@ -224,7 +238,7 @@ def read_programs(block):
 # / The code is the ground truth for a tool the pipeline asks for by name.
 # / A pipeline that isolates a command depends on Bubblewrap whether it names it or not.
 # / The subsystem catches a dependency the pipeline reaches through a shared module or an
-# / interpreter rather than through verifiedToolPath, such as PyMeshLab in the Model pipeline.
+# / interpreter rather than through verifiedToolPath, such as trimesh in the Model pipeline.
 # / -----------------------------------------------------------------------------------
 def dependencies_for_pipeline(folder, manifest, subsystem, declared):
     found = set()
@@ -503,8 +517,7 @@ def render_header(subject):
             'The procedure these questions come from is in Documentation/ABOUT_DEPENDENCIES.txt.',
             '',
             'HARDWARE REQUIREMENTS ...',
-            'This application requires at least a Raspberry Pi Model B+ or greater.',
-            'This application will run on just about any x86 or x64 computer.',
+            'See the application\'s README, where its requirements are kept & checked.',
             '',
             'DEPENDENCY REQUIREMENTS ...',
             'The authoritative list of dependencies is Resources/Engine/depends.php & Resources/Contract/depends.php, the Engine\'s half & the application\'s, & nothing else. Run  php convertCore.php -v  to see what this installation has.',
@@ -591,6 +604,26 @@ def read_date(written):
 
 
 # / -----------------------------------------------------------------------------------
+# / A function to give the day an approval is judged on, from v5.1.8.
+# / Accepts nothing. Returns today's date in UTC, wherever this runs, which is the date the Engine's approvalsToday() gives.
+# / Until v5.1.8 this asked the host for its local date & the Engine asked PHP for its own, so the two lapsed an approval hours apart.
+# / -----------------------------------------------------------------------------------
+def approvals_today():
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
+# / -----------------------------------------------------------------------------------
+# / A function to give the last day an approval may expire on, from v5.1.8.
+# / Accepts the date the approval was given. Returns the date.
+# / Every approval expires on a 1 January, so every dependency comes up for audit together. One given from November on is given in
+# / the season the year ahead is audited in, so it may run to 1 January of the year after next. One given earlier may run to the next.
+# / -----------------------------------------------------------------------------------
+def latest_expiry(approved):
+    year = approved.year + (2 if approved.month >= RENEWAL_MONTH else 1)
+    return datetime.date(year, 1, 1) if year <= datetime.MAXYEAR else datetime.date.max
+
+
+# / -----------------------------------------------------------------------------------
 # / A function to judge one approval, from v5.1.0.
 # / Accepts its answers & today's date. Returns its state, the word --check reports it with & the reason, in that order.
 # / The state is one of four, & the Engine's approvalState() gives exactly the same one.
@@ -652,15 +685,33 @@ def check_approval(shown, name, written, today):
     if value and '\n' not in value and read_date(value) is None:
         print('  UNREADABLE ' + shown + ' :: ' + name + ' approved on "' + value + '", which is neither YYYY-MM-DD nor M/D/YYYY')
         findings += 1
-    # / An approval expires on 1 January of the year after it was given, so every dependency
-    # / comes up for audit together. An expiry on any other day is outside that policy.
+    # / An approval expires on a 1 January, no later than latest_expiry() says. An earlier one is a choice whoever gave it may make, as a
+    # / final approval does, from v5.1.8. An expiry on any other day, or one that is over by the day it was given, is outside the policy.
     approved = read_date(written.get('Approved on', ''))
     expires = read_date(written.get('Expires on', ''))
-    if approved is not None and expires is not None and expires != datetime.date(approved.year + 1, 1, 1):
-        print('  OFFPOLICY ' + shown + ' :: ' + name + ' expires on ' + written['Expires on'] + '. An approval given in '
-              + str(approved.year) + ' expires on 01/01/' + str(approved.year + 1) + '.')
-        findings += 1
+    if approved is not None and expires is not None:
+        latest = latest_expiry(approved)
+        if (expires.month, expires.day) != (1, 1) or expires > latest or expires <= approved:
+            print('  OFFPOLICY ' + shown + ' :: ' + name + ' expires on ' + written['Expires on'] + '. An approval given on ' + written['Approved on']
+                  + ' expires on a 1 January after that, & no later than ' + latest.strftime('%m/%d/%Y') + '.')
+            findings += 1
     return findings
+
+
+# / -----------------------------------------------------------------------------------
+# / A function to count the approvals --check could judge, from v5.1.8.
+# / Accepts the planned records. Returns how many it judged & how many the records hold, in that order.
+# / --check judges the dependencies this tree's manifest declares. A record may hold more, where the tree carries a pipeline it does not
+# / accept, as the kit's Starter does, & those are judged nowhere here. So the two counts are said, & a part is never taken for the whole.
+# / -----------------------------------------------------------------------------------
+def count_judged(planned):
+    judged = 0
+    held = 0
+    for path, title, explanation, names, manifest in planned:
+        is_record, sections = read_sections(path)
+        held += len(sections)
+        judged += len([section for section in sections if section in names])
+    return judged, held
 
 
 # / -----------------------------------------------------------------------------------
@@ -671,7 +722,7 @@ def check_approval(shown, name, written, today):
 # / -----------------------------------------------------------------------------------
 def check_records(planned):
     findings = 0
-    today = datetime.date.today()
+    today = approvals_today()
     for path, title, explanation, names, manifest in planned:
         shown = os.path.relpath(path)
         if not os.path.exists(path):
@@ -689,15 +740,42 @@ def check_records(planned):
     return findings
 
 
+# / -----------------------------------------------------------------------------------
+# / A function to read what this was asked to do, from v5.1.8.
+# / Accepts the arguments as they were given. Returns the option, the records named for --states & what is wrong, in that order.
+# / The option is empty where none was given, which writes the records that are missing. That is why anything not understood is refused
+# / before a file is looked at. Until v5.1.8 each option was looked for by name, & --help, which was not one, wrote records.
+# / -----------------------------------------------------------------------------------
+def read_arguments(arguments):
+    if any(argument in ('-h', '--help') for argument in arguments):
+        return '--help', [], ''
+    if not arguments:
+        return '', [], ''
+    option = arguments[0]
+    rest = arguments[1:]
+    if option not in MODES:
+        return '', [], 'does not know ' + option
+    if option == '--states':
+        unknown = [argument for argument in rest if argument.startswith('-')]
+        return option, rest, ('does not know ' + unknown[0] + ' beside --states' if unknown else '')
+    return option, [], ('takes nothing after ' + option + ', & was given ' + rest[0] if rest else '')
+
+
 def main():
+    option, named, problem = read_arguments(sys.argv[1:])
+    if problem:
+        print(os.path.basename(__file__) + ' ' + problem + '. Nothing was written.\n\n' + USAGE, file=sys.stderr)
+        return 2
+    if option == '--help':
+        print(USAGE)
+        return 0
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
     planned = plan_records(root)
-    if '--states' in sys.argv:
+    if option == '--states':
         # / The records named, or every record this tree should hold, & a line for each section of each, as a JSON list of the record,
         # / the dependency, the state & the expiry as written, because a value may hold anything, a tab or a second line included.
         # / A record that is not one is printed once, with no dependency & the state unread.
-        named = sys.argv[sys.argv.index('--states') + 1:]
-        today = datetime.date.today()
+        today = approvals_today()
         for path in (named or [record[0] for record in planned]):
             is_record, names = read_sections(path)
             if not is_record:
@@ -708,15 +786,23 @@ def main():
                 written = answers.get(name, {})
                 print(json.dumps([path, name, approval_state(written, today)[0], written.get('Expires on', '')]))
         return 0
-    if '--check' in sys.argv:
+    if option == '--check':
         print('Checking ' + str(len(planned)) + ' dependency approval record(s) under ' + root + '.')
         print()
         findings = check_records(planned)
+        judged, held = count_judged(planned)
         print()
-        print(('No finding. Every record exists & nothing has expired.' if findings == 0
-               else str(findings) + ' finding(s). A finding is work to do, not a broken tree.'))
+        print('Judged ' + str(judged) + ' of the ' + str(held) + ' approval(s) these records hold, on ' + approvals_today().isoformat() + ' in UTC.')
+        if judged < held:
+            print('This tree\'s manifest declares no more of them, so ' + str(held - judged) + ' were not looked at. Check those from a tree whose manifest does.')
+        if findings:
+            print(str(findings) + ' finding(s). A finding is work to do, not a broken tree.')
+        elif judged < held:
+            print('No finding in what was judged.')
+        else:
+            print('No finding. Every record exists & nothing has expired.')
         return 1 if findings else 0
-    if '--readme' in sys.argv:
+    if option == '--readme':
         manifest = read_manifest(root)
         pipelines = os.path.join(root, 'Resources', 'Pipelines')
         written = 0
@@ -742,7 +828,7 @@ def main():
             written += 1
         print('Wrote ' + str(written) + ' pipeline README(s).')
         return 0
-    refresh = '--refresh' in sys.argv
+    refresh = option == '--refresh'
     written = 0
     kept = 0
     for path, title, explanation, names, manifest in planned:

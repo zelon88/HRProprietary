@@ -18,8 +18,7 @@ For the procedure for writing a pipeline, see CREATING_CONVERSION_PIPELINES.txt.
 For general quality & security standards, see CODING_CONVENTIONS.txt.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 What the Engine itself needs is Resources/Engine/depends.php, & --setup installs it with the application's own half. Run  php <entry point> -v  to see what an installation has.
@@ -93,7 +92,7 @@ because it converts nothing, & what it places is held to the names & formats an 
 The Metadata pipeline makes a copy of each file it is handed without the metadata it carries, with
 mat2, beside the file, & returns the name of every copy. The PDF pipeline serves two operations,
 & the method it is handed says which. merge puts a selection of PDFs into one & split makes a PDF
-of each page. Each places what it makes through the core's placeSessionFile(), as the Extractor
+of each page. Each places what it makes through the Engine's placeSessionFile(), as the Extractor
 does, so nothing in the session is written over & every name is held to what an upload's is.
 The Preview pipeline, from v5.1.7, draws a picture of each model of a selection with Blender, & places
 each picture through placeSessionFile() as the Metadata pipeline places a copy.
@@ -267,6 +266,13 @@ Every administrator facing setting lives in config.php & is owned by Setup Core.
                          its name in Resources/Pipelines/Gates. The pipeline is never handed an input
                          named here unjudged. Undeclared, every input is open. ABOUT_THE_GATE.txt
                          says how an entry is read.
+  $PipelinePairPriority  Array of 'input>output' pair => integer. Optional, from v5.1.8. A pair's own
+                         place in the order, in place of $PipelinePriority for that pair alone. An
+                         entry that cannot be read takes the pair from the pipeline, & a value that
+                         is not an array refuses it. CREATING_CONVERSION_PIPELINES says how.
+  $PipelineMayLack       Array of 'input>output' pair => one lowercase word. Optional, from v5.1.8.
+                         What the pipeline's result may lack where it converts a file after another
+                         failed on it, such as animation, which the user is told.
   $PipelineSharedModules Array of shared module file names to load first. Optional.
 
 $PipelineEntryPoint MUST BE UNIQUE ACROSS EVERY INSTALLED PIPELINE.
@@ -501,6 +507,11 @@ Contracts 1 through 3 are unchanged & still live in CREATING_CONVERSION_PIPELINE
         the Archiver refuses any other before it touches a file. Until v4.1.6 every bootable
         disk image was offered for archiving a file, & each failed, because only the Archive
         pipeline makes one, from an archive that already holds a bootloader.
+    6j. What an operation left out, it does not return. It goes on without a file verifyFile()
+        refuses, one that is gone among them, from v5.2.1. The core asks the Engine's
+        takeFilesLeftOut() for their names once the operation is done, & says them in its answer.
+        The Example prints a line of markup for each, as it does for what a second choice made. A
+        merge makes one file of a whole selection, so it makes nothing without one of them.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -625,7 +636,7 @@ core validators underneath.
 
 --A config note for whoever fetches next--
 
-$AllowStreamOverHTTP, $StreamConnectionTimeout, $MaxStreamInspectionFileSize & $StreamTemp
+$AllowStreamOverHTTP, $StreamConnectionTimeout & $MaxStreamInspectionFileSize
 are named for streaming because streaming was the only caller when they were written. They
 govern EVERY caller of downloadRemoteFileForInspection(), not only the Stream pipeline.
 They were not renamed, for the same reason $StreamWatchTimeout was not. An administrator's
@@ -711,8 +722,10 @@ The other three pieces are already written & are not yours to touch.
   bubblewrap dies with its parent.
 
   max_execution_time HAS TO EXCEED IT. A PHP worker is held for the whole supervision
-  window. verifyPhpConfiguration() already derives the limit from $StreamWatchTimeout &
-  writes it, so this is handled, but it is why the limit is what it is.
+  window. verifyPhpConfiguration() already derives the limit from $StreamWatchTimeout, which
+  is in minutes, & writes it in seconds with two minutes over, & never less than 20 minutes,
+  so this is handled, but it is why the limit is what it is. -fp writes it again once the
+  setting is changed.
 
 --The names are historical & are staying that way--
 
@@ -821,7 +834,8 @@ An earlier draft defined it as the union of config.php & what the tool reports. 
 magick -list format & read what ImageMagick offers as readable. MSL is a scripting language
 it executes. HTTP, HTTPS & FILE fetch a remote address without passing any guard this
 application owns. That definition would have made all four uploadable, because $Allowed is
-built from the accepted arrays & verifyFile() gates on $Allowed.
+built from the accepted arrays & the Engine's verifyFile() gates on it, through the contract's
+AllowedExtensions.
 The declaration is the ceiling. Detection is a filter beneath it. config.php is the veto
 beneath that. A format survives all three or it is not offered.
 
