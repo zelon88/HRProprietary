@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The Preview pipeline, from v5.1.7. pipelineCore.php loads it only to dispatch a Preview operation.
 // / Error block 9200 through 9219 belongs to this pipeline.
 // / It declares the Blender shared module, which Pipeline Core loads before it.
@@ -22,8 +22,8 @@
 // / It is dispatched by runOperationPipeline('Preview'), never through convert().
 // / Blender reads the model with the importer its format names, frames it with a camera of its own & draws it with Workbench, through
 // / Mesa with no GPU, or with Cycles on the processor, inside the sandbox, as a jpg or a webp.
-// / Files are scanned through runVirusScan(), & verifyFile(), previewOperationFormats() & placeSessionFile() are the core's.
-// / judgeInputAtGate() is the Pipeline Core's & cleanFiles() & removeGateFolder() the Engine's.
+// / Files are scanned through runVirusScan(). judgeInputAtGate() & previewOperationFormats() are the Pipeline Core's, & verifyFile(),
+// / placeSessionFile(), cleanFiles() & removeGateFolder() the Engine's.
 // / See Documentation/ABOUT_PIPELINE_COMPONENTS.txt for the contracts this file obeys.
 // /
 // / <3 Open-Source

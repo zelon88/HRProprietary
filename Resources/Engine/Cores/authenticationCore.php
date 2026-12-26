@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The Authentication Core, one of the Engine's cores.
 // / It keeps accounts, signs users in & out, confirms an address, recovers an account & limits how often each may be tried.
 // / A signed in page holds a key in its memory & nowhere a browser keeps for a site, so no cookie is ever set.
@@ -50,7 +50,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! Engine-35000, A c
 
 // / -----------------------------------------------------------------------------------
 // / The version of this component. Read by the application without executing this file.
-$AuthenticationCoreVersion = 'v5.1.7';
+$AuthenticationCoreVersion = 'v5.1.8';
 // / -----------------------------------------------------------------------------------
 
 
@@ -3084,6 +3084,8 @@ function sendOpenerPolicy() {
 // / Content-Security-Policy frame-ancestors 'self' lets only a page of this site hold one of its pages in a frame, & X-Frame-Options
 // / SAMEORIGIN says the same to a browser that reads only that. A response that sends a policy of its own later, as a download does,
 // / replaces the first, & keeps the second.
+// / Documentation/Build/engine-headers.txt lists what is sent here & by sendOpenerPolicy(), from v5.1.8, & test_headers-cli.php holds every
+// / application to it. A header added here is added there.
 function sendFramingPolicy() {
   // / Set variables.
   $PolicyWasSent = FALSE;

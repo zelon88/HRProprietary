@@ -14,8 +14,7 @@ v3.9.0.
 This plain text file describes the quality control tooling, what each check looks for, and what each one cannot see.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 The Python tools require Python 3. The Bash tool requires bash, awk, grep and sed.
@@ -62,8 +61,8 @@ THE SHARED TOOLS HAVE THE ENGINE'S NAMES, FROM v5.1.7.
 engine-check.py, engine-check.sh, engine-doccheck.py, engine-messages-cli.php, engine-approvals.py &
 engine-release-fetch.sh were named hrconvert2- until v5.1.7, because HRConvert2 wrote them first, & every
 application the Engine runs carried another product's names for its own tools. Purple_Team ASP-0005.
-Each old name stays for one release, as a wrapper that runs its tool with the same arguments & exits as
-it does, so a command written with it still runs. The wrappers go in the release after v5.1.7.
+Each old name stays as a wrapper that runs its tool with the same arguments & exits as it does, so a
+command written with it still runs. The wrappers go once every application runs the new names.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -294,7 +293,8 @@ DEPENDENCY_APPROVALS.txt. It has no twin.
   names       Every function & setting a document names still exists.
   marks       No mark says what no release did, from v5.1.7: that something was so from a release
               until the same one, that a message read two ways until one release, or that a release
-              corrected an advisory or an NCR the changelog gives to another.
+              corrected an advisory or an NCR the changelog gives to another. From v5.1.8, that no
+              mark names a release there was not, where the tree carries ENGINE_CHANGELOG.txt.
 
 The layout it holds files to is the one ABOUT_DOCUMENTATION.txt describes. A changelog, the
 application's CHANGELOG.txt or the Engine's ENGINE_CHANGELOG.txt, is the project's record, so
@@ -348,6 +348,11 @@ A placeholder in a line stands for something the call joins to its text, & somet
 joins stands for a placeholder, or for up to two words the line spells out. Neither stands for a
 sentence, so a call that begins with a name does not agree with every line that ends as it does.
 
+WHAT IT COULD NOT READ IT DID NOT CHECK, & IT SAYS SO, FROM v5.1.8.
+It drops root before it reads. A file that account cannot read, a folder it cannot list & a tree in
+which it finds no message each end it with 2, NOT CHECKED & the reason. Until v5.1.8 such a file
+counted as one with nothing in it, so a tree the account could not read passed every check.
+
 A MESSAGE HELD IN A VARIABLE IS EVERY TEXT THE VARIABLE IS GIVEN THAT CAN REACH THE CALL.
 Each must have its line. A text another call handed back, through list(), cannot be read, so such
 a call begins with a sentence of its own that says what was being done, & the notice follows it.
@@ -365,6 +370,71 @@ Example's assembly. The other three pass from the Starter's as well.
 
 It is a PHP build tool, gated three ways, as --About Where They Live-- describes. It gives up root
 where it is given it, because it only reads, so it needs no contained run.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--About Planting Faults--
+
+engine-plant-faults.py SHOWS THAT THE SUITES & THE CHECKERS FAIL WHERE THEY SHOULD, FROM v5.1.8.
+A suite that passes says that it found nothing. Whether it could have is what a planted fault shows.
+Canon planted its faults by hand until then, from a workspace nobody else could look in, so what a
+release's notes said of them could be read & not run again. Purple_Team NCR-0010.
+
+  sudo python3 Documentation/Build/engine-plant-faults.py
+  sudo python3 Documentation/Build/engine-plant-faults.py --suite=test_storage
+  python3 Documentation/Build/engine-plant-faults.py --list
+
+engine-faults.txt DECLARES EACH FAULT. It names the suite or the checker that is to catch it, the text
+to change, what to change it to & words of the line it is to be caught by. Failing for another reason
+is not catching it. A fault holds no version & no line number, so a release moves none of them. Where
+the code it was written for has changed, its text is not in the file once, & it is REFUSED rather than
+passed over, so a list that has fallen behind says so.
+
+NOTHING IS PLANTED IN THE TREE THE TOOL IS IN. From the root of the kit it assembles each example a
+fault needs into a new folder in /var/tmp, & in an application it copies that application's tree. Each
+file is written back & held to the digest it had before the next fault is planted, & once the last is
+taken out every suite & checker that was run is run again & must pass. The folder is left, with what
+each run printed.
+
+AN APPLICATION RUNS IT TOO, on the faults its own tree can hold. One for another example is SKIPPED &
+said so. An application keeps faults of its own in a list of its own, & names it with --faults=.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--About The Headers A Page Must Send--
+
+engine-headers.txt LISTS EVERY HEADER AN ANSWER MUST CARRY WHILE ACCOUNTS ARE ON, FROM v5.1.8.
+A signed in page holds its key in its tab, & these keep a page of another site away from it, as
+ABOUT_AUTHENTICATION.txt says. Until then nothing said which headers there must be, so one that was
+missing looked like nothing at all. Purple_Team CAPA-0001.
+
+  sudo bash Documentation/Build/Tests/contained-install.sh php Documentation/Build/Tests/test_headers-cli.php
+
+test_headers-cli.php holds an application to the list. It installs the application, turns accounts on
+& reads the headers of what is answered. It runs in any application as it is. A page only the
+application knows how to ask for is its own suite's to ask for, & headersLacking() in testlib-cli.php
+says what that page's headers lack.
+
+THE ENGINE DOES NOT READ THE LIST. A header its code loses is then missing from the page & still on
+the list, which is how it is seen. Add a new header in both places, & every application is held to it.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--About The Changelog Check--
+
+engine-changelog.py SAYS WHETHER A CHANGE TO THE CODE REACHED A CHANGELOG, FROM v5.1.8.
+Convention 11 has every code change in one, & nothing held anybody to it. Purple_Team ASP-0010.
+
+  python3 Documentation/Build/engine-changelog.py
+  python3 Documentation/Build/engine-changelog.py --staged
+  python3 Documentation/Build/engine-changelog.py --since=v5.1.7
+
+The first asks of everything not committed yet, the second of what the next commit would hold, & the
+third of everything since a release. It fails where a code file changed & neither CHANGELOG.txt nor
+ENGINE_CHANGELOG.txt gained a line. It exits 2, NOT CHECKED, where git could not be asked.
+
+IT READS WHAT git SAYS OF THE CHANGE & NEVER AN ENTRY, so it cannot say that what was written names
+what changed. Read the entry. The tool's own header says how a repository runs it before every commit.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------

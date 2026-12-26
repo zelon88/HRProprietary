@@ -73,7 +73,7 @@ standInFor('rs', array('verifySandboxLauncher', 'sandboxScratchFlags', 'sandboxI
 liftFunctionsInto('rs', $engineFile, array('sandboxSealFlags', 'sandboxCommand'), array());
 // The launcher is this machine's bubblewrap, a sandbox is required, & the command comes back unlimited, so it is run as it was built.
 setHooks(array(
-  'verifySandboxLauncher' => function ($arguments, $count) use ($Bubblewrap) { return array('answer', array($Bubblewrap, escapeshellarg($Bubblewrap), FALSE, FALSE, 'size')); },
+  'verifySandboxLauncher' => function ($arguments, $count) use ($Bubblewrap) { return array('answer', array($Bubblewrap, escapeshellarg($Bubblewrap), FALSE, FALSE, 'size', ' --proc /proc')); },
   'sandboxScratchFlags' => function ($arguments, $count) { return array('answer', array($arguments[0], ' --tmpfs', 0)); },
   'sandboxIdentityFlags' => function ($arguments, $count) { return array('answer', array(FALSE, '')); },
   'sandboxProfileAsks' => function ($arguments, $count) { return array('answer', FALSE); },
@@ -104,6 +104,7 @@ $readCommand = 'cat '.$SettingPath;
 list ($commandMayRun, $probeCommand) = buildSandbox('true', TRUE);
 list ($probeStatus, $probeSaid) = runSandboxed($probeCommand, FALSE);
 if ($commandMayRun !== TRUE or $probeStatus !== 0) testStop('A sandbox root builds does not run here, so nothing can be tried in one. bubblewrap said: '.trim($probeSaid));
+requireSandboxAs(65534, 65534, 'nobody');
 
 
 // Part 1. Root builds the sandbox, & runs it.

@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The OCR pipeline. pipelineCore.php loads it only to dispatch an OCR operation.
 // / Error block 15000 through 15020 belongs to this pipeline.
 // / It also raises 8001 for ImageMagick.
@@ -23,7 +23,7 @@
 // / It declares the LibreOffice shared module, as the Document pipeline does, & one request loads it once.
 // / It declares the work folder shared module, from v5.1.7, & reads every file in a folder of that file's own.
 // / Tesseract, Poppler Utils, PDFInfo, ImageMagick & Ghostscript come from verifiedToolPath().
-// / Files are scanned through runVirusScan(), & verifyFile() is the core's.
+// / Files are scanned through runVirusScan(), & verifyFile() is the Engine's.
 // / This pipeline carries its own ImageMagick policy, in Policy/policy.xml beside this file.
 // / It covers the page split that hands Tesseract an image, & nothing is written into the host.
 // / See Documentation/ABOUT_PIPELINE_COMPONENTS.txt for the contracts this file obeys.

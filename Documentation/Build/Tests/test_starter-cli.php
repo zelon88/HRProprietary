@@ -80,10 +80,10 @@ function namesIn($folderPath) {
   return $folderNames; }
 
 // The rows -v prints for each tier & each of the Engine's cores, as the Starter pins them.
-$tierRows = array("Starter 4.3.2\n", "  Kernel     5.1.7, requires 5.1.7\n", "  Engine     5.1.7, requires 5.1.7\n",
-  "             & its Environment Core 5.1.7, requires 5.1.7\n", "  Config     5.1.0, requires 5.1.0 or later\n");
-$coreRows = array("  Setup Core                  OK, 5.1.7\n", "  Dependency Core             OK, 5.1.7\n", "  Pipeline Core               OK, 5.1.0\n",
-  "  Workflow Core               OK, 5.1.7\n", "  Authentication Core         OK, 5.1.7\n", "  Email Core                  OK, 5.0.0\n", "  Event Core                  OK, 4.3.1\n");
+$tierRows = array("Starter 4.3.2\n", "  Kernel     5.2.1, requires 5.2.1\n", "  Engine     5.2.1, requires 5.2.1\n",
+  "             & its Environment Core 5.2.1, requires 5.2.1\n", "  Config     5.1.8, requires 5.1.8 or later\n");
+$coreRows = array("  Setup Core                  OK, 5.1.8\n", "  Dependency Core             OK, 5.1.8\n", "  Pipeline Core               OK, 5.1.8\n",
+  "  Workflow Core               OK, 5.2.1\n", "  Authentication Core         OK, 5.1.8\n", "  Email Core                  OK, 5.0.0\n", "  Event Core                  OK, 4.3.1\n");
 $noPipelines = "  Pipelines                   NONE, this application accepts none\n";
 
 list ($madeStatus, $madeSaid) = runCommand(array('mkdir', '-p', $hosted));
@@ -105,7 +105,7 @@ check('--config --repair writes config.php from both halves of the template', $s
   && preg_match('/Wrote [0-9]+ setting\(s\), all defaults\./', $said) === 1 && !phpComplained($said), $said);
 $configText = (string)@file_get_contents($hosted.'/Resources/config.php');
 check('config.php holds the Starter\'s own setting & version, & the defaults the Starter gives the Engine\'s', strpos($configText, "\$Greeting = 'Hello from the Starter.';") !== FALSE
-  && strpos($configText, "\$ConfigVersion = 'v5.1.0';") !== FALSE && strpos($configText, "\$ConvertLoc = '/DATA/Starter';") !== FALSE && strpos($configText, "\$ApplicationName = 'Starter';") !== FALSE);
+  && strpos($configText, "\$ConfigVersion = 'v5.1.8';") !== FALSE && strpos($configText, "\$ConvertLoc = '/DATA/Starter';") !== FALSE && strpos($configText, "\$ApplicationName = 'Starter';") !== FALSE);
 
 
 // Part 3. -v, before the Starter is installed.
@@ -166,6 +166,9 @@ clearstatcache();
 check('the installation is whole, & root\'s', is_file($installed.'/app.php') && is_file($installed.'/Resources/Engine/engine.php') && is_file($installed.'/Resources/config.php')
   && fileowner($installed) === 0 && fileowner($installed.'/app.php') === 0 && (fileperms($installed) & 0022) === 0, implode(' ', namesIn($installed)));
 check('-fp says nothing of the Example', !namesTheExample($said), $said);
+check('-fp says an application whose contract serves no folder serves none, & warns of nothing it should serve, from v5.1.8',
+  preg_match('/^  DATA Directory +not served +This application gives no folder to the web server to hand out\. No protection file is needed\.$/m', $said) === 1
+  && !allIn(array('No served location is set inside the hosted location'), $said) && !engineLogSays(array('No served location is set inside the hosted location')), $said);
 
 
 // Part 7. The installed copy, & the loader that runs it.
@@ -174,6 +177,8 @@ check('the installed copy\'s -v reports the installation & the hosted location a
   "  Installation                OK, /DATA/Starter/Application\n",
   "  Hosted location             OK, /var/www/html/HRProprietary/Starter. Serves the loader & 0 other file(s) from /DATA/Starter/Application.\n")), $said)
   && !namesTheExample($said) && !phpComplained($said), $said);
+$noFolderServed = "  Live exposure               NOT SERVED, This application gives no folder to the web server to hand out, so there is nothing to test.\n";
+check('-v says the same, & its log has no warning of a location nothing serves', strpos($said, $noFolderServed) !== FALSE && !engineLogSays(array('The exposure check could not run')), $said);
 list ($status, $said) = starter($hosted, array('-v'));
 check('the loader runs the installed copy', $status === 0 && strpos($said, "Starter 4.3.2\n") !== FALSE && strpos($said, "  Installation                OK, /DATA/Starter/Application\n") !== FALSE
   && !phpComplained($said), $said);
@@ -185,7 +190,7 @@ check('the loader hands the Starter\'s own command to the installed copy', $stat
 moveFile(mustBeInstallFolder($installed.'/'.$environmentCore), mustBeScratch(scratchPath('starter/environmentCore-installed.php')));
 list ($status, $said) = starter($installed, array('-v'));
 check('without its Environment Core the Engine loads & does not start, & -v says so & counts it as failed', $status === 0
-  && strpos($said, "  Engine     5.1.7, requires 5.1.7, & did not start\n") !== FALSE && strpos($said, 'The Engine loaded & did not start, so nothing else can be reported. Its log says why.') !== FALSE
+  && strpos($said, "  Engine     5.2.1, requires 5.2.1, & did not start\n") !== FALSE && strpos($said, 'The Engine loaded & did not start, so nothing else can be reported. Its log says why.') !== FALSE
   && strpos($said, '1 check(s) failed.') !== FALSE && !phpComplained($said), $said);
 list ($status, $said) = starter($installed, array('-h'));
 check('-h still answers, without the Engine\'s commands', $status === 0 && strpos($said, 'The Engine could not be loaded, so none of its commands are listed.') !== FALSE
@@ -198,16 +203,16 @@ moveFile(scratchPath('starter/environmentCore-installed.php'), mustBeInstallFold
 
 // Part 9. An Environment Core of another version is judged before it is loaded, & stops the Engine as a missing one does.
 $coreText = (string)file_get_contents($installed.'/'.$environmentCore);
-if (substr_count($coreText, "\$EnvironmentCoreVersion = 'v5.1.7';") !== 1) testStop('The installed Environment Core does not declare v5.1.7 once.');
-rewriteInstalled($installed.'/'.$environmentCore, str_replace("\$EnvironmentCoreVersion = 'v5.1.7';", "\$EnvironmentCoreVersion = 'v4.3.0';", $coreText));
+if (substr_count($coreText, "\$EnvironmentCoreVersion = 'v5.2.1';") !== 1) testStop('The installed Environment Core does not declare v5.2.1 once.');
+rewriteInstalled($installed.'/'.$environmentCore, str_replace("\$EnvironmentCoreVersion = 'v5.2.1';", "\$EnvironmentCoreVersion = 'v4.3.0';", $coreText));
 list ($status, $said) = starter($installed, array('-v'));
-check('an Environment Core of another version stops the Engine starting, & -v says so', $status === 0 && strpos($said, "  Engine     5.1.7, requires 5.1.7, & did not start\n") !== FALSE
+check('an Environment Core of another version stops the Engine starting, & -v says so', $status === 0 && strpos($said, "  Engine     5.2.1, requires 5.2.1, & did not start\n") !== FALSE
   && strpos($said, '1 check(s) failed.') !== FALSE && !phpComplained($said), $said);
 list ($status, $said) = starter($installed, array('--setup'));
 check('--setup is refused with status 1', $status === 1 && strpos($said, 'This command needs the Engine, which could not be loaded.') !== FALSE && !phpComplained($said), $said);
 rewriteInstalled($installed.'/'.$environmentCore, $coreText);
 list ($status, $said) = starter($installed, array('-v'));
-check('with its Environment Core as it shipped, the installed copy starts the Engine again', $status === 0 && strpos($said, "  Engine     5.1.7, requires 5.1.7\n") !== FALSE
+check('with its Environment Core as it shipped, the installed copy starts the Engine again', $status === 0 && strpos($said, "  Engine     5.2.1, requires 5.2.1\n") !== FALSE
   && strpos($said, 'did not start') === FALSE && strpos($said, $noPipelines) !== FALSE, $said);
 
 
@@ -223,13 +228,13 @@ $incompleteContract = str_replace(array("\n\$EngineEntryPoint = 'app.php';\n", "
 rewriteInstalled($contractPath, $strictContract);
 list ($status, $said) = starter($installed, array('-v'));
 check('in strict contract mode the Starter\'s contract sets every value the mode requires, & the Engine starts', $status === 0
-  && strpos($said, "  Engine     5.1.7, requires 5.1.7\n") !== FALSE && strpos($said, 'did not start') === FALSE && strpos($said, $noPipelines) !== FALSE
+  && strpos($said, "  Engine     5.2.1, requires 5.2.1\n") !== FALSE && strpos($said, 'did not start') === FALSE && strpos($said, $noPipelines) !== FALSE
   && !phpComplained($said), $said);
 check('& nothing in root\'s log says 31027', !engineLogSays(array('Starter-31027, ')), implode(' ', namesIn('/DATA/Starter/Engine')));
 rewriteInstalled($contractPath, $incompleteContract);
 list ($status, $said) = starter($installed, array('-v'));
 check('with $EngineEntryPoint commented out & $EngineApplicationLayout indented the Engine does not start, & -v says so & counts it as failed', $status === 0
-  && strpos($said, "  Engine     5.1.7, requires 5.1.7, & did not start\n") !== FALSE && strpos($said, 'Its log says why.') !== FALSE
+  && strpos($said, "  Engine     5.2.1, requires 5.2.1, & did not start\n") !== FALSE && strpos($said, 'Its log says why.') !== FALSE
   && strpos($said, '1 check(s) failed.') !== FALSE && !phpComplained($said), $said);
 check('& root\'s log names both, with ERROR 31027', engineLogSays(array('Starter-31027, ', 'does not set $EngineEntryPoint, $EngineApplicationLayout.')),
   implode(' ', namesIn('/DATA/Starter/Engine')));
@@ -240,11 +245,17 @@ list ($status, $said) = starter($installed, array('-fp'));
 check('-fp is refused with status 1', $status === 1 && strpos($said, 'This command needs the Engine, which could not be loaded.') !== FALSE && !phpComplained($said), $said);
 rewriteInstalled($contractPath, str_replace("\n\$EngineStrictContract = TRUE;\n?>", "\n?>", $incompleteContract));
 list ($status, $said) = starter($installed, array('-v'));
-check('without strict contract mode the same contract starts the Engine, on its defaults', $status === 0 && strpos($said, "  Engine     5.1.7, requires 5.1.7\n") !== FALSE
+check('without strict contract mode the same contract starts the Engine, on its defaults', $status === 0 && strpos($said, "  Engine     5.2.1, requires 5.2.1\n") !== FALSE
   && strpos($said, 'did not start') === FALSE && !phpComplained($said), $said);
+// A location that is given the served role & is not inside the hosted location is one the application means to serve & cannot, so that is still a warning.
+rewriteInstalled($contractPath, str_replace("  'CacheLoc' => 'web',\n", "  'CacheLoc' => 'served',\n", $shippedContract));
+list ($status, $said) = starter($installed, array('-v'));
+check('with the served role given where nothing can be served, -v does not call that not served, & its log says why', substr_count($shippedContract, "  'CacheLoc' => 'web',\n") === 1
+  && strpos($said, '  Live exposure               UNVERIFIED, No served location is set inside the hosted location, so nothing could be tested.') !== FALSE
+  && engineLogSays(array('The exposure check could not run, because no served location is set inside the hosted location.')), $said);
 rewriteInstalled($contractPath, $shippedContract);
 list ($status, $said) = starter($installed, array('-v'));
-check('with its contract as it shipped, the installed copy starts the Engine', $status === 0 && strpos($said, "  Engine     5.1.7, requires 5.1.7\n") !== FALSE
+check('with its contract as it shipped, the installed copy starts the Engine', $status === 0 && strpos($said, "  Engine     5.2.1, requires 5.2.1\n") !== FALSE
   && strpos($said, 'did not start') === FALSE && (string)file_get_contents($contractPath) === $shippedContract, $said);
 
 // The Starter ships no bootstrap script, so --build --pins says it is not shipped & passes, from v5.1.0. Until then it said the pin could

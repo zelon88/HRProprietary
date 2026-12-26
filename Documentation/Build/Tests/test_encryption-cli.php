@@ -30,7 +30,7 @@ $tree = testTree(isset($argv[1]) ? $argv[1] : (string)getcwd());
 requireContainment();
 $encryptionCoreFile = $tree.'/Resources/Engine/Cores/encryptionCore.php';
 if (!is_file($encryptionCoreFile)) testStop($tree.' has no Encryption Core. This suite tests Resources/Engine/Cores/encryptionCore.php, from v5.1.0.');
-if (!extension_loaded('sodium')) testStop('PHP\'s sodium extension is not loaded here, & the Encryption Core is made of it.');
+requireExtension('sodium', 'the Encryption Core is made of it');
 if (!is_array(posix_getgrnam('www-data'))) testStop('This host has no www-data group, which Secrets is given here as -fp gives it to the web server account.');
 
 // What the kernel, the Engine & the application would have set before the Encryption Core was loaded.

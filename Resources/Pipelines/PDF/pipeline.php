@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The PDF pipeline. pipelineCore.php loads it only to dispatch a Merge or a Split operation.
 // / Error block 42000 through 42019 belongs to this pipeline.
 // / It is an operation pipeline, which merges a selection of PDFs into one, or makes a PDF of each page of every PDF it is handed.
@@ -21,7 +21,7 @@
 // / It is dispatched by runOperationPipeline('PDF'), never through convert().
 // / PDFUnite merges, PDFSeparate splits & PDFInfo counts pages, each inside the sandbox, in a folder of its own beside the session's.
 // / A split is held to --Maximum Extracted Files-- & --Maximum Extracted Size--, as an extraction is, because each makes a great many files from one.
-// / Files are scanned through runVirusScan(), verifyFile() & placeSessionFile() are the core's, & makeSessionWorkFolder() & removeWorkFolder() are the
+// / Files are scanned through runVirusScan(), verifyFile() & placeSessionFile() are the Engine's, & makeSessionWorkFolder() & removeWorkFolder() are the
 // / workFolder.php shared module's, from v5.1.7.
 // / See Documentation/ABOUT_PIPELINE_COMPONENTS.txt for the contracts this file obeys.
 // /

@@ -12,7 +12,7 @@
 # / an application rather than installed beside one.
 # /
 # / File Information ...
-# / v5.1.7.
+# / v5.1.8.
 # / This file is a SECOND OPINION on the source & is not the authoritative one.
 # / engine-check.py is authoritative. This exists so two implementations written in
 # / two languages can be asked the same question, & so a disagreement between them is a
@@ -630,7 +630,8 @@ check_logo() {
 # / -----------------------------------------------------------------------------------
 # / CHECK. Every PHP build tool is gated, from v5.1.7. ABOUT_QUALITY_CONTROL.txt says what each gate is for.
 # / The python tool checks the same shapes, & says what neither can see. This one reads each file as one line, without the
-# / lines that are a comment on their own, & blanks no string.
+# / lines that are a comment on their own, & blanks no string. From v5.1.8 a suite calls requireContainment() before it does anything
+# / but load the library that defines it. Purple_Team NCR-0070.
 check_tools() {
   [ -d Documentation/Build ] || return 0
   find Documentation/Build -name '*.php' -type f | sort | while IFS= read -r file; do
@@ -643,7 +644,11 @@ check_tools() {
       END {
         text = substr(text, 2)
         print (text ~ /^if \(PHP_SAPI !== \x27cli\x27\) \{[^}]*(die|exit)\(/) ? "refuses" : "gate"
-        if (index(text, "requireContainment(") > 0) exit
+        if ((asked = index(text, "requireContainment(")) > 0) {
+          above = substr(text, 1, asked - 1)
+          gsub(/require \x27Documentation\/Build\/Tests\/testlib-cli\.php\x27;/, "", above)
+          if (above !~ /function $/ && match(above, /(^|[^A-Za-z0-9_$>:])(exec|shell_exec|system|passthru|proc_open|popen|pcntl_exec|eval|include|include_once|require|require_once|fopen|file|file_get_contents|file_put_contents)[ \t]*[(\x27"$]|(^|[^A-Za-z0-9_$>:])(liftFunctions|liftFunctionsInto|liftAs|startCommand|runCommand|runFrom|makeFolder|writeScratchFile|setAside)[ \t]*\(/)) print "containment"
+          exit }
         above = text
         if (match(text, /(^|[^A-Za-z0-9_$>:])(exec|shell_exec|system|passthru|proc_open|popen|pcntl_exec|eval|include|include_once|require|require_once|fopen|file|file_get_contents|file_put_contents)[ \t]*[(\x27"$]/)) above = substr(text, 1, RSTART)
         stops = gsub(/[^A-Za-z0-9_](die|exit)\(/, "&", above)
@@ -653,6 +658,7 @@ check_tools() {
         if (group == 0 || user == 0 || group > user) print "root" }' | while IFS= read -r fault; do
       case "$fault" in
         gate)        report 'TOOLS' "$file does not begin by refusing every interface but the command line, with the line ABOUT_QUALITY_CONTROL.txt gives" ;;
+        containment) report 'TOOLS' "$file lifts, runs, reads, writes or loads something above requireContainment(), which must come first" ;;
         environment) report 'TOOLS' "$file does not stop where the environment holds a request's method, host, gateway, server or address, above the first thing it runs, loads or reads" ;;
         root)        report 'TOOLS' "$file does not give root up, the group before the user, above the first thing it runs, loads or reads. A suite calls requireContainment() instead" ;;
       esac

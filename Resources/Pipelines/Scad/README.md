@@ -8,7 +8,7 @@ so it cannot drift from either. Do not edit it by hand.
 
 ## What it declares
 
-- **Version** v5.1.7
+- **Version** v5.2.1
 - **Kind** conversion
 - **Family** Scad
 - **Entry point** convertSCAD

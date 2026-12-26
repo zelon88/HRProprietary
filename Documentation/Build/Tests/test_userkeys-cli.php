@@ -34,7 +34,8 @@ requireContainment();
 $authenticationCoreFile = $tree.'/Resources/Engine/Cores/authenticationCore.php';
 $encryptionCoreFile = $tree.'/Resources/Engine/Cores/encryptionCore.php';
 if (!is_file($authenticationCoreFile) or !is_file($encryptionCoreFile)) testStop($tree.' has no Authentication Core or no Encryption Core. This suite tests the keys they keep, from v5.1.0.');
-if (!extension_loaded('sodium')) testStop('PHP\'s sodium extension is not loaded here, & a user\'s key is made of it.');
+requireExtension('sodium', 'a user\'s key is made of it');
+requireExtension('mbstring', 'the Authentication Core counts the characters of a password with it');
 
 // What the kernel, the Engine & the application would have set before the Authentication Core was loaded.
 $EnableMemoryProtection = TRUE;
@@ -1047,6 +1048,56 @@ check('a sign in whose keys do not open gives a pass that keeps none, & that is 
   && !array_key_exists('KeyRing', $brokenLast)
   && count(preg_grep('/^WARNING!!! The encryption keys a sign in kept could not be wrapped for a pass it gave, so an upload the pass signs in cannot be sealed at the user level, & its page must sign in again\.$/',
   array_slice($TestLog, $logBeforeBroken))) === 1, implode("\n", array_slice($TestLog, $logBeforeBroken)));
+// From v5.1.8, REL-HRCloud3-v1.1.5 finding 2. A pass whose account was disabled, or given a new password, since the pass was given
+// signs nothing in, & leaves no keys for its request, though its sign in's record still holds it, because spendUploadPass() asks
+// signInIsLive() of the sign in. Each pass is spent all the same. changeAccountByAdministrator() was lifted for Part 11.
+forgetFailedAttempts('register', requestAddress());
+makeAccount('pia', 'pia password one');
+list ($piaSignedIn, $piaKey) = signIn('pia', 'pia password one');
+list ($piaOutcome, $piaPass) = issueUploadPass($piaKey);
+$piaGiven = signInOnDisk($piaKey)['Passes'][0] ?? array();
+list ($piaDisabled) = changeAccountByAdministrator('pia', 'disable');
+$piaHeld = count((array)(signInOnDisk($piaKey)['Passes'] ?? array()));
+$_FILES = $madeUpload;
+$_SERVER['REQUEST_TIME_FLOAT'] = (float)($piaGiven['Given'] ?? 0) + 0.5;
+list ($piaIsValid, $piaAccount, $piaName, $piaSignIn) = spendUploadPass($piaPass);
+$piaLeft = $UploadPassRing;
+check('a pass whose account was disabled since it was given signs nothing in, & leaves no keys, though its sign in\'s record held it, & is spent',
+  $piaSignedIn === 'signed-in' && $piaOutcome === 'pass' && (string)($piaGiven['KeyRing'] ?? '') !== '' && $piaDisabled === TRUE && $piaHeld === 1 && $piaIsValid === FALSE && $piaLeft === ''
+  && $piaAccount === array() && $piaName === '' && $piaSignIn === '' && (array)(signInOnDisk($piaKey)['Passes'] ?? array('x')) === array(), json_encode(array($piaSignedIn, $piaOutcome, $piaDisabled, $piaHeld, $piaIsValid)));
+forgetFailedAttempts('register', requestAddress());
+makeAccount('quill', 'quill password one');
+list ($quillSignedIn, $quillKey) = signIn('quill', 'quill password one');
+list ($quillOtherIn, $quillOtherKey) = signIn('quill', 'quill password one');
+list ($quillOutcome, $quillPass) = issueUploadPass($quillKey);
+$quillGiven = signInOnDisk($quillKey)['Passes'][0] ?? array();
+list ($quillChange) = changeAccountPassword($quillOtherKey, 'quill password one', 'quill password two');
+$quillHeld = count((array)(signInOnDisk($quillKey)['Passes'] ?? array()));
+$_SERVER['REQUEST_TIME_FLOAT'] = (float)($quillGiven['Given'] ?? 0) + 0.5;
+list ($quillIsValid, $quillAccount, $quillName, $quillSignIn) = spendUploadPass($quillPass);
+$quillLeft = $UploadPassRing;
+check('& so does one whose account was given a new password since, from another sign in', $quillSignedIn === 'signed-in' && $quillOtherIn === 'signed-in' && $quillOutcome === 'pass'
+  && (string)($quillGiven['KeyRing'] ?? '') !== '' && $quillChange === 'password-changed' && $quillHeld === 1 && $quillIsValid === FALSE && $quillLeft === '' && $quillAccount === array()
+  && $quillSignIn === '', json_encode(array($quillSignedIn, $quillOtherIn, $quillOutcome, $quillChange, $quillHeld, $quillIsValid)));
+// From v5.1.8, the Inspector's I115-06. A pass's keys are opened only for a request held as the pass's own sign in, so a request
+// held as one sign in that presents the pass of another, with that pass's keys left for it, opens nothing, & is answered signed-out.
+list ($otherIn, $otherKey) = signIn('lena', 'lena password two');
+list ($otherOutcome, $otherPass) = issueUploadPass($otherKey);
+$otherGiven = signInOnDisk($otherKey)['Passes'][0] ?? array();
+$UploadPassRing = (string)($otherGiven['KeyRing'] ?? '');
+$SignedInAccount = array('Name' => $ringName, 'Username' => 'lena', 'Folder' => (string)($ringAccount['Folder'] ?? ''), 'SignIn' => $ringSignIn);
+$logBeforeOther = count($TestLog);
+$_POST = array('SignInKey' => $ringKey, 'SignInPass' => $otherPass);
+$crossedKeys = signedInUserKeys();
+$_POST = array('SignInKey' => $ringKey, 'SignInPass' => $otherPass);
+$SignedInAccount['SignIn'] = substr($otherKey, 0, 32);
+$ownKeys = signedInUserKeys();
+$_POST = array();
+check('a request held as one sign in that presents the pass of another opens none of its keys, & is answered signed-out, with no warning, where the pass\'s own sign in opens them',
+  $otherIn === 'signed-in' && $otherOutcome === 'pass' && $UploadPassRing !== '' && substr($otherKey, 0, 32) !== $ringSignIn && $crossedKeys === array(FALSE, array(), '', 'signed-out')
+  && $ownKeys === array(TRUE, array($lenaKeyId => $lenaKey), (string)($ringAccount['Folder'] ?? ''), '') && count(array_slice($TestLog, $logBeforeOther)) === 0,
+  json_encode(array($crossedKeys[0], $crossedKeys[3], $ownKeys[0], $ownKeys[3])).implode("\n", array_slice($TestLog, $logBeforeOther)));
+$UploadPassRing = '';
 $TestUserLevel = FALSE;
 forgetFailedAttempts('register', requestAddress());
 makeAccount('nora', 'nora password');

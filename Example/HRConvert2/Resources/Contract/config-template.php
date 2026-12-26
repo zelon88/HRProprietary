@@ -36,15 +36,14 @@
 // / on a server for users of any web browser without authentication. 
 // /
 // / File information ...
-// / v5.1.7.
+// / v5.1.8.
 // / This file contains the configuration information for HRConvert2.
 // / Fill out this file completely & accurately before running the application.
 // / Serious filesystem damage could occur from incorrect directory settings.
 // / Be careful to preserve all syntax & formatting.
 // /
 // / Hardware requirements ...
-// / This application requires at least a Raspberry Pi Model B+ or greater.
-// / This application will run on just about any x86 or x64 computer.
+// / See the application's README, where its requirements are kept & checked.
 // /
 // / Dependency requirements ...
 // / The authoritative list of dependencies is Resources/Engine/depends.php & Resources/Contract/depends.php, the Engine's half & the application's, & nothing else.
@@ -66,7 +65,7 @@ if (!isset($CoreLoaded) or $CoreLoaded !== TRUE) die('ERROR!!! HRConvert2-2: Thi
 // /   The version of HRConvert2 in which this config file last gained or lost a setting.
 // /   The core refuses to run against a config file that is missing settings it requires.
 // /   Do not change this value by hand. An update & --config --repair keep it current.
-$ConfigVersion = 'v5.1.7';
+$ConfigVersion = 'v5.1.8';
 // / ------------------------------
 
 // / ------------------------------
@@ -345,6 +344,8 @@ $SupportedConversionTypes = array('Document', 'Image', 'Model', 'Scad', 'Drawing
 // /   Allow or disallow users to create bootable ISO images for multiple target systems.
 // /   The list of supported bootable image formats is contained in the --Supported Bootable ISO Output Formats-- config.php section.
 // /   Creating bootable .iso images is only possible through the Archive conversion process.
+// /   An application that ships no boot files in Resources/Bootloaders, as the kit's Example ships none, makes an iso_mbr-boot image of an
+// /   archive that brings isolinux/isolinux.bin, & each of the four for UEFI of one that brings boot/grub/efi.img, & refuses the rest.
 // /   This setting requires that Archive conversions be a member of --Supported Conversion Types-- in config.php.
 // /   This setting requires that the iso format is a member of --Supported Archive Formats-- in config.php.
 // /   If this is set to TRUE, users will be allowed to create bootable .iso files that match the list of supported formats.
@@ -424,13 +425,6 @@ $PPURL = 'https://www.honestrepair.net/index.php/privacy-policy/';
 // /   Anything else is refused & treated as 'preserve-session'.
 // /   Default is 'preserve-session'.
 $LogoURL = 'preserve-session';
-// /  --RAR Archive Method--
-// /   Set the software package to use for creating .rar archives.
-// /   This setting allows you to specify which software to use when creating .rar archives.
-// /   Currently only RAR is supported.
-// /   Valid options are 'rar'.
-// /   Default is rar.
-$RARArchiveMethod = 'rar';
 // /  --GUI Maximum Width--
 // /   The widest the interface is allowed to become, in pixels, on a large display.
 // /   This is a CEILING & not a fixed width. The interface is fluid below it & takes the

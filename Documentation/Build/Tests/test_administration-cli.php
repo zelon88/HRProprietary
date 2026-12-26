@@ -33,7 +33,8 @@ $managerFile = $tree.'/Resources/Engine/Managers/authenticationManager.php';
 $engineFile = $tree.'/Resources/Engine/engine.php';
 if (!is_file($authenticationCoreFile) or !is_file($managerFile) or !is_file($engineFile)) testStop($tree.' has no Authentication Core, no Authentication Manager or no engine.php.');
 if (strpos((string)file_get_contents($authenticationCoreFile), 'function changeAccountByPage(') === FALSE) testStop($tree.'\'s Authentication Core gives an administrator\'s page nothing. This suite tests what it gives, from v5.1.7.');
-if (!extension_loaded('sodium')) testStop('PHP\'s sodium extension is not loaded here, & a user\'s key is made of it.');
+requireExtension('sodium', 'a user\'s key is made of it');
+requireExtension('mbstring', 'the Authentication Core counts the characters of a password with it');
 if (!function_exists('posix_mkfifo')) testStop('PHP\'s posix extension is not loaded here, & this suite makes a FIFO with it.');
 
 // What the kernel, the Engine & the application would have set before the Authentication Core was loaded.
@@ -675,22 +676,28 @@ check('& so is one whose record could not be read, which is released', $unreadAp
   && logHolds('WARNING!!! The appearance erin chose could not be saved, because their account could not be written.') && recordIsFree($erinName), $unreadAppearance.implode("\n", $TestLog));
 
 // An account an administrator removes takes the folder its files are in with it, &, from v5.1.7, what the Engine keeps beside that folder
-// about its workflow. Nobody else's is touched.
+// about its workflow, & the record of its encryption keys. Nobody else's is touched. Purple_Team NCR-0070 found the last held by no suite.
 $DirSep = DIRECTORY_SEPARATOR;
 liftFunctions($managerFile, array('removeAccountByAdministrator'), array());
 liftFunctions($engineFile, functionsHeld($engineFile, array('is_dir_empty', 'cleanFolderTree', 'cleanFiles', 'workflowFolderPath')), array('unlink', 'rmdir'));
-$ownFolders = array();
+$ownFolders = $keyRecords = array();
 foreach (array('leaver', 'stayer') as $accountUsername) {
   makeAccount($accountUsername, 'a password long enough '.$accountUsername, 'user');
   $ownFolders[$accountUsername] = rtrim((string)field(accountFolderPath(accountByUsername($accountUsername)[1]), 1), '/');
   writeScratchFile($ownFolders[$accountUsername].'/letter.txt', 'a file of theirs', 0600);
-  writeScratchFile(makeFolder(dirname($ownFolders[$accountUsername]).'/.workflow-'.basename($ownFolders[$accountUsername]), 0700).'/status.json', '{"State":"finished"}', 0600); }
+  writeScratchFile(makeFolder(dirname($ownFolders[$accountUsername]).'/.workflow-'.basename($ownFolders[$accountUsername]), 0700).'/status.json', '{"State":"finished"}', 0600);
+  $keyRecords[$accountUsername] = authenticationRecordPath('Keys', accountByUsername($accountUsername)[2]);
+  makeFolder(dirname($keyRecords[$accountUsername]), 0700);
+  writeScratchFile($keyRecords[$accountUsername], 'the record of their keys', 0600); }
 $wasRemoved = removeAccountByAdministrator('leaver');
+clearstatcache();
 $leftInUsers = array_values(array_intersect(scandir($UserLoc), array(basename($ownFolders['leaver']), '.workflow-'.basename($ownFolders['leaver']), basename($ownFolders['stayer']), '.workflow-'.basename($ownFolders['stayer']))));
 sort($leftInUsers);
 $expectedLeft = array(basename($ownFolders['stayer']), '.workflow-'.basename($ownFolders['stayer']));
 sort($expectedLeft);
 check('an account that is removed takes its files & what is kept about its workflow with it, & nobody else\'s', $wasRemoved === TRUE && accountByUsername('leaver')[0] === FALSE && $leftInUsers === $expectedLeft && is_file($ownFolders['stayer'].'/letter.txt') && is_file(dirname($ownFolders['stayer']).'/.workflow-'.basename($ownFolders['stayer']).'/status.json'),
   json_encode(array($wasRemoved, $leftInUsers)).' '.implode(' | ', $TestLog));
+check('& the record of its encryption keys, & nobody else\'s', $keyRecords['leaver'] !== $keyRecords['stayer'] && !file_exists($keyRecords['leaver']) && is_file($keyRecords['stayer']) && !logHolds('could not be taken away from'),
+  json_encode($keyRecords).' '.implode(' | ', $TestLog));
 
 finish('test_administration');

@@ -12,9 +12,9 @@
 # / an application rather than installed beside one.
 # /
 # / File Information ...
-# / v5.1.7.
-# / hrconvert2-doccheck.py is the name engine-doccheck.py had until v5.1.7, kept for one release so a command written with it still runs.
-# / It runs engine-doccheck.py with the same arguments, & exits as it does. It is taken away in the release after v5.1.7.
+# / v5.1.8.
+# / hrconvert2-doccheck.py is the name engine-doccheck.py had until v5.1.7, kept so a command written with it still runs.
+# / It runs engine-doccheck.py with the same arguments, & exits as it does. It is taken away once every application runs the new name.
 # / Purple_Team ASP-0005 gave the Engine's shared tools names of the Engine's own.
 # / -----------------------------------------------------------------------------------
 import os

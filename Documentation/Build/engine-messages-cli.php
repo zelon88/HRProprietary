@@ -8,7 +8,7 @@
 // / https://www.gnu.org/licenses/gpl-3.0.html
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / Holds the code & the error catalogue to each other, message by message.
 // /   php Documentation/Build/engine-messages-cli.php
 // / Run it from the root of an application, as the other checkers are run.
@@ -44,7 +44,9 @@
 // / an application adds to the Engine's documents & takes nothing away. So a block that names only files at the root of an application,
 // / none of which this tree holds, is another application's, & is counted apart. A block naming a file beneath Resources is held as ever.
 // /
-// / It exits 0 where there is none of the four, 1 otherwise, & 2 where it is not run from the root of an application.
+// / It exits 0 where there is none of the four, 1 otherwise, & 2 where it is not run from the root of an application, or could not check it.
+// / A file it cannot read, a folder it cannot list & a tree that holds no message at all each end it with 2 & the reason, from v5.1.8.
+// / Until then a file it could not read was one with nothing in it, so a tree the account it drops to could not read passed every check.
 // / It reads files & prints what it found. It writes nothing, removes nothing & runs no command, so it needs no contained run.
 // / It is a PHP build tool, so it is gated three ways. See --About Where They Live-- in Documentation/ABOUT_QUALITY_CONTROL.txt.
 // /
@@ -63,14 +65,28 @@ if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
   if (!posix_setgid($landingGroup) or !posix_setuid($landingUser)) { fwrite(STDERR, "Root could not be dropped, & nothing was read.\n"); exit(2); }
   print('Running as user '.posix_geteuid().' & group '.posix_getegid().", because root is not needed to read.\n"); }
 
+// / Ends the check where what it is to hold to each other could not be read. Nothing is judged from a part.
+function endUnchecked($reason) {
+  fwrite(STDERR, 'NOT CHECKED. '.$reason."\n");
+  exit(2); }
+
 $catalogue = 'Documentation/ERROR_DESCRIPTIONS.txt';
 $contract = 'Resources/Contract/app-engine-config.php';
+$reader = function_exists('posix_geteuid') ? 'user '.posix_geteuid() : 'this user';
+if (is_file($contract) && !is_string(@file_get_contents($contract))) endUnchecked($contract.' cannot be read as '.$reader.'. Give that user leave to read the tree, or run this as an account that can.');
 $entryPoint = (preg_match("/^\\\$EngineEntryPoint\\s*=\\s*'([A-Za-z0-9._-]+\\.php)'\\s*;/m", (string)@file_get_contents($contract), $entryMatch) === 1) ? $entryMatch[1] : 'app.php';
 if (!is_file($catalogue) or !is_file('Resources/Kernel/kernel.php') or !is_file($entryPoint)) { fwrite(STDERR, "Run this from the root of an application, beside ".$entryPoint." & Resources.\n"); exit(2); }
 $ownFiles = array($entryPoint);
-$walker = new RecursiveIteratorIterator(new RecursiveDirectoryIterator('Resources', FilesystemIterator::SKIP_DOTS));
-foreach ($walker as $found) if (substr($found->getPathname(), -4) === '.php' && strpos($found->getPathname(), 'Resources/Pipelines/ScanCore/ScanCore/') !== 0 && strpos($found->getPathname(), 'Resources/Pipelines/UNAPPROVED/') !== 0) $ownFiles[] = $found->getPathname();
+// / A folder that cannot be listed ends the walk with an exception, & says which.
+try {
+  $walker = new RecursiveIteratorIterator(new RecursiveDirectoryIterator('Resources', FilesystemIterator::SKIP_DOTS));
+  foreach ($walker as $found) if (substr($found->getPathname(), -4) === '.php' && strpos($found->getPathname(), 'Resources/Pipelines/ScanCore/ScanCore/') !== 0 && strpos($found->getPathname(), 'Resources/Pipelines/UNAPPROVED/') !== 0) $ownFiles[] = $found->getPathname(); }
+catch (UnexpectedValueException $walkFailure) { endUnchecked('A folder in Resources cannot be listed as '.$reader.'. '.$walkFailure->getMessage()); }
 sort($ownFiles);
+// / Every file is read before any is judged, & each is judged from what was read.
+$fileTexts = $unreadFiles = array();
+foreach (array_merge(array($catalogue), $ownFiles) as $file) { $fileTexts[$file] = @file_get_contents($file); if (!is_string($fileTexts[$file])) $unreadFiles[] = $file; }
+if (count($unreadFiles) > 0) endUnchecked(count($unreadFiles).' of '.count($fileTexts).' files cannot be read as '.$reader.', '.$unreadFiles[0].' the first. Give that user leave to read the tree, or run this as an account that can.');
 
 // / Whether a token is one a text is not made of.
 function isBlank($token) { return is_array($token) && in_array($token[0], array(T_WHITESPACE, T_COMMENT, T_DOC_COMMENT), TRUE); }
@@ -195,12 +211,12 @@ function textsOf($entries, $tokens) {
   // / A text with fewer than ten characters of its own says too little to be held to a line, & would agree with every line there is.
   return array(array($pieces), $readable && strlen(implode('', array_filter($pieces, 'is_string'))) >= 10); }
 
-// / Reads every call that logs a warning or an error in a file.
+// / Reads every call that logs a warning or an error in the text of a file.
 // / Returns a list of calls, each with its file, its line, its kind, its pieces, its number & whether its text could be read.
 // / A call inside one of the functions that log is the message being handed on, & says nothing of its own, so it is not read.
-function callsIn($file) {
+function callsIn($file, $fileText) {
   $calls = $functionsOpen = array();
-  $tokens = token_get_all((string)file_get_contents($file));
+  $tokens = token_get_all($fileText);
   $count = count($tokens);
   $forwarders = array('logEntry', 'warningEntry', 'errorEntry', 'quickDie', 'refuseCommandForUser');
   $depth = 0; $functionNamed = '';
@@ -243,7 +259,7 @@ function isAnotherApplications($attributedFiles) {
   foreach ($attributedFiles as $attributedFile) if (strpos($attributedFile, '/') !== FALSE or is_file($attributedFile)) return FALSE;
   return TRUE; }
 
-$lines = explode("\n", (string)file_get_contents($catalogue));
+$lines = explode("\n", $fileTexts[$catalogue]);
 $documentedWarnings = $documentedErrors = $vagueLines = $attributedFiles = array();
 foreach ($lines as $index => $line) {
   // / A block says which file raises the lines below it, & a later sentence of the kind names another for the lines below that. A rule ends both.
@@ -256,7 +272,8 @@ foreach ($documentedWarnings as $key => $documentedWarning) if (strlen(trim(preg
 foreach ($documentedErrors as $number => $documentedLines) foreach ($documentedLines as $key => $documentedLine) if (strlen(trim(preg_replace('/<[A-Z][A-Z0-9_]*>/', '', $documentedLine[1]))) < 10) { $vagueLines[] = $documentedLine; unset($documentedErrors[$number][$key]); }
 
 $findings = array('UNDOCUMENTED' => 0, 'STALE' => 0, 'UNREADABLE' => 0, 'VAGUE' => 0);
-$calls = array(); foreach ($ownFiles as $file) $calls = array_merge($calls, callsIn($file));
+$calls = array(); foreach ($ownFiles as $file) $calls = array_merge($calls, callsIn($file, $fileTexts[$file]));
+if (count($calls) === 0) endUnchecked('No warning & no error was found in '.count($ownFiles).' files, & every application on the Engine holds hundreds.');
 print('Checking '.count($calls).' warnings & errors in '.count($ownFiles).' files against '.$catalogue.".\n");
 $held = array('warning' => 0, 'error' => 0);
 foreach ($calls as $call) {

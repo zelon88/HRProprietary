@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The Scan pipeline. pipelineCore.php loads it only to dispatch a Scan operation.
 // / Error blocks 16000 through 16003, 17000 & 17001, 19000 & 19001, & 20000 & 20001 belong to this pipeline.
 // / Scan is an operation pipeline. It takes the files a user asked to have scanned & changes none of them.
@@ -24,7 +24,7 @@
 // / Until v4.1.6 this was userVirusScan() & its helpers in convertCore.php, & every error number they raised came with them.
 // / Each scanner keeps a log in the session's folder, & the report joins them in the session's temporary folder.
 // / Their paths are worked out here from the session's folders, & each helper is handed the path it writes.
-// / verifyFile() is the core's.
+// / verifyFile() is the Engine's.
 // / See Documentation/ABOUT_PIPELINE_COMPONENTS.txt for the contracts this file obeys.
 // /
 // / <3 Open-Source

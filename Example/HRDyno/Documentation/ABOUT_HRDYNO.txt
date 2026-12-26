@@ -1,0 +1,209 @@
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+COPYRIGHT INFORMATION ...
+HRProprietary Engine, Copyright on 12/23/2026 by Justin Grimes, www.github.com/zelon88
+
+LICENSE INFORMATION ...
+This project is protected by the GNU GPLv3 Open-Source license.
+https://www.gnu.org/licenses/gpl-3.0.html
+
+APPLICATION INFORMATION ...
+HRDyno is the stand the HRProprietary Engine is run on, with no product around it. It accepts everything the Engine's library holds, so a release of the Engine is tried on what it ships.
+
+FILE INFORMATION ...
+v5.1.8.
+This plain text file describes what HRDyno accepts, how it is tried & installed, what it does not do yet, & how it is taken away.
+
+HARDWARE REQUIREMENTS ...
+See the application's README, where its requirements are kept & checked.
+
+DEPENDENCY REQUIREMENTS ...
+HRDyno starts with what the Engine needs & nothing else, Resources/Engine/depends.php. Resources/Contract/depends.php lists every other tool the library runs. Run  php dynoCore.php -v  to see what an installation has.
+
+<3 Open-Source
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--About HRDyno--
+
+HRDyno is the Engine's own application. The kit holds it in Example/HRDyno, & it runs from an assembled folder.
+
+IT GOES INTO NO PRODUCT, & nothing is developed in it. A contract that accepts everything belongs in no application that has users.
+An application begins from Example/Starter, & accepts what it uses.
+
+It supplies what the kit's README.txt asks of an application, & no more. The sandbox profiles & the
+manifest's entries are the Example's, copied byte for byte. A change to one is made in Example/HRConvert2 & copied into HRDyno whole.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--What HRDyno Accepts--
+
+Each of these is a list with one line for each thing it accepts, so what the Engine's library gains is one line here.
+
+  Pipelines          $EngineAcceptedPipelines in Resources/Contract/app-engine-config.php. Every folder in Resources/Pipelines but
+                     Shared, Gates & UNAPPROVED.
+  Shared modules     $EngineAcceptedSharedModules, beside it. Every file in Resources/Pipelines/Shared.
+  Gate programs      $EngineAcceptedGates, beside it. Every file in Resources/Pipelines/Gates.
+  The Engine's cores verifyInstallation() in dynoCore.php. Every core but the Page & App Cores, which draw what a web server
+                     serves, & the Environment Core, which the Engine pins itself.
+  Dependencies       Resources/Contract/depends.php. Every tool the library runs that Resources/Engine/depends.php does not declare.
+  Sandbox profiles   getSandboxProfiles() in dynoCore.php. The profile of every tool.
+
+  php dynoCore.php --build --pins --write            Writes the version on each line from the file it names. The kernel's & the
+                                                     Engine's are moved by hand.
+  sudo php dynoCore.php --setup --output-supply-chain
+                                                     Writes the supply chain of the whole library, as a CSV beside root's log.
+
+Documentation/Build/Tests/test_dyno-cli.php reads what the library & the Engine hold, & fails, by name, on anything missing from a list.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--How To Try It--
+
+HRDyno is started from the root of the kit, which is the tree a release ships. There is nothing to assemble first.
+
+  sudo bash Example/HRDyno/hrdyno-start.sh
+
+IN MEMORY, SO THIS MACHINE KEEPS NONE OF IT. hrdyno-start.sh installs HRDyno inside contained-install.sh, as an administrator would, & opens a
+shell in the installation. There /DATA & /var/www/html are memory, everything else is read only & there is no network. Leaving it with  exit
+forgets all of it. A command named after it is run in place of the shell. It needs PHP, bubblewrap, & /DATA & /var/www/html to exist, empty or not.
+
+In there -fp cannot write beneath /etc, so where this machine has Apache its two lines say FAILED. That is no fault of HRDyno's.
+
+Where this machine's kernel lets root alone make a namespace, as Ubuntu 24.04's does by default, the sandbox's lines say so & every conversion is
+refused. hrdyno-start.sh says so as it starts. Run under an AppArmor profile that allows it, this run alone may, with the options after it.
+
+  sudo systemd-run --scope --quiet -- aa-exec -p flatpak -- bash Example/HRDyno/hrdyno-start.sh
+
+HRDyno runs the tools this machine has. Another application on this Engine, such as HRConvert2, keeps the ones it built in a folder of its own, so
+those are lent to HRDyno in there, read only. It installs none.
+
+These go together, in any order.
+
+  --test             Runs every test the kit holds, & exits with 1 where one failed.  --test=test_events  runs that one. See --The Tests--.
+  --page             Shows what -v prints as HRDyno's landing page, at the address it prints. With --test, the page has a button for each test.
+  --persist          Copies everything in memory out into a folder of its own as the command ends, so HRDyno itself can be inspected.
+  --persist=/path    The same, into the folder named. It must not exist yet. Where none is named, it is the kit's name with -kept after it.
+
+THE PAGE ANSWERS THIS MACHINE ALONE, & closes when the command that opened it does. It is port 8017 of 127.0.0.1, or a port the system picks where
+another program has that one. A request that came through a proxy, or that names another host, is refused. To read it from another computer, run
+ssh -L 8017:127.0.0.1:8017 <THIS_MACHINE>  there, & open the address it prints on it.
+
+WHAT --persist KEEPS keeps its owners & its modes, so some of it is root's alone to read.  sudo rm -r <FOLDER>  takes it away.
+
+  <FOLDER>/DATA/HRDyno/Application                   HRDyno as it was installed. The checkers & contained.sh are run from here.
+  <FOLDER>/DATA/HRDyno/Engine                        Root's log, & the supply chain report where one was written.
+  <FOLDER>/var/www/html/HRProprietary/HRDyno         What a web server would be given.
+
+A FILE OF YOUR OWN IS CONVERTED IN THAT SHELL, by the library's own code in its own sandbox. The first line takes the first pipeline here that
+declares the conversion, & the second the one named. Each says why where it could not. Root converts nothing, so the web server's account does.
+
+  runuser -u www-data -- php dynoCore.php --app-convert /tmp/a.md /tmp/a.docx
+  runuser -u www-data -- php dynoCore.php --app-convert-markup /tmp/a.md /tmp/a.rst
+
+INSTALLED, ON A MACHINE KEPT FOR TESTING. This one stays. Assemble HRDyno into a folder that does not exist yet, copy that to
+/var/www/html/HRProprietary/HRDyno, & run the last three there as root.
+
+  bash Documentation/Build/Tests/assemble-example.sh /path/to/a/new/folder HRDyno
+
+  php dynoCore.php --config --repair
+  php dynoCore.php -fp
+  php dynoCore.php -v
+
+-fp installs HRDyno into /DATA/HRDyno/Application, & leaves the loader where the web server serves it. --Taking HRDyno Away-- lists all it
+writes. HRDyno has no releases of its own for  -u  to install. A newer kit is assembled again.
+
+Its landing page is shown from /DATA/HRDyno/Application, as root, until Ctrl+C is pressed.
+
+  php dynoCore.php -v | php Documentation/Build/hrdyno-page-cli.php
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--The Tests--
+
+  sudo bash Example/HRDyno/hrdyno-start.sh --test                 Every one, in this terminal.
+  sudo bash Example/HRDyno/hrdyno-start.sh --page --test          From the page, one at a time or all of them, & in this terminal as well.
+
+NO LIST OF THEM IS KEPT. hrdyno-tests.sh runs every test_*-cli.php it finds in Documentation/Build/Tests, canon's own & HRDyno's. Each one's
+header says which runner contains it, which example it is run from & what it holds, & that is all HRDyno knows of it. A suite canon adds is run
+the next time, with nothing changed here, & one whose header gives no command fails, so none is passed over.
+
+A suite whose header names no example is run from the Example, as the README.txt beside canon's suites says.
+
+  Documentation/Build/Tests                                       Canon's suites. They hold the Engine's rules, nearly all with a stand-in for each tool.
+  Example/HRDyno/Documentation/Build/Tests/test_dyno-cli.php      HRDyno accepts everything the library & the Engine hold, & its page refuses
+                                                                  what it should.
+  Example/HRDyno/Documentation/Build/Tests/test_dyno_engine-cli.php
+                                                                  The real Engine with the real tools. A small sample goes to another format &
+                                                                  back through each pipeline that converts.
+
+THE LAST KEEPS NO LIST EITHER. What each pipeline declares says what to ask it for. Only the samples are written down there, one small file of
+each kind, so a new pipeline is tried where it reads one of them, & is named on a SKIP line where it does not.
+
+A SKIP LINE IS NOT A PASS. It says what this machine or this test could not show, such as a tool that is not installed.
+
+WHAT THEY DO NOT SHOW. They try one conversion & its way back, & not every format, which HRConvert2's hrconvert2-test-e2e.py does. No stream is
+fetched, because there is no network. Of the operations, OCR alone meets its real tools, in canon's test_pdf_pages-cli.php. No installation is
+updated with -u, & nothing is scanned for a virus.
+
+WHAT A BUTTON STARTS CAN WRITE NOTHING HERE. The page hands on the name of a test & nothing else, & hrdyno-tests.sh runs it only where that is the
+name of one it found. It runs in the same memory HRDyno is installed in. A button works only on the page opened at the whole address the terminal
+printed, because that holds a key made for the run, & no other page a browser has open knows it.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--What HRDyno Does Not Do Yet--
+
+A WEB SERVER SERVES NO PAGE OF IT. Every request through one is answered with status 403 & one sentence, before the Engine is loaded, so nobody
+signs in. The landing page is not dynoCore.php's. A program of its own shows it, & root's command holds that open.
+IT KEEPS NO POLICY ON THE HOST. The Example's two checks take back what an earlier HRConvert2 wrote into the host, which HRDyno leaves alone.
+IT OFFERS NO WORKFLOWS, NO LISTENER & NO SCHEDULE. Accounts & libraries are offered, & are off until --Enable Authentication-- is TRUE.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+--Taking HRDyno Away--
+
+The Engine has no command that takes an application away. HRDyno keeps two folders of its own, & everything else it writes is listed here.
+
+  /DATA/HRDyno                                       The installation, its settings, secrets, logs & accounts, & every library's files.
+  /var/www/html/HRProprietary/HRDyno                 The loader, & an empty folder named DATA. The folder above it is every application's.
+
+ANY COMMAND MAY WRITE THESE.
+
+  /tmp/.HRDyno-<ACCOUNT>                             What an account other than root is given to run a command with, its log included.
+  /tmp/HRDyno-probe-<ACCOUNT>                        Where a tool is asked its version.
+
+-fp WRITES THESE. An --install-complete does too, because it runs -fp.
+
+  /etc/php/<VERSION>/<SERVER>/conf.d/99-hrdyno.ini   PHP's limits. They hold for every PHP program on the server, not for HRDyno alone.
+                                                     Every application on this Engine writes the same ones.
+  /etc/apache2/conf-available/hrdyno.conf            Rules for HRDyno's two folders, with a link in conf-enabled. It is
+                                                     /etc/httpd/conf.d/hrdyno.conf where Apache keeps it there.
+  /etc/apparmor.d/hrdyno-bwrap                       Only where the kernel can restrict unprivileged namespaces, as Ubuntu 23.10 & later can.
+  /etc/sysctl.d/99-hrdyno-userns.conf                Only where the kernel allows no unprivileged namespace at all. -fp then allows them for
+                                                     every program, & a reboot without this file takes that back.
+
+--setup WRITES THESE, & HRDyno never runs it for itself.
+
+  --install-depends, --update-depends                Packages, tools built into /usr/local, & /usr/local/libexec/hrdyno, which holds HRDyno's
+                                                     own copies of tools & bubblewrap. Another program may rely on a package by now.
+  --install-service                                  hrdyno-environment.service & .timer in /etc/systemd/system.
+  --install-complete                                 All of the above.
+
+With --Enable Per Conversion Limits-- TRUE, which HRDyno leaves FALSE, -fp also lets the web server's account linger, & writes
+/etc/systemd/system/user@.service.d/hrdyno-delegate.conf. With --Enable Resource Awareness-- TRUE it writes hrdyno-listener.service.
+
+TO TAKE IT AWAY, as root. A line that names something this server does not have is left out.
+
+  systemctl disable --now hrdyno-environment.timer
+  rm /etc/systemd/system/hrdyno-environment.service /etc/systemd/system/hrdyno-environment.timer && systemctl daemon-reload
+  rm /etc/apache2/conf-enabled/hrdyno.conf /etc/apache2/conf-available/hrdyno.conf
+  rm /etc/php/*/*/conf.d/99-hrdyno.ini && systemctl reload apache2
+  apparmor_parser -R /etc/apparmor.d/hrdyno-bwrap && rm /etc/apparmor.d/hrdyno-bwrap
+  rm /etc/sysctl.d/99-hrdyno-userns.conf
+  rm -r /usr/local/libexec/hrdyno
+  rm -r /tmp/.HRDyno-* /tmp/HRDyno-probe-*
+  rm -r /var/www/html/HRProprietary/HRDyno /DATA/HRDyno
+
+The last line deletes every account & every file kept in a library. A package stays until it is removed with the host's package manager,
+or, a subsystem at a time, with  php dynoCore.php --setup --uninstall-depends --subsystem=<NAME>  before HRDyno is taken away.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------

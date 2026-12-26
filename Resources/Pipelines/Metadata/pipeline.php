@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The Metadata pipeline. pipelineCore.php loads it only to dispatch a Strip Metadata operation.
 // / Error block 41000 through 41019 belongs to this pipeline.
 // / It declares the FFMPEG demuxer shared module, which Pipeline Core loads before it.
@@ -23,7 +23,7 @@
 // / mat2 strips the metadata, in its lightweight mode, inside the sandbox. A photo is not encoded again & a PDF keeps its text.
 // / FFMPEG strips a video's, a WAV's & an AIFF's, from v5.1.7, with the command mat2 ran for each, inside the sandbox FFMPEG is never run without.
 // / mat2 is started by verifiedToolCommand(), as the Dependency Core verified it, which is by the distribution's own Python.
-// / Files are scanned through runVirusScan(), verifyFile(), metadataOperationFormats() & placeSessionFile() are the core's, & makeSessionWorkFolder() &
+// / Files are scanned through runVirusScan(), metadataOperationFormats() is the Pipeline Core's, verifyFile() & placeSessionFile() are the Engine's, & makeSessionWorkFolder() &
 // / removeWorkFolder() are the workFolder.php shared module's, from v5.1.7.
 // / See Documentation/ABOUT_PIPELINE_COMPONENTS.txt for the contracts this file obeys.
 // /

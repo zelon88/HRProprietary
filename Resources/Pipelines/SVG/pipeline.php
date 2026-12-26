@@ -12,7 +12,7 @@
 // / a server for users of any web browser without authentication.
 // /
 // / File Information ...
-// / v5.1.7.
+// / v5.1.8.
 // / The SVG pipeline's converter. pipelineCore.php loads it only to dispatch an SVG conversion.
 // / Error block 25000 through 25002 belongs to this pipeline.
 // / Inkscape & Resvg come from verifiedToolPath().
@@ -97,7 +97,7 @@ function svgRenderWithResvg($pathname, $newPathname, $height, $width) {
 // / An SVG or an SVGZ becoming a PNG, with no size or one dimension, is rendered by Resvg first, from v4.2.5, & by Inkscape where Resvg did not.
 function convertSVG($pathname, $newPathname, $extension, $height, $width) {
   // / Set variables.
-  global $Verbose, $Lol, $Lolol, $StopCounter, $SleepTimer, $EnableMemoryProtection;
+  global $Verbose, $Lol, $Lolol, $SleepTimer, $EnableMemoryProtection;
   // / The six value pipeline contract. Success, errors, path, extension, filename & PID.
   // / The last two keep their defaults, & $WorkerPID stays 0 unless a detached process is supervised.
   $OutputFilename = basename($newPathname);

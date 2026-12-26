@@ -18,8 +18,7 @@ HRConvert2's copy of the Engine added the Gate Core, & canon took it at v5.1.0. 
 For the values an application names in its contract, see ABOUT_ENGINE_CONTRACT.txt. For each warning & error, see ERROR_DESCRIPTIONS.txt.
 
 HARDWARE REQUIREMENTS ...
-This application requires at least a Raspberry Pi Model B+ or greater.
-This application will run on just about any x86 or x64 computer.
+See the application's README, where its requirements are kept & checked.
 
 DEPENDENCY REQUIREMENTS ...
 What the Engine itself needs is Resources/Engine/depends.php, & --setup installs it with the application's own half. Run  php <entry point> -v  to see what an installation has.
@@ -163,6 +162,13 @@ The ModelBlender & Preview pipelines, from v5.1.7, name obj.php, gltf.php, stl.p
 & leave x3d, wrl, dxf & fbx open, so Blender reads each of those as it arrives, inside the sandbox. Preview
 is an operation, which convert() never dispatches, so it asks the gate itself, through judgeInputAtGate(), before
 Blender reads each model, & draws nothing of a model the gate refused or could not judge.
+
+A PIPELINE TRIED AFTER ANOTHER FAILED IS JUDGED AS THE FIRST IS, from v5.1.8. Where two pipelines convert a pair
+& the first fails, the next is tried, & whoever made a file can make the first fail on it, so choosing the next.
+So each pipeline's own program judges the file before that pipeline opens it, however many were tried before it,
+& a refusal by any of them ends the conversion. The ModelBlender pipeline is tried after the Model pipeline on
+22 of its pairs, those that read stl, fbx, gltf or glb but gltf to glb & glb to gltf, so Blender reads an stl, a
+gltf or a glb its own program passed, & an fbx as it arrives, as Assimp does.
 
   $PipelineGates = array(
     'obj' => 'obj.php', 'gltf' => 'gltf.php', 'glb' => 'gltf.php',

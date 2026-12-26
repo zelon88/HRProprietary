@@ -12,7 +12,7 @@
 # / an application rather than installed beside one.
 # /
 # / File Information ...
-# / v5.1.7.
+# / v5.1.8.
 # / This file checks the documentation the way engine-check.py checks the code.
 # /
 # / Run it from the installation root, beside the application's entry point, convertCore.php for HRConvert2.
@@ -45,8 +45,7 @@
 # / Each check below says what it CANNOT see as well as what it can.
 # /
 # / Hardware Requirements ...
-# / This application requires at least a Raspberry Pi Model B+ or greater.
-# / This application will run on just about any x86 or x64 computer.
+# / See the application's README, where its requirements are kept & checked.
 # /
 # / Dependency Requirements ...
 # / This file requires Python 3 & nothing else.
@@ -98,15 +97,12 @@ REFERENCE_NAMES = {
     'convertSCAD': 'the entry point of the reference application\'s Scad pipeline, cited as an example of one',
     'convertWithLibreOffice': 'a function of the reference application\'s shared LibreOffice module, cited as an example',
     'deleteFiles': 'the reference application\'s file removal, cited to explain a decision',
-    'findFreeOutputName': 'the reference application\'s output naming, cited to explain a decision',
-    'getFiles': 'the reference application\'s session listing, cited to show what an operation reads',
     'modelAttemptStatus': 'a function of the reference application\'s Model pipeline, cited to explain a decision',
-    'placeSessionFile': 'the reference application\'s placing of a file in a session, cited as an example',
+    'pipelineCoreList': 'the reference application\'s question to a Pipeline Core a page may not load, cited to explain a decision',
     'rectifySCAD': 'a function of the reference application\'s Scad pipeline, cited as an example',
     'renameFiles': 'the reference application\'s renaming, cited to explain a decision',
     'verifyColors': 'the reference application\'s check of a color scheme, cited by its entry in the error catalogue',
     'verifyDocumentConversionEngine': 'a function of the reference application\'s shared LibreOffice module, cited as an example',
-    'verifyFile': 'the reference application\'s check of an uploaded file, cited to show where a scan is called from',
     'verifyIsoBootloaders': 'a function of the reference application\'s Archive pipeline, cited to explain a decision',
     'verifyLanguage': 'the reference application\'s check of a language, cited by its entry in the error catalogue',
     'virusScan': 'the reference application\'s scan of an upload, cited to show where a scanner is called from'}
@@ -123,7 +119,7 @@ REFERENCE_LABELS = {
     'Supported Archive Formats': 'a setting of the reference application\'s Archive pipeline',
     'Supported Colors': 'a setting of the reference application\'s interface',
     'Supported Model Formats': 'a setting of the reference application\'s Model pipeline',
-    'Use PyMeshLab Python Bindings': 'a setting of the reference application\'s Model pipeline',
+    'Use PyMeshLab Python Bindings': 'a setting of the reference application\'s Model pipeline until its v4.4.6, which a note cites',
     'User File Identification': 'a setting of the reference application\'s Identify pipeline',
     'User Virus Scanning': 'a setting of the reference application\'s Scan pipeline',
     'User Virus Scanning ScanCore Memory Limit': 'a setting of the reference application\'s Scan pipeline',
@@ -852,16 +848,43 @@ def corrected_by(root):
 
 
 # / -----------------------------------------------------------------------------------
+# / Two functions to say which releases there were, from v5.1.8.
+# / The first gives a release's numbers, so two compare as numbers do. The second accepts the installation root & returns every
+# / release the changelogs head an entry with, in order, or nothing where the tree carries no ENGINE_CHANGELOG.txt, because without
+# / it nothing here says which releases canon had, & a document taken from canon names them.
+def release_parts(release):
+    return tuple(int(part) for part in release[1:].split('.'))
+
+
+def releases_there_were(root):
+    releases = set()
+    if not any(os.path.exists(os.path.join(root, *place, 'ENGINE_CHANGELOG.txt')) for place in ((), ('Documentation',))):
+        return []
+    for changelog in ('CHANGELOG.txt', 'ENGINE_CHANGELOG.txt'):
+        for full in (os.path.join(root, 'Documentation', changelog), os.path.join(root, changelog)):
+            for line in (read_lines(full) if os.path.exists(full) else []):
+                heading = re.match(r'(v\d+\.\d+\.\d+)(?:u?r)?[. ]', line)
+                if heading:
+                    releases.add(release_parts(heading.group(1)))
+    return sorted(releases)
+
+
+# / -----------------------------------------------------------------------------------
 # / THE MARKS CHECK, from v5.1.7. No mark says what no release did. Purple_Team NCR-0052.
 # / A line taken from an application comes with that application's releases, & each becomes the canon release that first did
 # / what the line says. Two of an application's releases can fall on one of canon's, & then a sentence can say that
 # / something was so from a release until the same one, or that a message read two ways until one release. Neither was ever so.
 # / A sentence that names an advisory or a nonconformance report & dates something, as from a release or until one, names the
 # / release that corrected it, as the changelogs say. Where the record stands alone after a sentence, that sentence is judged.
+# / A mark names a release there was, from v5.1.8, wherever the tree carries ENGINE_CHANGELOG.txt to say which there were. One from
+# / before v4.3.1 is of the history canon shares with HRConvert2, which that file does not hold, & one of another product's has its
+# / name before it. An approval record's words are the register's, which names the release of the application it was given for. Until
+# / v5.1.8 two marks of HRConvert2's read as canon's. Purple_Team NCR-0070.
 # / It cannot see a wrong mark that gives no interval & names no record, or a sentence that was true of the application &
 # / never of this. Only reading each line beside what was there before it finds those.
 def check_marks(root, paths, markdown, report):
     corrected = corrected_by(root)
+    released = releases_there_were(root)
     faults = 0
     for path in paths + markdown:
         if is_record(path):
@@ -870,6 +893,11 @@ def check_marks(root, paths, markdown, report):
         for text, starts in paragraphs(read_lines(path)):
             def line_of(position):
                 return str([number for offset, number in starts if offset <= position][-1])
+            for found in re.finditer(r'\b(?:from|since|until|before|as of) (v\d+\.\d+\.\d+)(?![\w-]|\.\w)', text, re.I):
+                if released and not name.endswith('DEPENDENCY_APPROVALS.txt') and (4, 3, 1) <= release_parts(found.group(1)) <= released[-1] and release_parts(found.group(1)) not in released:
+                    report('MARKS', name + ':' + line_of(found.start()) + ' dates something by ' + found.group(1)
+                           + ', & no entry of a changelog here is that release. Name the product whose release it is, or the release that did it here')
+                    faults += 1
             for found in re.finditer(r'\b[Ff]rom (v\d+\.\d+(?:\.\d+)?)(?: [^,;&.]*?)? until (v\d+\.\d+(?:\.\d+)?|then)\b', text):
                 before = releases_named(text[:found.start()])
                 until = found.group(2) if found.group(2) != 'then' else (before[-1] if before else '')

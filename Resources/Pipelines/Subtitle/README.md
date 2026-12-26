@@ -8,7 +8,7 @@ so it cannot drift from either. Do not edit it by hand.
 
 ## What it declares
 
-- **Version** v5.1.7
+- **Version** v5.1.8
 - **Kind** conversion
 - **Family** Subtitle
 - **Entry point** convertSubtitles
